@@ -1,0 +1,391 @@
+(() => {
+  const YEAR = 2026;
+  const $ = id => document.getElementById(id);
+  const testMode = new URLSearchParams(location.search).has('test');
+  // Имя и возраст ребёнка живут только на этом устройстве: в коде и в сети их нет.
+  const PROFILE = 'bip-advent-profile';
+  function profile() { try { return JSON.parse(localStorage.getItem(PROFILE)) || null; } catch { return null; } }
+  const prof = profile();
+  // возраст: из дня рождения, если он есть, иначе — как выбрали
+  function ageOn(p, d) {
+    if (!p || !p.bday) return (p && p.age) || 4;
+    const [y, m, dd] = p.bday.split('-').map(Number);
+    let age = d.getFullYear() - y;
+    if (d.getMonth() + 1 < m || (d.getMonth() + 1 === m && d.getDate() < dd)) age--;
+    return Math.max(1, Math.min(9, age));
+  }
+  window.BIP_NUM = ageOn(prof, new Date());
+  const childName = () => ((profile() || {}).name || '').trim();
+  const KEY = 'bip-advent-' + YEAR + (testMode ? '-test' : '');
+  const PALETTE = [
+    ['#ffd7a8', '#ff9fb4', '#8f8cf0', '#ffb3c6'],
+    ['#b8e6ff', '#8fb0ff', '#b49cff', '#9fd0ff'],
+    ['#ffe9b0', '#ffb98a', '#f07fa0', '#ffc59a'],
+    ['#c8f5e4', '#8fd8e8', '#7f9cf0', '#9fe8e0'],
+    ['#ffd6ec', '#d9a8ff', '#7f86f0', '#e5b5ff'],
+    ['#fff0c2', '#ffd27a', '#ff9a8a', '#ffe08a'],
+  ];
+  const STAR_SVG = '<svg class="star" viewBox="-12 -12 24 24"><path d="M0,-11 L3,-3.5 L11,-3.4 L4.8,1.6 L7,9.6 L0,5 L-7,9.6 L-4.8,1.6 L-11,-3.4 L-3,-3.5 Z" fill="#ffe58a" stroke="#ffe58a" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+  // ---------- хранение ----------
+  const mem = new Map();
+  function get(k, d) { if (mem.has(k)) return mem.get(k); try { const v = localStorage.getItem(KEY + ':' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }
+  function set(k, v) { mem.set(k, v); try { v === undefined ? localStorage.removeItem(KEY + ':' + k) : localStorage.setItem(KEY + ':' + k, JSON.stringify(v)); mem.delete(k); } catch { /* останется в памяти */ } }
+
+  // ---------- дата ----------
+  function realDay(d) {
+    if (d.getFullYear() > YEAR) return 25;
+    if (d.getFullYear() < YEAR || d.getMonth() < 11) return 0;
+    return Math.min(d.getDate(), 25);
+  }
+  function today() {
+    if ((profile() || {}).allOpen) return 25;   // режим проверки: все сказки открыты
+    const p = testMode ? get('date', null) : null; return p ?? realDay(new Date());
+  }
+  function nightsUntil(n) {
+    const now = new Date();
+    const a = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((Date.UTC(YEAR, 11, n) - a) / 86400000);
+  }
+  function nights(k) {
+    const m10 = k % 10, m100 = k % 100;
+    const w = m10 === 1 && m100 !== 11 ? 'ночку' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'ночки' : 'ночек';
+    return k + ' ' + w;
+  }
+
+  // ---------- звёздочки ----------
+  // номера разбросаны, чтобы искать следующий самому
+  const ORDER = [7, 19, 2, 13, 22, 5, 16, 10, 1, 24, 11, 20, 4, 14, 8, 23, 17, 3, 12, 21, 6, 15, 9, 18];
+  function starD(R, r) {
+    let d = '';
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; d += (i ? 'L' : 'M') + (Math.cos(a) * rad).toFixed(1) + ',' + (Math.sin(a) * rad).toFixed(1); }
+    return d + 'Z';
+  }
+  function render() {
+    const t = today();
+    const grid = $('grid');
+    const W = grid.clientWidth || 900, H = grid.clientHeight || 500;
+    const cols = W > H * 1.1 ? 6 : 4, rows = 24 / cols;
+    const cw = W / cols, ch = H / rows;
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    grid.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>' + PALETTE.map((p, i) => `<linearGradient id="sg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset=".55" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient><radialGradient id="sgl${i}"><stop offset="0" stop-color="${p[3]}" stop-opacity=".9"/><stop offset="1" stop-color="${p[3]}" stop-opacity="0"/></radialGradient>`).join('') + '</defs></svg>';
+    ORDER.forEach((n, i) => {
+      const c = i % cols, r = Math.floor(i / cols);
+      const size = Math.min(cw, ch) * (.78 + rnd() * .34);
+      const x = (c + .5 + (rnd() - .5) * .34) * cw, y = (r + .5 + (rnd() - .5) * .3) * ch;
+      const pi = (n * 5) % PALETTE.length;
+      const b = document.createElement('button');
+      b.className = 'stardoor';
+      b.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+      b.innerHTML = `<svg viewBox="-60 -60 120 120"><circle class="glowc" r="58" fill="url(#sgl${pi})"/><path class="sd" style="${n <= t ? `fill:url(#sg${pi})` : ''}" d="${starD(50, 24)}" stroke-linejoin="round"/></svg><span class="n" style="font-size:${size * .3}px">${n}</span>`;
+      b.setAttribute('aria-label', 'Сказка ' + n);
+      b.style.transform = `translate(-50%,-50%) rotate(${((rnd() - .5) * 24).toFixed(1)}deg)`;
+      if (n <= t) b.classList.add('open');
+      if (n === t) { b.classList.add('today'); b.style.transform = ''; }
+      if (get('read:' + n, false)) b.classList.add('read');
+      b.addEventListener('click', () => tap(n, b));
+      grid.appendChild(b);
+    });
+    // 25 — Рождественское утро, большая золотая звезда
+    const x = $('xmas');
+    x.innerHTML = '';
+    const b25 = document.createElement('button');
+    b25.className = 'stardoor big' + (t >= 25 ? ' open' : '') + (t === 25 ? ' today' : '') + (get('read:25', false) ? ' read' : '');
+    b25.style.cssText = 'width:150px;height:150px';
+    b25.innerHTML = `<svg viewBox="-60 -60 120 120"><defs><linearGradient id="sgx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a8a"/></linearGradient></defs><circle class="glowc" r="58" fill="url(#sgl5)"/><path class="sd" style="${t >= 25 ? 'fill:url(#sgx)' : ''}" d="${starD(52, 25)}" stroke-linejoin="round"/></svg><span class="n" style="font-size:44px">25</span><span class="cap">Рождество</span>`;
+    b25.setAttribute('aria-label', 'Рождественское утро');
+    b25.addEventListener('click', () => tap(25, b25));
+    x.appendChild(b25);
+    $('bdaybtn').hidden = !(isBirthday() || ((profile() || {}).allOpen && (profile() || {}).bday));
+    $('status').textContent = statusText(t);
+    if (testMode) {
+      $('test').hidden = false;
+      $('day').value = t;
+      $('dayLabel').textContent = t === 0 ? 'до 1 декабря' : t === 25 ? 'после 24 декабря' : t + ' декабря';
+    }
+  }
+  function days(k) {
+    const m10 = k % 10, m100 = k % 100;
+    return k + ' ' + (m10 === 1 && m100 !== 11 ? 'день' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'дня' : 'дней');
+  }
+  function statusText(t) {
+    if (t === 0) { const k = testMode ? 1 : nightsUntil(1); return k === 1 ? 'Первая сказка — завтра!' : `До первой сказки — ещё ${days(k)}.`; }
+    if ((profile() || {}).allOpen) return 'Все сказки открыты — режим проверки. Выключить можно в настройках ⚙︎.';
+    if (t === 25) return 'Все 24 сказки открыты. С Рождеством!';
+    const n = childName();
+    if (get('read:' + t, false)) return n ? `${n}, сказка ${t} прочитана. Завтра — новая.` : `Сказка ${t} прочитана. Завтра — новая.`;
+    return n ? `${n}, найди звёздочку ${t} — сегодня её сказка!` : `Найди звёздочку ${t} — сегодня её сказка.`;
+  }
+  let toastTimer;
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+  let gnomeTimer;
+  function gnome(text) {
+    $('gtext').textContent = text;
+    $('gnome').classList.add('show');
+    Scene.sound.tone(660, 0, .12, 'sine', .1); Scene.sound.tone(880, .14, .16, 'sine', .1);
+    clearTimeout(gnomeTimer); gnomeTimer = setTimeout(() => $('gnome').classList.remove('show'), 2800);
+  }
+  $('gnome').addEventListener('click', () => $('gnome').classList.remove('show'));
+  function tap(n, el) {
+    const t = today();
+    if (n > t) {
+      el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
+      const k = t === 0 && !testMode ? nightsUntil(n) : n - t;
+      gnome(k === 1 ? 'Ещё 1 день! Завтра!' : `Ещё ${days(k)}!`);
+      return;
+    }
+    openChapter(n);
+  }
+
+  // ---------- день рождения ----------
+  function simDate() {
+    const t = testMode ? get('date', null) : null;
+    return t ? new Date(YEAR, 11, t) : new Date();
+  }
+  function isBirthday() {
+    const p = profile();
+    if (!p || !p.bday) return false;
+    const [, m, d] = p.bday.split('-').map(Number), now = simDate();
+    return now.getMonth() + 1 === m && now.getDate() === d;
+  }
+  function maybeBirthday() {
+    if (!isBirthday()) return;
+    const key = 'bdayShown:' + simDate().toDateString();
+    if (get(key, false)) return;
+    set(key, true);
+    openChapter('bday');
+  }
+  function birthdayStory() {
+    const n = childName(), num = ageOn(profile(), simDate());
+    const cars = { bip: { x: 330, face: 'happy', num }, fara: { x: 860, face: 'happy', flip: true }, papa: { x: 1090, face: 'happy', flip: true, scale: .85 } };
+    const deco = { set: 'garage', sky: 'blue', snow: 'light', windows: true, garland: 290, balloons: [[470, 400, '#ff8fa8'], [530, 380, '#8fd0ff'], [690, 390, '#ffd27a'], [745, 410, '#b9a8ff']] };
+    return {
+      title: 'День рождения', party: 'bday',
+      pages: [
+        { text: `Сегодня особенный день. ${n ? n + ', сегодня' : 'Сегодня'} твой день рождения! Бип проснулся, посмотрел на свою дверь и ахнул: там была новая цифра — ${num}!`,
+          tip: 'Нажми на шарики',
+          scene: { ...deco, seed: 40, cast: { ...cars, puppy: { x: 640, y: 620, scale: .8 } } } },
+        { text: 'Мама Капелька испекла торт со свечками, папа Буран надул шарики, а Пончик попробовал поймать один зубами. Бах! Ничего, шариков много.',
+          tip: 'Подуй на свечки — нажми на торт',
+          scene: { ...deco, seed: 41, cake: [600, 612, num], cast: { bip: { x: 250, face: 'happy', num }, fara: { x: 960, face: 'happy', flip: true }, puppy: { x: 790, y: 630, scale: .8 } } } },
+        { text: 'Приехали все друзья: Тыковка, Пыхтик и Динь-Дон. — С днём рождения! — загудели они. Би-би! Пых-пых! Динь-дон! Гав!',
+          tip: 'Нажми на всех по очереди',
+          scene: { ...deco, seed: 42, gifts: [[600, 610], [650, 616]], cast: { ryzhik: { x: 170, face: 'happy', scale: .8 }, mayak: { x: 470, face: 'happy', scale: .7 }, kovshik: { x: 860, face: 'happy', scale: .8 }, bip: { x: 1080, face: 'happy', num, flip: true }, puppy: { x: 690, y: 640, scale: .75 } } } },
+      ],
+    };
+  }
+
+  // ---------- город и переходы ----------
+  let city = null;
+  function show(view) {
+    for (const v of ['city', 'calendar']) $(v).classList.toggle('hidden', v !== view);
+    if (view === 'city') { city && city.start(); } else { city && city.stop(); }
+    if (view === 'calendar') render();
+  }
+  city = City.mount($('citybox'), { onTree: () => show('calendar') });
+
+  // ---------- для кого сказка ----------
+  function openProfile(first) {
+    const p = profile() || {};
+    $('pname').value = p.name || '';
+    $('pbday').value = p.bday || '';
+    $('pall').checked = !!p.allOpen;
+    $('pkicker').textContent = first ? 'Перед первой сказкой' : 'Настройки';
+    $('pskip').textContent = first ? 'Пропустить' : 'Отмена';
+    document.querySelectorAll('#pages button').forEach(b => b.classList.toggle('on', +b.dataset.age === (p.age || 4)));
+    $('profile').classList.add('show');
+  }
+  document.querySelectorAll('#pages button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#pages button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  $('psave').addEventListener('click', () => {
+    const name = $('pname').value.trim().slice(0, 30);
+    const bday = /^\d{4}-\d{2}-\d{2}$/.test($('pbday').value) ? $('pbday').value : '';
+    let age = +(document.querySelector('#pages button.on') || {}).dataset?.age || 4;
+    if (bday) age = ageOn({ bday }, new Date());
+    const allOpen = $('pall').checked;
+    try { localStorage.setItem(PROFILE, JSON.stringify({ name, age, bday, allOpen })); } catch { /* приватный режим */ }
+    $('profile').classList.remove('show');
+    if (age !== window.BIP_NUM) location.reload(); else { render(); maybeBirthday(); }
+  });
+  $('pskip').addEventListener('click', () => {
+    if (!profile()) try { localStorage.setItem(PROFILE, JSON.stringify({ name: '', age: 4 })); } catch { /* */ }
+    $('profile').classList.remove('show');
+  });
+  $('settings').addEventListener('click', () => openProfile(false));
+  $('bdaybtn').addEventListener('click', () => openChapter('bday'));
+  $('pbday').addEventListener('change', () => {
+    if (!$('pbday').value) return;
+    const a = ageOn({ bday: $('pbday').value }, new Date());
+    document.querySelectorAll('#pages button').forEach(x => x.classList.toggle('on', +x.dataset.age === a));
+  });
+  if (!prof) openProfile(true);
+  else setTimeout(maybeBirthday, 600);
+  $('home').addEventListener('click', () => show('city'));
+  addEventListener('resize', () => { if (!$('calendar').classList.contains('hidden')) render(); });
+
+  // ---------- книга ----------
+  let ch = null, chNum = 0, page = 0, scene = null;
+  const reader = $('reader'), stage = $('stage');
+  stage.innerHTML = '<div class="scenebox" style="position:absolute;inset:0"></div><div class="chips" id="chips"></div>';
+  const box = stage.querySelector('.scenebox');
+  const chipsEl = $('chips');
+  chipsEl.style.cssText = 'top:calc(env(safe-area-inset-top) + 84px);bottom:auto';
+
+  function openChapter(n) {
+    chNum = n;
+    ch = n === 'bday' ? birthdayStory() : window.STORY[n] || {
+      title: 'Глава пишется',
+      feelQuestion: 'Что чувствует Бип, когда ждёт?',
+      pages: [{ text: 'Эта глава ещё пишется. Бип ждёт её вместе с тобой.', scene: { set: 'garage', sky: 'night', moon: [880, 235], snow: 'light', windows: true, cast: { bip: { x: 560, face: 'sleepy' } } } }],
+    };
+    page = 0;
+    $('chap').textContent = n === 'bday' ? ch.title : n === 25 ? `25 · ${ch.title}` : `Сказка ${n} · ${ch.title}`;
+    reader.classList.add('show');
+    document.getElementById('calendar').inert = true;
+    $('gnome').classList.remove('show');
+    showPage();
+  }
+  function closeChapter() {
+    reader.classList.remove('show');
+    document.getElementById('calendar').inert = false;
+    box.innerHTML = '';
+    render();
+  }
+  const total = () => ch.pages.length + 1; // последняя — «спокойной ночи»
+
+  function showPage() {
+    const last = page === ch.pages.length;
+    const pg = last ? ch.pages[ch.pages.length - 1] : ch.pages[page];
+    const cfg = last && ch.party ? pg.scene : last
+      ? { ...pg.scene, sky: 'night', snow: 'light', falling: false, moon: pg.scene.moon || [1010, 110], cast: Object.fromEntries(Object.entries(pg.scene.cast).map(([k, v]) => [k, { ...v, face: 'sleepy', beams: false }])) }
+      : pg.scene;
+    scene = Scene.mount(box, cfg, { onTap: id => onTap(id, pg) });
+    scene.svg.classList.add('fade');
+
+    // подсказки над картинкой
+    chipsEl.innerHTML = '';
+    if (!last) {
+      if (pg.tip) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip tip pulse">${pg.tip}</div>`);
+      if (pg.find) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip find" id="findChip">${pg.find.text}</div>`);
+    }
+    stage.querySelector('.breathe-ring')?.remove();
+    if (!last && pg.breathe) stage.insertAdjacentHTML('beforeend', '<div class="breathe-ring"></div>');
+
+    // текст
+    const text = $('text');
+    if (!last) {
+      text.innerHTML = `<p>${esc(fill(pg.text))}</p>${pg.ask ? `<div class="ask">${esc(fill(pg.ask))}</div>` : ''}`;
+    } else if (ch.party) {
+      const n = childName();
+      const title = ch.party === 'xmas' ? `С Рождеством${n ? ', ' + n : ''}!` : `С днём рождения${n ? ', ' + n : ''}!`;
+      text.innerHTML = `<div class="party"><p class="partytitle">${esc(title)}</p><button class="goodnight" id="hooray">🎉 Ура!</button></div>`;
+      $('hooray').addEventListener('click', () => {
+        Scene.sound.sparkle(); setTimeout(() => Scene.sound.sparkle(), 250);
+        for (let i = 0; i < 7; i++) setTimeout(() => scene && scene.sparkleAt(150 + Math.random() * 900, 120 + Math.random() * 380, 14, ['#ffe0a8', '#ffb3c6', '#a6e3ff', '#c9b8ff'][i % 4]), i * 160);
+        if (typeof chNum === 'number') set('read:' + chNum, true);
+      });
+    } else {
+      const feels = [['happy', 'радость'], ['sad', 'грусть'], ['scared', 'страх'], ['angry', 'злость'], ['surprised', 'удивление']];
+      text.innerHTML = `<div class="endgrid"><div><p>${esc(ch.feelQuestion)}</p>
+        <div class="feel">${feels.map(([e, l]) => `<button data-e="${e}"><svg viewBox="-40 -40 80 80"><circle r="36" fill="url(#mini)"/>${Scene.face(e, 0, -6, 0, 14, 1.05)}</svg>${l}</button>`).join('')}</div>
+        <div class="feelline" id="feelline"></div></div>
+        <div><div class="ritual">Фары гаснут. Мотор тише. Колёса спят.<br>Спокойной ночи, Бип. Спокойной ночи, ${esc(childName() || 'малыш')}.</div>
+        <button class="goodnight" id="goodnight">⭐ Спокойной ночи</button></div></div>
+        <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="mini" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ff"/><stop offset="1" stop-color="#3a5fd6"/></linearGradient></defs></svg>`;
+      text.querySelectorAll('.feel button').forEach(b => b.addEventListener('click', () => {
+        text.querySelectorAll('.feel button').forEach(x => x.classList.toggle('on', x === b));
+        const e = b.dataset.e;
+        if (scene) scene.setFace('bip', e);
+        Scene.sound.ping();
+        $('feelline').textContent = {
+          happy: 'Би-би-би! Весело!',
+          sad: 'Ой… Совсем как капелька.',
+          scared: 'Колёсики дрожат!',
+          angry: 'Р-р-р! Мотор рычит!',
+          surprised: 'Ого! Глаза как фары!',
+        }[e];
+      }));
+      $('goodnight').addEventListener('click', () => { set('read:' + chNum, true); Scene.sound.sparkle(); closeChapter(); });
+    }
+    text.scrollTop = 0;
+    $('prev').disabled = page === 0;
+    $('next').style.visibility = last ? 'hidden' : 'visible';
+    $('dots').innerHTML = Array.from({ length: total() }, (_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('');
+  }
+  function onTap(id, pg) {
+    if (pg && pg.find && pg.find.id === id) {
+      const chip = $('findChip');
+      if (chip && !chip.classList.contains('found')) { chip.classList.add('found'); Scene.sound.sparkle(); }
+    }
+  }
+  function fill(s) { return String(s).replace(/\{N\}/g, window.BIP_NUM).replace(/\{NAME\}/g, childName() || 'малыш'); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function go(d) {
+    const np = page + d;
+    if (np < 0 || np >= total()) return;
+    page = np; showPage();
+  }
+  $('next').addEventListener('click', () => go(1));
+  $('prev').addEventListener('click', () => go(-1));
+  $('close').addEventListener('click', closeChapter);
+  // свайп по тексту
+  let sx = null;
+  $('panel').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  $('panel').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); sx = null; });
+  addEventListener('keydown', e => {
+    if (!reader.classList.contains('show')) return;
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'Escape') closeChapter();
+  });
+  function setMute(m) { Scene.sound.muted = m; $('mute').textContent = m ? '🔇' : '🔊'; set('muted', m); }
+  $('mute').addEventListener('click', () => setMute(!Scene.sound.muted));
+  setMute(!!get('muted', false));
+
+  // ---------- тестовый режим ----------
+  if (testMode) {
+    $('day').addEventListener('input', e => { set('date', +e.target.value); render(); });
+    $('real').addEventListener('click', () => { set('date', undefined); render(); });
+    $('reset').addEventListener('click', () => { for (let n = 1; n <= 24; n++) set('read:' + n, undefined); render(); });
+  }
+
+  // ---------- снежинки на календаре ----------
+  function flakes() {
+    const c = $('flakes'), dpr = Math.min(devicePixelRatio || 1, 2);
+    const x = c.getContext('2d');
+    let w, h, list;
+    function size() {
+      w = innerWidth; h = innerHeight; c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      list = Array.from({ length: Math.round(w * h / 9000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .8 + Math.random() * 2.6, v: .3 + Math.random() * .9, s: Math.random() * 6 }));
+    }
+    size(); addEventListener('resize', size);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function frame(tm) {
+      x.clearRect(0, 0, w, h);
+      for (const p of list) {
+        if (!reduce && !reader.classList.contains('show')) { p.y += p.v; p.x += Math.sin(tm / 1600 + p.s) * .3; if (p.y > h + 5) { p.y = -5; p.x = Math.random() * w; } }
+        x.globalAlpha = .35 + p.r / 5; x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  flakes();
+
+  let midnight;
+  function refresh() {
+    if (!$('calendar').classList.contains('hidden')) render();
+    const now = new Date();
+    clearTimeout(midnight);
+    midnight = setTimeout(refresh, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 1000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  refresh();
+  show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();

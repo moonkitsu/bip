@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бип и звёздочка Сияна</title>
+<meta name="theme-color" content="#24357f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Бип">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root {
+  --ink: #fdf8f3;
+  --ink-dim: rgba(253, 248, 243, .62);
+  --deep: #1d2a66;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--deep); color: var(--ink); }
+body { font-family: var(--round); -webkit-font-smoothing: antialiased; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+.grain { position: fixed; inset: -50%; z-index: 90; pointer-events: none; background-image: var(--grain); opacity: .14; mix-blend-mode: overlay; }
+button { font: inherit; color: inherit; }
+
+/* ---------- город ---------- */
+.view { position: fixed; inset: 0; transition: opacity .5s ease, visibility 0s; }
+.view.hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s ease, visibility 0s .5s; }
+#city { background: #8fb0ee; }
+#citybox { position: absolute; inset: 0; }
+#citybox svg { width: 100%; height: 100%; display: block; }
+.cityhud { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 16px) 20px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+.citytitle { font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; color: #fff; text-shadow: 0 2px 18px rgba(30, 40, 110, .55); }
+.cityhints { display: flex; gap: 10px; }
+.chip.tree::before { content: "🎄 "; }
+.city .p { fill: var(--d); transition: fill 1.4s ease; }
+.city.night .p { fill: var(--n); }
+.city .win.on { fill: #ffd98a; }
+.city .nightsky, .city .groundnight { opacity: 0; transition: opacity 1.4s ease; }
+.city.night .nightsky { opacity: 1; }
+.city.night .groundnight { opacity: .32; }
+.city .stars { opacity: 0; transition: opacity 1.4s; }
+.city.night .stars { opacity: 1; }
+.city .moonbody { opacity: 0; transition: opacity 1s; }
+.city .sunbody { transition: opacity 1s; }
+.city.night .moonbody { opacity: 1; }
+.city.night .sunbody { opacity: 0; }
+.city .sunbody { animation: sunspin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes sunspin { to { transform: rotate(360deg); } }
+.city .maplamp .glow { opacity: 0; transition: opacity 1.2s; }
+.city.night .maplamp .glow { opacity: 1; }
+.city .treeglow { opacity: .45; transition: opacity 1.2s; }
+.city.night .treeglow { opacity: 1; }
+.city .tbulb { animation: bulb 1.6s ease-in-out infinite; }
+.city .tl { opacity: .25; } .city .tl.on { opacity: 1; }
+.city .treestar { animation: bulb 2.4s ease-in-out infinite; }
+.city .beacon { animation: bulb 1s steps(2) infinite; }
+.city .mapcar, .city [data-id] { cursor: pointer; }
+.mapcar .fb, .mapcar .sideview { display: none; }
+.mapcar[data-view="side"] .sideview, .mapcar[data-view="front"] .fb.front, .mapcar[data-view="back"] .fb.back { display: inline; }
+.mapcar.moving .fb { animation: fbbob .32s ease-in-out infinite alternate; }
+@keyframes fbbob { to { transform: translateY(-2px); } }
+.mapcar .fb .puffs { opacity: 0; }
+.mapcar.moving .fb .puffs { animation: puffup .6s ease-out infinite; }
+@keyframes puffup { from { opacity: .8; transform: translateY(0); } to { opacity: 0; transform: translateY(-14px); } }
+.city .hlg { opacity: 0; transition: opacity 1s; }
+.city.night .hlg { opacity: .9; }
+.city .nightdot, .city .doorlamp { opacity: 0; transition: opacity 1.2s; }
+.city.night .nightdot, .city.night .doorlamp { opacity: 1; }
+.city .nightdot { animation: bulb 1.8s ease-in-out infinite; }
+.city .aurora { opacity: 0; transition: opacity 2s; }
+.city.night .aurora { opacity: 1; }
+.city .clouds { transition: opacity 1.4s; }
+.city.night .clouds { opacity: .12; }
+.city .cloud { animation: cloud 60s linear infinite alternate; }
+@keyframes cloud { to { transform: translateX(120px); } }
+.city .flag { animation: flag .8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; }
+@keyframes flag { to { transform: scaleX(.8) skewY(6deg); } }
+
+/* ---------- для кого сказка ---------- */
+.gear { position: absolute; right: 20px; top: calc(env(safe-area-inset-top) + 20px); z-index: 3; }
+#profile { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(15, 22, 70, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+#profile.show { opacity: 1; visibility: visible; transition-delay: 0s; }
+.pcard { width: min(520px, 100%); padding: 30px 28px 24px; border-radius: 30px; color: #fdf8f3;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)), rgba(32, 44, 110, .92);
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.2); }
+.pcard h2 { margin: 6px 0 18px; font-size: 32px; font-weight: 800; background: linear-gradient(90deg, #ffe9b8, #ffb3c1 45%, #c9b8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.plabel { font-size: 16px; color: rgba(253,248,243,.75); margin: 14px 0 8px; }
+#pname, #pbday { width: 100%; min-height: 52px; -webkit-appearance: none; appearance: none; border: 0; border-radius: 16px; padding: 14px 16px; font: inherit; font-size: 22px; color: #22305f; background: #fffdf8; -webkit-user-select: text; user-select: text; }
+.ages { display: flex; flex-wrap: wrap; gap: 10px; }
+.ages button { width: 52px; height: 52px; border: 0; border-radius: 50%; font-size: 22px; font-weight: 800; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.ages button.on { background: linear-gradient(180deg, #8ec5ff, #3a5fd6); box-shadow: 0 0 18px rgba(140, 190, 255, .7); }
+.ptoggle { display: flex; gap: 14px; align-items: center; margin-top: 18px; font-size: 17px; cursor: pointer; }
+.ptoggle small { font-size: 13px; color: rgba(253,248,243,.6); }
+.ptoggle input { position: absolute; opacity: 0; pointer-events: none; }
+.ptoggle .sw { flex: 0 0 auto; width: 56px; height: 32px; border-radius: 16px; background: rgba(255,255,255,.18); position: relative; transition: background .25s; }
+.ptoggle .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .25s; }
+.ptoggle input:checked + .sw { background: linear-gradient(90deg, #ffcf9c, #ff9fb8); }
+.ptoggle input:checked + .sw::after { transform: translateX(24px); }
+.pcard { max-height: calc(100vh - 40px); overflow-y: auto; }
+.pnote { font-size: 14px; color: rgba(253,248,243,.6); margin: 16px 0 6px; }
+.prow { display: flex; gap: 12px; align-items: center; justify-content: flex-end; margin-top: 10px; }
+.prow .pill { flex: 0 0 auto; padding: 14px 22px; }
+.prow .goodnight { margin-top: 0; }
+
+/* ---------- звёздочки ---------- */
+.home { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 20px); z-index: 3; }
+.starfield { position: relative; height: max(460px, calc(100vh - 260px)); }
+.stardoor { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; transform: translate(-50%, -50%); transition: transform .25s ease; }
+.stardoor svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.stardoor .sd { fill: rgba(255,255,255,.12); stroke: rgba(255,255,255,.35); stroke-width: 2; }
+.stardoor .glowc { opacity: 0; }
+.stardoor .n { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-38%); text-align: center; font-weight: 800; color: rgba(255,255,255,.55); }
+.stardoor.open .sd { fill: url(#sg); stroke: rgba(255,255,255,.8); }
+.stardoor.open .n { color: #fff; text-shadow: 0 2px 10px rgba(60, 30, 110, .45); }
+.stardoor.open .glowc { opacity: .55; }
+.stardoor.today { animation: starbeat 2.2s ease-in-out infinite; }
+.stardoor.today .glowc { opacity: 1; }
+.stardoor.read .sd { stroke: #ffe58a; stroke-width: 4; }
+.stardoor.read::after { content: "✓"; position: absolute; right: 4%; top: 6%; font-size: 18px; color: #ffe58a; }
+.stardoor:active { transform: translate(-50%, -50%) scale(.92); }
+.stardoor.nope { animation: nope2 .45s ease; }
+@keyframes starbeat { 50% { transform: translate(-50%, -50%) scale(1.08) rotate(4deg); } }
+@keyframes nope2 { 20% { transform: translate(calc(-50% - 6px), -50%); } 40% { transform: translate(calc(-50% + 6px), -50%); } 60% { transform: translate(calc(-50% - 3px), -50%); } }
+#gnome { position: fixed; left: 50%; top: 50%; z-index: 70; width: 380px; padding-top: 74px; transform: translate(-50%, -50%) scale(0); opacity: 0; transition: transform .5s cubic-bezier(.3,1.5,.5,1), opacity .3s; pointer-events: none; text-align: center; }
+#gnome.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+#gnome::before { content: ""; position: absolute; inset: 40px 0 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 230, 190, .55), rgba(255, 230, 190, 0) 68%); z-index: -1; }
+.gnomesvg { width: 250px; height: 270px; display: block; margin: 0 auto; }
+#gnome.show .hat { animation: hatwag 1s ease-in-out 2; transform-box: fill-box; transform-origin: 20% 100%; }
+@keyframes hatwag { 50% { transform: rotate(-8deg); } }
+.gbubble { position: absolute; left: 50%; top: 0; transform: translateX(-50%); white-space: nowrap; padding: 14px 24px; border-radius: 26px; font-size: 26px; font-weight: 800; color: #22305f; background: #fffdf8; box-shadow: 0 10px 30px -10px rgba(20, 30, 80, .6); }
+
+/* ---------- календарь ---------- */
+#calendar {
+  overflow-y: auto;
+  background:
+    radial-gradient(90% 55% at 50% 108%, #ffd6b0 0%, #f6b3c6 25%, rgba(160,150,220,0) 62%),
+    linear-gradient(180deg, #1b2a6e 0%, #2f4aa0 40%, #6f86d2 72%, #b9b2e2 100%);
+  background-attachment: fixed;
+}
+#flakes { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cal { position: relative; max-width: 1100px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 34px) 28px calc(env(safe-area-inset-bottom) + 40px); }
+header { text-align: center; margin-bottom: 30px; }
+.kicker { font-size: 13px; letter-spacing: .38em; text-transform: uppercase; color: var(--ink-dim); }
+h1 {
+  margin: 10px 0 10px; font-weight: 800; font-size: clamp(40px, 6vw, 64px); line-height: 1.02; letter-spacing: .01em;
+  background: linear-gradient(90deg, #ffe9b8, #ffb3c1 38%, #c9b8ff 70%, #a6e3ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 24px rgba(255, 200, 160, .35));
+}
+.status { font-size: 20px; opacity: .92; min-height: 1.4em; }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px 18px; }
+@media (orientation: portrait), (max-width: 760px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 480px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+.door {
+  position: relative; border: 0; padding: 0; cursor: pointer; aspect-ratio: 1 / 1.05;
+  border-radius: 34px 34px 14px 14px; overflow: hidden;
+  background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: transform .25s ease, box-shadow .4s ease;
+}
+.door::before { /* ворота гаража */
+  content: ""; position: absolute; inset: 18% 12% 0; border-radius: 16px 16px 0 0;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.16) 0 3px, transparent 3px 16px);
+  opacity: .55;
+}
+.door .num { position: absolute; left: 0; right: 0; top: 30%; font-size: clamp(30px, 4.2vw, 46px); font-weight: 800; color: rgba(255,255,255,.4); }
+.door .ttl { position: absolute; left: 6px; right: 6px; bottom: 10px; font-size: 12px; line-height: 1.15; color: rgba(255,255,255,.0); }
+.door.open { background: var(--g), var(--grain); background-blend-mode: normal, overlay; box-shadow: 0 0 26px -6px var(--glow), inset 0 1px 0 rgba(255,255,255,.55); }
+.door.open .num { color: #fff; text-shadow: 0 2px 12px rgba(40,30,100,.35); }
+.door.open .ttl { color: rgba(255,255,255,.92); }
+.door.today { box-shadow: 0 0 44px 4px var(--glow), inset 0 1px 0 rgba(255,255,255,.7); animation: breathe 2.8s ease-in-out infinite; }
+.door.today::after { content: "сегодня"; position: absolute; left: 0; right: 0; top: 9%; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #fff; }
+.door .star { display: none; position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; }
+.door.read .star { display: block; filter: drop-shadow(0 0 8px rgba(255, 220, 140, .9)); }
+.door:active { transform: scale(.95); }
+.door.nope { animation: nope .45s ease; }
+@keyframes breathe { 50% { transform: scale(1.035); } }
+@keyframes nope { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+footer { margin-top: 30px; text-align: center; font-size: 15px; color: var(--ink-dim); }
+.toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 30px); z-index: 60;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 14px 24px; border-radius: 999px;
+  font-size: 20px; background: rgba(20, 30, 80, .78); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: opacity .3s, transform .3s; width: max-content; max-width: 90%; text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.test { margin-top: 30px; padding: 16px 18px; border-radius: 20px; font-size: 15px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+.test input { width: 100%; accent-color: #ffb3c1; }
+.test .row { display: flex; gap: 10px; margin-top: 10px; }
+.pill { flex: 1; border: 0; border-radius: 999px; padding: 12px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); font-size: 15px; }
+
+/* ---------- книга ---------- */
+#reader { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #1d2a66; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+#reader.show { opacity: 1; visibility: visible; transition-delay: 0s; }
+#stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#stage .fade { animation: fadein .6s ease; }
+@keyframes fadein { from { opacity: 0; } }
+.topbar { position: absolute; left: 0; right: 0; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: calc(env(safe-area-inset-top) + 14px) 18px 0; pointer-events: none; }
+.topbar > * { pointer-events: auto; }
+.round { width: 56px; height: 56px; border-radius: 50%; border: 0; font-size: 24px; background: rgba(20, 30, 80, .42); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.chap { padding: 10px 20px; border-radius: 999px; font-size: 18px; font-weight: 700; background: rgba(20, 30, 80, .42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.chips { position: absolute; left: 18px; bottom: 16px; z-index: 5; display: flex; gap: 10px; flex-wrap: wrap; pointer-events: none; }
+.chip { padding: 10px 18px; border-radius: 999px; font-size: 19px; font-weight: 600; background: rgba(255, 253, 248, .86); color: #22305f; box-shadow: 0 6px 24px -8px rgba(20,30,80,.5); }
+.chip.find::before { content: "🔍 "; }
+.chip.tip::before { content: "👆 "; }
+.chip.found { background: #c8f5d8; }
+.chip.found::after { content: " ✓"; }
+.chip.pulse { animation: pulse 1.8s ease-in-out 3; }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+
+#panel {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 14px;
+  padding: 22px 20px calc(env(safe-area-inset-bottom) + 20px);
+  background: linear-gradient(180deg, #2b3f8f, #1d2a66);
+  box-shadow: 0 -20px 50px -10px rgba(10, 15, 50, .55);
+  max-height: 44vh;
+}
+#text { flex: 1; min-width: 0; overflow-y: auto; max-height: calc(44vh - 44px); }
+#text p { margin: 0; font-size: clamp(21px, 1.4vw + 12px, 31px); line-height: 1.45; font-weight: 500; }
+#text .ask { margin-top: 14px; font-size: clamp(16px, .8vw + 10px, 21px); color: #ffd9b8; font-weight: 500; }
+#text .ask::before { content: "Спросить: "; opacity: .7; }
+.arrow { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 50%; border: 0; font-size: 34px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.arrow.next { background: linear-gradient(135deg, #ffcf9c, #ff9fb8 55%, #b7a3ff); color: #22305f; box-shadow: 0 8px 30px -8px rgba(255, 170, 170, .7); }
+.arrow:disabled { opacity: .2; }
+.dots { position: absolute; left: 0; right: 0; top: 8px; display: flex; justify-content: center; gap: 8px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.dots i.on { background: #ffd9b8; width: 24px; border-radius: 6px; }
+
+@media (orientation: portrait) {
+  #stage { flex: 1 1 auto; }
+  #panel { flex: 0 0 auto; max-height: 40vh; align-items: center; padding-top: 34px; }
+  #text { max-height: calc(40vh - 60px); }
+}
+/* конец главы */
+.endgrid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center; }
+.endgrid .ritual { margin-top: 0; }
+@media (max-width: 820px) { .endgrid { grid-template-columns: 1fr; gap: 10px; } }
+.feel { display: flex; gap: 14px; margin: 14px 0 8px; flex-wrap: wrap; }
+.feel button { border: 0; padding: 6px 6px 8px; border-radius: 22px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); width: 92px; font-size: 14px; }
+.feel button.on { background: rgba(255, 217, 184, .28); box-shadow: inset 0 0 0 2px #ffd9b8; }
+.feel svg { width: 64px; height: 64px; display: block; margin: 0 auto 2px; }
+.feelline { min-height: 1.5em; font-size: clamp(17px, .8vw + 11px, 22px); color: #ffd9b8; }
+.ritual { margin-top: 12px; font-size: clamp(19px, 1vw + 12px, 26px); line-height: 1.5; font-style: italic; color: #e7ecff; }
+.goodnight { margin-top: 16px; border: 0; border-radius: 999px; padding: 16px 28px; font-size: 21px; font-weight: 700; color: #22305f; background: linear-gradient(90deg, #ffcf9c, #ff9fb8 55%, #b7a3ff); }
+
+/* ---------- живость сцены ---------- */
+.twinkle { animation: twinkle 3s ease-in-out infinite; }
+.orb { animation: orb 9s ease-in-out infinite; }
+@keyframes orb { 50% { transform: translate(14px, -10px); opacity: .08; } }
+@keyframes twinkle { 50% { opacity: .25; } }
+.flake { animation: fall 10s linear infinite; }
+@keyframes fall { from { transform: translate(0, -560px); } to { transform: translate(60px, 740px); } }
+.win { fill: #4b5394; transition: fill .4s; }
+.win.on { fill: #ffd98a; }
+.lamp .halo { opacity: 0; transition: opacity .5s; }
+.lamp .bulb { fill: #6c74b0; transition: fill .4s; }
+.lamp.on .halo { opacity: 1; }
+.lamp.on .bulb { fill: #fff0b8; }
+.bulbs { animation: bulb 2.4s ease-in-out infinite; }
+.garland.fast .bulbs, .bigtree.fast .tl { animation-duration: .5s; }
+@keyframes bulb { 50% { opacity: .45; } }
+.tl { animation: bulb 1.8s ease-in-out infinite; }
+.char .beam { opacity: 0; transition: opacity .5s; }
+.char.beams .beam { opacity: 1; }
+.char.blink .beam { animation: blink 1.2s ease; }
+.char.blink .lamp-front { animation: blinkl 1.2s ease; }
+@keyframes blink { 0%,40%,80% { opacity: 1; } 20%,60%,100% { opacity: 0; } }
+@keyframes blinkl { 0%,40%,80% { fill: #fffbe0; } 20%,60% { fill: #9aa3d6; } }
+.char .puffs { opacity: 0; }
+.char.driving .puffs { animation: puff .6s ease-out infinite; }
+@keyframes puff { from { opacity: .8; transform: translateX(0); } to { opacity: 0; transform: translateX(-30px); } }
+.spin { transform-box: fill-box; transform-origin: center; }
+.char.driving .spin { animation: spin .35s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.char .body, .char .arm, .char .pup { transform-box: fill-box; transform-origin: 50% 100%; }
+.char .arm { transform-origin: 0% 100%; }
+.char.bip .body, .char.fara .body, .char.ryzhik .body, .char.mayak .body { animation: idle 3.4s ease-in-out infinite; }
+@keyframes idle { 50% { transform: translateY(-2px) scaleY(1.012); } }
+.light .lc { opacity: .28; transition: opacity .3s; }
+.light.on .lc { opacity: 1; }
+.light.on .lh { opacity: .9; }
+.bob { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bob { 50% { transform: translateY(-10px) rotate(4deg); } }
+.iskorka.flare .sglow { animation: flare 1s ease; transform-box: fill-box; transform-origin: center; }
+@keyframes flare { 40% { transform: scale(1.5); } }
+.tail { animation: wag .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0% 100%; }
+@keyframes wag { to { transform: rotate(18deg); } }
+.mayak.wail .sirenglow { animation: wail .5s ease-in-out 3; }
+@keyframes wail { 50% { opacity: .9; } }
+.emptystar { animation: twinkle 2s ease-in-out infinite; }
+.bubble { animation: pop .3s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+.breathe-ring { position: absolute; left: 50%; top: 42%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 236, 200, .55), rgba(255, 236, 200, 0) 70%); animation: breath 8s ease-in-out infinite; }
+@keyframes breath { 0%,100% { transform: scale(.6); opacity: .5; } 50% { transform: scale(1.5); opacity: 1; } }
+.smoke circle { opacity: 0; animation: smoke 4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes smoke { 0% { opacity: 0; transform: translate(0,0) scale(.5); } 20% { opacity: .8; } 100% { opacity: 0; transform: translate(26px,-70px) scale(1.6); } }
+.house.puff .smoke circle { animation-duration: 1.2s; }
+.bgcar { animation: bgdrive 20s linear infinite; }
+@keyframes bgdrive { from { transform: translateX(-120px); } to { transform: translateX(1320px); } }
+.bird .wing { animation: flap .35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 50%; }
+@keyframes flap { to { transform: rotate(-24deg); } }
+.bird .flyer { animation: perch 3s ease-in-out infinite; }
+@keyframes perch { 50% { transform: translateY(-3px); } }
+.gift.jig { animation: jig .5s ease; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes jig { 30% { transform: rotate(-8deg) translateY(-8px); } 60% { transform: rotate(6deg); } }
+.bunny .hopper { animation: nibble 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes nibble { 50% { transform: scaleY(.95); } }
+.cake .flame { animation: flick .4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes flick { to { transform: scale(.85, 1.08) rotate(3deg); } }
+.cake .wisp { opacity: 0; }
+.cake.out .flame { opacity: 0; transition: opacity .2s; }
+.cake.out .wisp { animation: wisp 1.6s ease-out forwards; }
+@keyframes wisp { from { opacity: .9; transform: translateY(0); } to { opacity: 0; transform: translateY(-30px); } }
+.balloon .floaty { animation: floaty 3.2s ease-in-out infinite; }
+@keyframes floaty { 50% { transform: translateY(-14px) rotate(3deg); } }
+.party { text-align: center; padding: 6px 0; }
+.partytitle { font-size: clamp(30px, 3vw + 12px, 48px) !important; font-weight: 800 !important; background: linear-gradient(90deg, #ffe9b8, #ffb3c1 40%, #c9b8ff 75%, #a6e3ff); -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0 0 14px !important; }
+.xmas { display: flex; justify-content: center; margin: 10px 0 0; }
+.stardoor.big { position: relative; transform: none; left: auto; top: auto; }
+.stardoor.big:active { transform: scale(.92); }
+.stardoor.big.today { animation: starbeat2 2.2s ease-in-out infinite; }
+@keyframes starbeat2 { 50% { transform: scale(1.08) rotate(4deg); } }
+.stardoor.big .cap { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%); white-space: nowrap; font-size: 15px; letter-spacing: .12em; color: #ffe58a; }
+.bdaybtn { position: absolute; right: 88px; top: calc(env(safe-area-inset-top) + 20px); z-index: 3; }
+.spot { animation: bulb 1.4s ease-in-out infinite; }
+.ripple { animation: bulb 3s ease-in-out infinite; }
+.carousel .spinner { animation: carousel 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+.carousel.fast .spinner { animation-duration: 1.4s; }
+@keyframes carousel { 50% { transform: scaleX(.94); } }
+.carousel .pony { animation: bulb 1.2s ease-in-out infinite; }
+.aurora2 { animation: aur 7s ease-in-out infinite alternate; }
+@keyframes aur { to { transform: translateX(-60px) skewX(-4deg); opacity: .7; } }
+.hrum .brush { animation: brush 1.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+.hrum.driving .brush, .hrum.wail .brush { animation-duration: .3s; }
+@keyframes brush { to { transform: rotate(360deg); } }
+.hrum.wail .beacon2 { animation: wail .5s ease-in-out 3; }
+.treedark .tl, .treedark circle[fill="url(#gWarm)"] { opacity: 0; }
+.treedark { filter: saturate(.5) brightness(.75); }
+@media (prefers-reduced-motion: reduce) { .flake, .twinkle, .bob, .bulbs, .tl, .door.today, .breathe-ring, .char .body { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div id="city" class="view">
+  <div id="citybox"></div>
+  <div class="cityhud">
+    <div class="citytitle">Город, где живёт Бип</div>
+    <div class="cityhints"><div class="chip tip pulse">Нажми на солнце</div><div class="chip tree pulse">Нажми на ёлку</div></div>
+  </div>
+</div>
+
+<div id="calendar" class="view hidden">
+  <canvas id="flakes"></canvas>
+  <div class="cal">
+    <button class="round home" id="home" aria-label="В город">🏠</button>
+    <button class="round gear" id="settings" aria-label="Для кого сказка">⚙︎</button>
+    <button class="round bdaybtn" id="bdaybtn" aria-label="День рождения" hidden>🎂</button>
+    <header>
+      <div class="kicker">Адвент 2026 · 24 вечерние сказки</div>
+      <h1>Бип и звёздочка Сияна</h1>
+      <div class="status" id="status"></div>
+    </header>
+    <section class="starfield" id="grid" aria-label="Звёздочки"></section>
+    <section class="xmas" id="xmas"></section>
+    <section class="test" id="test" hidden>
+      <label for="day">Тестовый режим · дата: <b id="dayLabel"></b></label>
+      <input type="range" id="day" min="0" max="25" step="1">
+      <div class="row"><button class="pill" id="real">Настоящая дата</button><button class="pill" id="reset">Сбросить прочитанное</button></div>
+    </section>
+    <footer>Найди звёздочку с сегодняшним числом. Пропущенные сказки ждут.</footer>
+  </div>
+</div>
+
+<div id="profile" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <div class="pcard">
+    <div class="kicker" id="pkicker">Перед первой сказкой</div>
+    <h2 id="ptitle">Для кого эта сказка?</h2>
+    <label class="plabel" for="pname">Имя ребёнка — оно прозвучит в вечернем пожелании</label>
+    <input id="pname" type="text" autocomplete="off" autocapitalize="words" maxlength="30" placeholder="Например, Саша">
+    <label class="plabel" for="pbday">День рождения — в этот день откроется праздничная страничка, а цифра на двери у Бипа сама станет на один больше</label>
+    <input id="pbday" type="date">
+    <div class="plabel">Сколько лет сейчас? Эта цифра будет на двери у Бипа</div>
+    <div class="ages" id="pages"><button data-age="2">2</button><button data-age="3">3</button><button data-age="4">4</button><button data-age="5">5</button><button data-age="6">6</button><button data-age="7">7</button><button data-age="8">8</button><button data-age="9">9</button></div>
+    <label class="ptoggle"><input type="checkbox" id="pall"><span class="sw"></span><span>Открыть все сказки сразу<br><small>Чтобы посмотреть заранее. Выключено — каждая сказка открывается в свой день.</small></span></label>
+    <p class="pnote">Имя хранится только на этом устройстве. Его никто не видит и никуда не отправляется.</p>
+    <div class="prow"><button class="pill" id="pskip">Пропустить</button><button class="goodnight" id="psave">Готово</button></div>
+  </div>
+</div>
+
+<div id="gnome" aria-live="polite">
+  <svg viewBox="-120 -170 240 260" class="gnomesvg">
+    <ellipse cx="0" cy="80" rx="70" ry="10" fill="#1d2a66" opacity=".35"/>
+    <path d="M-52,78 Q-60,10 0,4 Q60,10 52,78 Z" fill="#4fb08f"/>
+    <rect x="-46" y="62" width="30" height="16" rx="8" fill="#6b4a3a"/><rect x="16" y="62" width="30" height="16" rx="8" fill="#6b4a3a"/>
+    <path d="M-44,-6 Q-64,90 0,74 Q64,90 44,-6 Q30,40 0,40 Q-30,40 -44,-6 Z" fill="#fffaf2"/>
+    <circle cx="0" cy="-22" r="34" fill="#ffd6c2"/>
+    <circle cx="0" cy="-8" r="13" fill="#ff9e8e"/>
+    <path d="M-16,-26 q4,-5 8,0 M8,-26 q4,-5 8,0" fill="none" stroke="#22305f" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M-40,-36 Q-36,-140 50,-150 Q14,-110 40,-38 Z" fill="#ff5f7a" class="hat"/>
+    <path d="M-44,-38 Q0,-52 44,-38 Q46,-26 40,-24 Q0,-36 -40,-24 Q-46,-26 -44,-38 Z" fill="#fff"/>
+    <circle cx="52" cy="-150" r="11" fill="#fff"/>
+    <ellipse cx="-56" cy="36" rx="11" ry="9" fill="#ffd6c2"/><ellipse cx="56" cy="36" rx="11" ry="9" fill="#ffd6c2"/>
+  </svg>
+  <div class="gbubble" id="gtext"></div>
+</div>
+
+<div id="reader" role="dialog" aria-modal="true">
+  <div id="stage"></div>
+  <div class="topbar">
+    <button class="round" id="close" aria-label="К календарю">✕</button>
+    <div class="chap" id="chap"></div>
+    <button class="round" id="mute" aria-label="Звук">🔊</button>
+  </div>
+  <div id="panel">
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="prev" aria-label="Назад">‹</button>
+    <div id="text"></div>
+    <button class="arrow next" id="next" aria-label="Дальше">›</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="story.js"></script>
+<script src="scene.js"></script>
+<script src="city.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
