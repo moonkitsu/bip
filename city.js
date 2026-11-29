@@ -595,7 +595,7 @@
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
       hooks.onTap && hooks.onTap(id);
-      if (id === 'sun') { setNight(!night); Scene.sound.sparkle(); return; }
+      if (id === 'sun') { setNight(!night); return; }
       if (id === 'tree') { Scene.sound.sparkle(); sparkle(p.x, p.y, 12, '#ffe0a8'); setTimeout(() => hooks.onTree && hooks.onTree(), 450); return; }
       if (id === 'light' || id === 'semyon') {
         const order = ['green', 'yellow', 'red'];
@@ -603,21 +603,24 @@
         t.dataset.light = next;
         if (id === 'light') { lightState[t.dataset.k] = next; t.querySelectorAll('.tl').forEach(l => l.classList.toggle('on', l.classList.contains(next))); }
         else { lightState['560,300'] = next; t.querySelectorAll('.light').forEach(l => l.classList.toggle('on', l.classList.contains(next))); bubble(p.x, p.y - 30, { red: 'Стоп!', yellow: 'Подумай…', green: 'Можно ехать!' }[next]); }
-        Scene.sound.click(); return;
+        Scene.sound.light(next); return;
       }
       if (NAMES[id]) {
         const car = cars.find(c => c.id === id);
-        if (car) { car.go = !car.go; bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!'); id === 'papa' ? Scene.sound.bigHonk() : Scene.sound.honk(); return; }
-        id === 'mayak' ? Scene.sound.siren() : id === 'puppy' ? Scene.sound.bark() : id === 'fara' ? Scene.sound.bigHonk() : Scene.sound.honk();
+        if (car) { car.go = !car.go; bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!'); Scene.sound.vehicle(id); return; }
+        if (id === 'puppy') Scene.sound.bark();
+        else if (id === 'snowman') Scene.sound.snow();
+        else Scene.sound.vehicle(id);
         if (id === 'mayak') { t.classList.add('wail'); setTimeout(() => t.classList.remove('wail'), 1600); }
         bubble(p.x, p.y - 30, NAMES[id]); return;
       }
       if (['house', 'garage', 'kita', 'firestation', 'station'].includes(id)) {
-        t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.click();
+        t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.ping();
         const label = { garage: 'Гараж Бипа', kita: 'Детский сад', firestation: 'Пожарная часть', station: 'Заправка «Тёплый бак»' }[id];
         if (label) bubble(p.x, p.y - 20, label); else sparkle(p.x, p.y, 6, '#ffe0a8');
         return;
       }
+      if (t.classList.contains('house')) Scene.sound.ping();
     });
     return { start, stop, toggleNight: () => setNight(!night), svg };
   }

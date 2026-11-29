@@ -388,7 +388,7 @@ function interact(target, {sound, sparkle, bubble, x, y, reduced, plate}) {
     out ? sound.whoosh() : sound.ping();
     sparkle(x,y-35,8);
   } else if (id === 'flake' || id === 'balloon') {
-    sound.whoosh();
+    id === 'balloon' ? sound.balloon() : sound.whoosh();
     animateItem(target,[{transform:'translateY(0)'},{transform:'translate(10px,-95px)',opacity:0}],
       660,reduced);
     sparkle(x,y,4);
@@ -397,26 +397,28 @@ function interact(target, {sound, sparkle, bubble, x, y, reduced, plate}) {
     sparkle(x,y,9);
     sound.sparkle();
   } else if (id === 'iskorka') {
-    sound.ping();
+    sound.chapter(1);
     sparkle(x,y,10);
     if (plate.name !== '24-treetop') animateItem(target,[{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],760,reduced);
   } else if (id === 'truck' && plate.part === 3) {
     const moving = target.classList.toggle('rolling');
     animateItem(target,[{transform:moving?'translate(0,0)':'translate(44px,-10px)'},{transform:moving?'translate(44px,-10px)':'translate(0,0)'}],650,reduced,'both');
-    sound.bigHonk();
+    sound.vehicle(id);
   } else if (id === 'bip' && (plate.name === '02-first-blink' || plate.name === '05-traffic')) {
     animateItem(target,[{filter:'brightness(1)'},{filter:'brightness(1.4)'},{filter:'brightness(1)'},{filter:'brightness(1.4)'},{filter:'brightness(1)'}],680,reduced);
-    (plate.name === '05-traffic' && plate.part === 1) ? sound.bigHonk() : sound.ping();
+    (plate.name === '05-traffic' && plate.part === 1) ? sound.vehicle(id) : sound.ping();
     sparkle(x,y,6);
   } else if (id === 'mouse' || id === 'puppy' || id === 'bird') {
-    id==='puppy' ? sound.bark() : sound.tone(1568,0,.12,'sine',.08);
+    if (id === 'puppy') sound.bark();
+    else if (id === 'bird') sound.bird();
+    else sound.mouse();
     animateItem(target,[{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],410,reduced);
     if (id === 'mouse') bubble(x,y,'Пи!');
   } else if (id === 'gift' || id === 'wimmel') {
-    sound.sparkle();
     sparkle(x,y,12);
     if (id==='gift') {
       const opening = target.classList.toggle('gift-open');
+      opening ? sound.gift() : sound.click();
       target.querySelector('.gallery-surprise')?.remove();
       if (opening) {
         const surprise = document.createElementNS(svgNS,'g');
@@ -425,13 +427,13 @@ function interact(target, {sound, sparkle, bubble, x, y, reduced, plate}) {
         surprise.innerHTML=namespaced(paintStar(x2,y2-32,.45,false));
         target.append(surprise);
       }
-    }
+    } else sound.click();
   } else if (id in models) {
-    id==='mayak' ? sound.siren() : id==='papa' ? sound.bigHonk() : sound.honk();
+    sound.vehicle(id);
     animateItem(target,[{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],330,reduced);
   } else if (id === 'house') {
     target.classList.toggle('windows-out');
-    sound.click();
+    sound.ping();
   }
 }
 

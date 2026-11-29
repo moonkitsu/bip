@@ -31,6 +31,9 @@ html, body { margin: 0; height: 100%; background: var(--deep); color: var(--ink)
 body { font-family: var(--round); -webkit-font-smoothing: antialiased; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
 .grain { position: fixed; inset: -50%; z-index: 90; pointer-events: none; background-image: var(--grain); opacity: .14; mix-blend-mode: overlay; }
 button { font: inherit; color: inherit; }
+.icon-defs { position: absolute; pointer-events: none; }
+.ui-icon, .star-cake { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ui-icon { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; flex: 0 0 auto; }
 
 /* ---------- город ---------- */
 .view { position: fixed; inset: 0; transition: opacity .5s ease, visibility 0s; }
@@ -137,21 +140,24 @@ button { font: inherit; color: inherit; }
 .prow .goodnight { margin-top: 0; }
 
 /* ---------- звёздочки ---------- */
-.starfield { --star-size: clamp(58px, 13dvh, 105px); position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+.starfield { --star-size: clamp(62px, 14dvh, 112px); position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: minmax(78px,1fr); align-items: stretch; justify-items: center; gap: 3px clamp(1px, 1.5vw, 17px); }
 .star-defs { position: absolute; }
 .stardoor { width: min(100%, 128px); min-height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: center; isolation: isolate;
   border: 0; padding: 0; background: none; cursor: pointer; border-radius: 16px; }
 .star-icon { position: relative; left: var(--shift-x, 0px); top: var(--shift-y, 0px); flex: 0 1 var(--star-size); width: min(100%, var(--star-size)); min-height: 0; }
-.star-icon svg { width: 100%; height: 100%; display: block; overflow: visible; transform: scale(var(--scale, 1)) rotate(var(--tilt, 0deg)); }
-.stardoor .n { position: absolute; left: 50%; top: 51%; transform: translate(-50%, -50%); color: #fbf5e8; line-height: 1;
-  font-size: clamp(20px, 3.8dvh, 32px); font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
-.stardoor.open .n { color: var(--plum-ink); }
+.star-icon > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.star-design, .star-shape { transform-box: view-box; transform-origin: center; }
+.star-design { transform: scale(var(--scale, 1)); }
+.star-shape { transform: rotate(var(--tilt, 0deg)); }
+.stardoor .n { fill: currentColor; font-size: 35px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
+.stardoor .n, .star-cake { color: #fbf5e8; }
+.stardoor.open .n, .stardoor.open .star-cake { color: var(--plum-ink); }
 .stardoor .glowc { opacity: 0; }
 .stardoor.open .glowc { opacity: .43; }
 .stardoor.today .glowc { animation: star-shine 2.5s ease-in-out infinite alternate; }
-.stardoor.read .star-icon::after { content: "✓"; position: absolute; top: 12%; right: 11%; color: var(--cream); background: var(--violet);
-  border-radius: 100%; font-size: 13px; line-height: 18px; min-width: 18px; text-align: center; }
+.star-read { position: absolute; top: 12%; right: 11%; display: grid; place-items: center; width: 18px; height: 18px;
+  border-radius: 50%; color: var(--cream); background: var(--violet); font-size: 12px; }
 .stardoor .cap { display: block; font-size: clamp(12px, 1.8vw, 15px); line-height: 1.13; font-weight: 720; color: #fff1d0;
   padding: 4px 7px; max-width: 100%; text-align: center; background: var(--deep); border-radius: 9px; }
 .stardoor:active .star-icon { transform: scale(.93); }
@@ -219,17 +225,20 @@ button { font: inherit; color: inherit; }
 #reader { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--deep); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s, visibility 0s .4s; }
 #reader.show { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 #stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
-#stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#stage .scenebox svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .topbar { position: absolute; left: 0; right: 0; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: calc(env(safe-area-inset-top) + 14px) 18px 0; pointer-events: none; }
 .topbar > * { pointer-events: auto; }
 .round { width: 56px; height: 56px; border-radius: 50%; border: 0; font-size: 24px; background: var(--violet-glass); color: var(--cream); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.topbar .round, .arrow { display: grid; place-items: center; padding: 0; }
+#mute svg { width: 26px; height: 26px; }
+#mute .sound-off, #mute[aria-pressed="false"] .sound-on { display: none; }
+#mute[aria-pressed="false"] .sound-off { display: inline; }
 .chap { padding: 10px 20px; border-radius: 999px; font-size: 18px; font-weight: 700; background: var(--violet-glass); color: var(--cream); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
 .chips { position: absolute; left: 18px; bottom: 16px; z-index: 5; display: flex; gap: 10px; flex-wrap: wrap; pointer-events: none; }
 .chip { padding: 10px 18px; border-radius: 999px; font-size: 19px; font-weight: 600; background: rgba(255, 249, 240, .94); color: var(--plum-ink); box-shadow: 0 6px 24px -8px var(--violet-glass); }
-.chip.find::before { content: "🔍 "; }
-.chip.tip::before { content: "👆 "; }
 .chip.found { background: var(--peach); }
-.chip.found::after { content: " ✓"; }
+.chip .find-check { display: none; }
+.chip.found .find-check { display: inline-block; }
 .chip.pulse { animation: pulse 1.8s ease-in-out 3; }
 @keyframes pulse { 50% { transform: scale(1.06); } }
 
@@ -244,7 +253,8 @@ button { font: inherit; color: inherit; }
 #text p { margin: 0; font-size: clamp(21px, 1.4vw + 12px, 31px); line-height: 1.45; font-weight: 500; }
 #text .ask { margin-top: 14px; font-size: clamp(16px, .8vw + 10px, 21px); color: var(--peach); font-weight: 500; }
 #text .ask::before { content: "Спросить: "; opacity: .7; }
-.arrow { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 50%; border: 0; font-size: 34px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.arrow { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.arrow svg { width: 24px; height: 24px; stroke-width: 2.5; }
 .arrow.next { background: var(--warm-gradient); color: var(--plum-ink); box-shadow: 0 8px 30px -8px rgba(255, 170, 170, .7); }
 .arrow:disabled { opacity: .2; }
 .dots { position: absolute; left: 0; right: 0; top: 8px; display: flex; justify-content: center; gap: 8px; }
@@ -397,6 +407,16 @@ button { font: inherit; color: inherit; }
 </style>
 </head>
 <body>
+<svg class="icon-defs" width="0" height="0" aria-hidden="true">
+  <symbol id="ui-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.2.9-4.5 4.4 1.1 6.1-5.5-2.9-5.5 2.9 1.1-6.1-4.5-4.4 6.2-.9Z"/></symbol>
+  <symbol id="ui-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h5v-5h4v5h5V10"/></symbol>
+  <symbol id="ui-settings" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+  <symbol id="ui-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></symbol>
+  <symbol id="ui-tap" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5l5.4 1a2 2 0 0 1 1.6 2.3l-.9 5.7H9.5l-4.2-5.1a1.5 1.5 0 0 1 2.2-2l.5.5Z"/><path d="M4 6a5.5 5.5 0 0 1 11 .1"/></symbol>
+  <symbol id="ui-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="ui-sparkle" viewBox="0 0 24 24"><path d="M10 3c0 4-2 6-6 7 4 1 6 3 6 7 1-4 3-6 7-7-4-1-6-3-7-7Zm9 12v6m-3-3h6"/></symbol>
+  <symbol id="ui-cake" viewBox="0 0 24 24"><path d="M4 13a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7H4Zm0 2c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2M12 11V8m0-5c1 1 2 2 0 3-2-1-1-2 0-3Z"/></symbol>
+</svg>
 <div class="grain"></div>
 
 <div id="city" class="view">
@@ -405,7 +425,7 @@ button { font: inherit; color: inherit; }
     <h1 class="citytitle">Город Бипа</h1>
     <div class="cityactions">
       <button type="button" id="city-light">Включить ночь</button>
-      <button type="button" class="to-stars" id="city-stars"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11 3-3.5 11-3.5 4.8 1.5 7 9.6 0 5-7 9.6-4.8 1.5-11-3.5-3-3.5Z" fill="currentColor"/></svg>К звёздочкам</button>
+      <button type="button" class="to-stars" id="city-stars"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-star"/></svg>К звёздочкам</button>
     </div>
   </div>
 </div>
@@ -415,9 +435,9 @@ button { font: inherit; color: inherit; }
   <canvas id="flakes"></canvas>
   <div class="cal">
     <header class="calhead">
-      <button class="round home" id="home" aria-label="В город"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 10v2h3v9h5v-6h4v6h5v-9h3v-2Zm0 3.5L18 10H6Z" fill="currentColor"/></svg></button>
+      <button class="round home" id="home" aria-label="В город"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-home"/></svg></button>
       <div><h1>Бип и звёздочка Сияна</h1><div class="status" id="status"></div></div>
-      <button class="round gear" id="settings" aria-label="Для кого сказка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="17" r="3" fill="currentColor"/></svg></button>
+      <button class="round gear" id="settings" aria-label="Для кого сказка"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-settings"/></svg></button>
     </header>
     <section class="starfield" id="grid" aria-label="Звёздочки"></section>
     <details class="test" id="test" hidden>
@@ -464,16 +484,26 @@ button { font: inherit; color: inherit; }
 <div id="reader" role="dialog" aria-modal="true" aria-labelledby="chap">
   <div id="stage"></div>
   <div class="topbar">
-    <button class="round" id="close" aria-label="К календарю">✕</button>
+    <button class="round" id="close" aria-label="К календарю"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="chap" id="chap"></div>
-    <button class="round" id="mute" aria-label="Звук">🔊</button>
+    <button class="round" id="mute" aria-label="Звук" aria-pressed="true">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4Z"/>
+        <path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+        <path class="sound-off" d="m16 9 5 6m0-6-5 6"/>
+      </svg>
+    </button>
   </div>
   <div id="panel">
     <div class="dots" id="dots" aria-hidden="true"></div>
     <p class="reader-sr" id="chapter-progress" role="status"></p>
-    <button class="arrow" id="prev" aria-label="Назад">‹</button>
+    <button class="arrow" id="prev" aria-label="Назад">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5-8 7 8 7"/></svg>
+    </button>
     <div id="text" aria-live="polite" tabindex="0"></div>
-    <button class="arrow next" id="next" aria-label="Дальше">›</button>
+    <button class="arrow next" id="next" aria-label="Дальше">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 8 7-8 7"/></svg>
+    </button>
   </div>
 </div>
 

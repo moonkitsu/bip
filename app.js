@@ -1,6 +1,7 @@
 (() => {
   const YEAR = 2026;
   const $ = id => document.getElementById(id);
+  const uiIcon = (name, className = '') => `<svg class="ui-icon ${className}" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-${name}"/></svg>`;
   const testMode = new URLSearchParams(location.search).has('test');
   // Имя и возраст ребёнка живут только на этом устройстве: в коде и в сети их нет.
   const PROFILE = 'bip-advent-profile';
@@ -55,15 +56,13 @@
   // ---------- звёздочки ----------
   // номера разбросаны, чтобы искать следующий самому
   const ORDER = [7, 19, 2, 13, 22, 5, 16, 10, 1, 24, 11, 20, 4, 14, 8, 23, 17, 3, 12, 21, 6, 15, 9, 18];
-  function starD(R, r) {
-    let d = '';
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; d += (i ? 'L' : 'M') + (Math.cos(a) * rad).toFixed(1) + ',' + (Math.sin(a) * rad).toFixed(1); }
-    return d + 'Z';
-  }
+  const starOutline = 'M-5 -48.4Q0 -56 5 -48.4L17.5 -29.6Q19.4 -26.7 22.8 -25.8' +
+    'L44.5 -19.7Q53.3 -17.3 47.6 -10.2L33.6 7.4Q31.4 10.2 31.5 13.7' +
+    'L32.5 36.2Q32.9 45.3 24.4 42.1L3.3 34.2Q0 33 -3.3 34.2' +
+    'L-24.4 42.1Q-32.9 45.3 -32.5 36.2L-31.5 13.7Q-31.4 10.2 -33.6 7.4' +
+    'L-47.6 -10.2Q-53.3 -17.3 -44.5 -19.7L-22.8 -25.8Q-19.4 -26.7 -17.5 -29.6Z';
   const dormantStar = ['#89646f', '#73608d', '#8a6b49', '#895d7b', '#78668d', '#947047'];
-  const cakeMark = `<g transform="translate(0,4) scale(1.25)"><path d="M-15 -2H15V12Q15 15 11 15H-11Q-15 15-15 12Z" fill="#fff2cf"/>
-    <path d="M-15 -2H15V3Q9 7 4 3Q-2 7-7 3Q-10 6-15 3Z" fill="#c0797a"/>
-    <rect x="-2" y="-13" width="4" height="10" rx="1" fill="#8969b5"/><path d="M0 -24Q7 -16 0 -15Q-6 -17 0 -24Z" fill="#de8e53"/></g>`;
+  const cakeMark = '<use class="star-cake" href="#ui-cake" x="-17" y="-17" width="34" height="34"/>';
   function starButton({day, label, open, today: current, read, mark, caption, id}, index) {
     const hue = day === 25 ? 5 : day ? (day * 5) % PALETTE.length : 4;
     const button = document.createElement('button');
@@ -73,17 +72,17 @@
     if (current) button.setAttribute('aria-current', 'date');
     if (id) button.id = id;
     button.style.setProperty('--tilt', caption ? '0deg' : `${(index * 11 % 19) - 9}deg`);
-    button.style.setProperty('--scale', caption ? '.98' : .81 + (index * 13 % 20) / 100);
+    button.style.setProperty('--scale', caption ? '1' : .89 + (index * 13 % 16) / 100);
     if (!caption) {
       button.style.setProperty('--shift-x', `${(index * 7 % 23) - 11}px`);
       button.style.setProperty('--shift-y', `${(index * 13 % 23) - 11}px`);
     }
     button.innerHTML = `<span class="star-icon">
-      <svg aria-hidden="true" viewBox="-60 -60 120 120">
+      <svg aria-hidden="true" viewBox="-60 -60 120 120"><g class="star-design">
         <circle class="glowc" r="58" fill="url(#sgl${hue})"/>
-        <path class="sd" fill="${open ? `url(#sg${hue})` : dormantStar[hue]}" d="${starD(52, 25)}"/>
-        ${mark || ''}
-      </svg>${day ? `<span class="n">${day}</span>` : ''}
+        <path class="star-shape" fill="${open ? `url(#sg${hue})` : dormantStar[hue]}" d="${starOutline}"/>
+        ${day ? `<text class="n" y="1" dy=".34em" text-anchor="middle">${day}</text>` : mark || ''}
+      </g></svg>${read ? `<span class="star-read">${uiIcon('check')}</span>` : ''}
       </span>${caption ? `<span class="cap">${caption}</span>` : ''}`;
     return button;
   }
@@ -107,8 +106,8 @@
     const birthday = starButton({label:'День рождения', id:'birthday-star', open:!!next && ((profile() || {}).allOpen || next.days === 0),
       today:next?.days === 0, mark:cakeMark, caption:'День рождения'});
     birthday.addEventListener('click', () => {
-      if (!next) { openProfile(false); return; }
-      if (birthday.classList.contains('open')) { openChapter('bday'); return; }
+      if (!next) { Scene.sound.click(); openProfile(false); return; }
+      if (birthday.classList.contains('open')) { Scene.sound.gift(); openChapter('bday'); return; }
       birthday.classList.remove('nope'); void birthday.offsetWidth; birthday.classList.add('nope');
       gnome(next.days === 1 ? 'Ещё 1 день! Завтра!' : `Ещё ${days(next.days)}!`);
     });
@@ -126,7 +125,7 @@
   }
   function statusText(t) {
     if (t === 0) { const k = testMode ? 1 : nightsUntil(1); return k === 1 ? 'Первая сказка — завтра!' : `До первой сказки — ещё ${days(k)}.`; }
-    if ((profile() || {}).allOpen) return 'Все сказки открыты — режим проверки. Выключить можно в настройках ⚙︎.';
+    if ((profile() || {}).allOpen) return 'Все сказки открыты — режим проверки. Выключить можно в настройках.';
     if (t === 25) return 'Все 24 сказки открыты. С Рождеством!';
     const n = childName();
     if (get('read:' + t, false)) return n ? `${n}, сказка ${t} прочитана. Завтра — новая.` : `Сказка ${t} прочитана. Завтра — новая.`;
@@ -141,7 +140,7 @@
   function gnome(text) {
     $('gtext').textContent = text;
     $('gnome').classList.add('show');
-    Scene.sound.tone(660, 0, .12, 'sine', .1); Scene.sound.tone(880, .14, .16, 'sine', .1);
+    Scene.sound.locked();
     clearTimeout(gnomeTimer); gnomeTimer = setTimeout(() => $('gnome').classList.remove('show'), 2800);
   }
   $('gnome').addEventListener('click', () => $('gnome').classList.remove('show'));
@@ -153,6 +152,7 @@
       gnome(k === 1 ? 'Ещё 1 день! Завтра!' : `Ещё ${days(k)}!`);
       return;
     }
+    Scene.sound.chapter(n);
     openChapter(n);
   }
 
@@ -218,11 +218,12 @@
     onTree: () => show('calendar'),
     onNight: night => {
       $('city-light').textContent = night ? 'Включить день' : 'Включить ночь';
+      Scene.sound.dayNight(night);
     },
   });
   $('calendarArt').innerHTML = StoryArt.calendarBackdrop();
-  $('city-light').addEventListener('click', () => { city.toggleNight(); Scene.sound.sparkle(); });
-  $('city-stars').addEventListener('click', () => { Scene.sound.sparkle(); show('calendar'); });
+  $('city-light').addEventListener('click', () => city.toggleNight());
+  $('city-stars').addEventListener('click', () => { Scene.sound.chapter(); show('calendar'); });
 
   // ---------- для кого сказка ----------
   const ageField = $('p-age');
@@ -339,13 +340,17 @@
     currentPage = find ? { find } : null;
     if (scene) scene.setScene(cfg, { step: page, night: last && !ch.party });
     else scene = Scene.mount(box, cfg, { chapter: chNum, onTap: id => onTap(id, currentPage),
-      onProgress: (got, all) => { const chip = $('findChip'); if (chip && currentPage?.find?.id === 'minifAll') chip.textContent = `${currentPage.find.text}: ${got} из ${all}`; } });
+      onProgress: (got, all) => {
+        const label = $('findChip')?.querySelector('.find-label');
+        if (label && currentPage?.find?.id === 'minifAll') label.textContent = `${currentPage.find.text}: ${got} из ${all}`;
+      },
+    });
 
     // подсказки над картинкой
     chipsEl.innerHTML = '';
     if (!last) {
-      if (pg.tip) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip tip pulse">${pg.tip}</div>`);
-      if (find) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip find${find.id === 'wimmel' && extraFound ? ' found' : ''}" id="findChip">${esc(find.text)}</div>`);
+      if (pg.tip) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip tip pulse">${uiIcon('tap')} ${pg.tip}</div>`);
+      if (find) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip find${find.id === 'wimmel' && extraFound ? ' found' : ''}" id="findChip">${uiIcon('search')} <span class="find-label">${esc(find.text)}</span> ${uiIcon('check', 'find-check')}</div>`);
     }
     stage.querySelector('.breathe-ring')?.remove();
     if (!last && pg.breathe) stage.insertAdjacentHTML('beforeend', '<div class="breathe-ring"></div>');
@@ -357,10 +362,10 @@
     } else if (ch.party) {
       const n = childName();
       const title = ch.party === 'xmas' ? `С Рождеством${n ? ', ' + n : ''}!` : `С днём рождения${n ? ', ' + n : ''}!`;
-      text.innerHTML = `<div class="party"><p class="partytitle">${esc(title)}</p><button class="goodnight" id="hooray">🎉 Ура!</button></div>`;
+      text.innerHTML = `<div class="party"><p class="partytitle">${esc(title)}</p><button class="goodnight" id="hooray">${uiIcon('sparkle')} Ура!</button></div>`;
       $('hooray').addEventListener('click', () => {
         const active = scene;
-        Scene.sound.sparkle();
+        Scene.sound.gift();
         for (let i = 0; i < (reducedMotion.matches ? 3 : 7); i++) {
           setTimeout(() => {
             if (scene === active && page === ch.pages.length) {
@@ -376,13 +381,13 @@
         <div class="feel">${feels.map(([e, l]) => `<button data-e="${e}"><svg viewBox="-40 -40 80 80"><circle r="36" fill="url(#mini)"/>${Scene.face(e, 0, -6, 0, 14, 1.05)}</svg>${l}</button>`).join('')}</div>
         <div class="feelline" id="feelline"></div></div>
         <div><div class="ritual">Фары гаснут. Мотор тише. Колёса спят.<br>Спокойной ночи, Бип. Спокойной ночи, ${esc(childName() || 'малыш')}.</div>
-        <button class="goodnight" id="goodnight">⭐ Спокойной ночи</button></div></div>
+        <button class="goodnight" id="goodnight">${uiIcon('star')} Спокойной ночи</button></div></div>
         <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="mini" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead6fa"/><stop offset="1" stop-color="#8969b5"/></linearGradient></defs></svg>`;
       text.querySelectorAll('.feel button').forEach(b => b.addEventListener('click', () => {
         text.querySelectorAll('.feel button').forEach(x => x.classList.toggle('on', x === b));
         const e = b.dataset.e;
         if (scene) scene.setFace('bip', e);
-        Scene.sound.ping();
+        Scene.sound.feel(e);
         $('feelline').textContent = {
           happy: 'Би-би-би! Весело!',
           sad: 'Ой… Совсем как капелька.',
@@ -419,7 +424,7 @@
       if (chip && !chip.classList.contains('found')) {
         if (id === 'wimmel') extraFound = true;
         chip.classList.add('found');
-        Scene.sound.sparkle();
+        Scene.sound.found();
       }
     }
   }
@@ -429,6 +434,7 @@
     if (!scene || bedtimeTimer !== null) return;
     const np = page + d;
     if (np < 0 || np >= total()) return;
+    Scene.sound.page(d < 0);
     page = np; showPage();
   }
   $('next').addEventListener('click', () => go(1));
@@ -453,8 +459,16 @@
     if (e.key === 'ArrowLeft') go(-1);
     if (e.key === 'Escape') closeChapter();
   });
-  function setMute(m) { Scene.sound.muted = m; $('mute').textContent = m ? '🔇' : '🔊'; set('muted', m); }
-  $('mute').addEventListener('click', () => setMute(!Scene.sound.muted));
+  const soundButton = $('mute');
+  function setMute(muted) {
+    Scene.sound.muted = muted;
+    soundButton.setAttribute('aria-pressed', String(!muted));
+    set('muted', muted);
+  }
+  soundButton.addEventListener('click', () => {
+    setMute(!Scene.sound.muted);
+    if (!Scene.sound.muted) Scene.sound.click();
+  });
   setMute(!!get('muted', false));
 
   // ---------- тестовый режим ----------

@@ -5,44 +5,156 @@
   const INK = '#22305f';
 
   // ---------- звук (WebAudio, без файлов) ----------
-  let ac = null;
+  let ac, volume, noiseBuffer, muted = false, unlocked = false;
+  const lastSound = new Map();
   // iPad/iPhone: без этого WebAudio молчит в беззвучном режиме и до первого «настоящего» касания.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
   function unlockAudio() {
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state !== 'running') ac.resume();
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        volume = ac.createGain();
+        volume.gain.value = muted ? 0 : .78;
+        const limiter = ac.createDynamicsCompressor();
+        limiter.threshold.value = -15;
+        limiter.ratio.value = 5;
+        limiter.attack.value = .006;
+        limiter.release.value = .14;
+        volume.connect(limiter).connect(ac.destination);
+      }
+      if (unlocked && ac.state === 'running') return;
+      if (ac.state !== 'running') ac.resume().catch(() => {});
       const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource();
-      src.buffer = b; src.connect(ac.destination); src.start(0);
+      src.buffer = b; src.connect(volume); src.start(0);
+      unlocked = true;
     } catch { }
   }
   ['touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, unlockAudio, true));
+
+  function ready(name, gap = .12) {
+    if (muted) return false;
+    if (!ac || ac.state !== 'running') unlockAudio();
+    if (!ac || !volume) return false;
+    const now = ac.currentTime;
+    if (now - (lastSound.get(name) ?? -Infinity) < gap) return false;
+    lastSound.set(name, now);
+    return true;
+  }
+
+  function playVoice(source, start, duration, level, attack, filter) {
+    const envelope = ac.createGain();
+    envelope.gain.setValueAtTime(.0001, start);
+    envelope.gain.linearRampToValueAtTime(level, start + attack);
+    envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+    if (filter) source.connect(filter).connect(envelope);
+    else source.connect(envelope);
+    envelope.connect(volume);
+    source.onended = () => { source.disconnect(); envelope.disconnect(); filter?.disconnect(); };
+    source.start(start);
+    source.stop(start + duration + .02);
+  }
+
+  function breath(center, delay, duration, level, attack = .045) {
+    if (!noiseBuffer) {
+      noiseBuffer = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const samples = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    }
+    const source = ac.createBufferSource(), filter = ac.createBiquadFilter();
+    source.buffer = noiseBuffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = center;
+    filter.Q.value = .8;
+    playVoice(source, ac.currentTime + delay, duration, level, attack, filter);
+  }
+
+  const horns = {
+    bip: [440, 523, .25], fara: [392, 330, .28], papa: [196, 175, .34],
+    ryzhik: [494, 587, .26], toycar: [554, 659, .24], bus: [262, 220, .34],
+    truck: [220, 165, .35], hrum: [233, 175, .33], kovshik: [294, 196, .30],
+  };
+  const starTunes = [[523, 659, 784], [587, 740, 880], [494, 622, 740]];
+  const flakeNotes = [440, 494, 523, 587, 659, 698, 784];
+  const feelTunes = { happy: [523, 659, 784], sad: [523, 440], scared: [494, 415, 466], angry: [294, 247], surprised: [440, 740, 880] };
+
   const sound = {
-    muted: false,
+    get muted() { return muted; },
+    set muted(value) {
+      muted = value;
+      if (volume) volume.gain.setTargetAtTime(muted ? 0 : .78, ac.currentTime, .008);
+    },
     tone(freq, t0, dur, type = 'sine', vol = .18, slideTo = null) {
-      if (this.muted) return;
+      if (muted) return;
       try {
-        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-        if (ac.state !== 'running') ac.resume();
-        const o = ac.createOscillator(), g = ac.createGain();
+        if (!ac) unlockAudio();
+        if (!volume) return;
+        const o = ac.createOscillator();
         const s = ac.currentTime + t0;
         o.type = type; o.frequency.setValueAtTime(freq, s);
         if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, s + dur);
-        g.gain.setValueAtTime(0, s);
-        g.gain.linearRampToValueAtTime(vol, s + .015);
-        g.gain.exponentialRampToValueAtTime(.001, s + dur);
-        o.connect(g); g.connect(ac.destination);
-        o.start(s); o.stop(s + dur + .05);
+        playVoice(o, s, dur, vol, Math.min(.025, dur / 4));
       } catch { /* без звука тоже можно */ }
     },
-    honk() { this.tone(523, 0, .14, 'triangle', .22); this.tone(523, .2, .18, 'triangle', .22); },
-    bigHonk() { this.tone(196, 0, .35, 'triangle', .26); },
-    ping() { this.tone(1318, 0, .35, 'sine', .14); this.tone(1760, .08, .4, 'sine', .08); },
-    sparkle() { [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, i * .06, .3, 'sine', .08)); },
-    click() { this.tone(880, 0, .06, 'square', .05); },
-    bark() { this.tone(620, 0, .09, 'sawtooth', .07, 380); this.tone(660, .14, .1, 'sawtooth', .07, 400); },
-    siren() { for (let i = 0; i < 3; i++) { this.tone(740, i * .5, .25, 'sine', .1); this.tone(988, i * .5 + .25, .25, 'sine', .1); } },
-    whoosh() { this.tone(300, 0, .6, 'sine', .06, 1200); },
+    chime(notes, spacing = .08, level = .10) {
+      notes.forEach((pitch, i) => {
+        const delay = i * spacing;
+        this.tone(pitch, delay, .34, 'sine', level * .86 ** i);
+        this.tone(pitch * 2, delay, .12, 'sine', .022);
+      });
+    },
+    chapter(day = 0) { if (ready('chapter', .22)) this.chime(starTunes[day % starTunes.length]); },
+    locked() { if (ready('chapter', .22)) this.chime([440, 349], .095, .075); },
+    sparkle() { if (ready('sparkle')) this.chime([659, 784, 988, 1319], .06, .075); },
+    found() { if (ready('found', .22)) this.chime([523, 784, 1047], .10, .105); },
+    dayNight(night) { if (ready('dayNight', .22)) this.chime(night ? [587, 440, 349] : [392, 523, 659], .095, .085); },
+    feel(emotion) { if (ready('feel', .22)) this.chime(feelTunes[emotion], .085, .085); },
+    ping() { if (ready('ping')) this.chime([698, 932], .065, .085); },
+    page(back) { if (ready('page')) this.tone(back ? 415 : 523, 0, .11, 'sine', .07, back ? 330 : 622); },
+    click() { if (ready('click')) this.tone(392, 0, .085, 'triangle', .075, 311); },
+    light(state) {
+      if (ready('light')) this.chime([{ red: 330, yellow: 466, green: 587 }[state]], .08, .08);
+    },
+    vehicle(id = 'bip') {
+      if (id === 'mayak') { this.siren(); return; }
+      if (!ready('vehicle', .16)) return;
+      const [pitch, answer, duration] = horns[id] ?? horns.bip;
+      this.tone(pitch, 0, duration * .48, 'triangle', .13, pitch * .94);
+      this.tone(answer, duration * .49, duration * .56, 'triangle', .12, answer * .92);
+      if (id === 'hrum' || id === 'kovshik') breath(470, 0, .25, .20);
+    },
+    siren() {
+      if (!ready('siren', .45)) return;
+      this.tone(520, 0, .22, 'sine', .11, 760);
+      this.tone(740, .21, .30, 'sine', .095, 455);
+    },
+    bark() {
+      if (!ready('bark', .22)) return;
+      this.tone(244, 0, .12, 'triangle', .16, 140);
+      this.tone(296, .135, .13, 'triangle', .13, 165);
+      breath(800, 0, .10, .31, .012);
+      breath(950, .135, .11, .26, .012);
+    },
+    bird() {
+      if (!ready('bird', .21)) return;
+      this.tone(932, 0, .10, 'sine', .10, 1397);
+      this.tone(1319, .085, .16, 'sine', .09, 988);
+    },
+    mouse() {
+      if (!ready('mouse')) return;
+      this.tone(1020, 0, .075, 'sine', .09, 1400);
+      this.tone(1110, .083, .055, 'sine', .066, 1540);
+    },
+    hop() { if (ready('hop')) this.tone(330, 0, .22, 'triangle', .10, 659); },
+    owl() { if (ready('owl', .35)) this.chime([349, 294], .20, .13); },
+    whoosh() {
+      if (!ready('whoosh', .23)) return;
+      breath(850, 0, .36, .28, .08);
+      this.tone(220, 0, .26, 'sine', .045, 480);
+    },
+    balloon() { if (ready('balloon', .2)) this.tone(440, 0, .33, 'sine', .105, 988); },
+    gift() { if (ready('gift', .28)) this.chime([392, 523, 659, 784], .095, .10); },
+    snow() { if (ready('snow', .2)) breath(690, 0, .25, .28, .025); },
+    snowflake(count) { if (ready('snowflake', .1)) this.chime([flakeNotes[(count - 1) % flakeNotes.length]], .08, .09); },
   };
 
   // ---------- маленькие помощники ----------
@@ -1115,7 +1227,7 @@
       hooks.onTap && hooks.onTap(id);
       if (id === 'sky') { sparkle(p.x, p.y, 7, '#ffffff'); sound.sparkle(); return; }
       if (id === 'moon') { shootingStar(cfg.fallTo?.[0], cfg.fallTo?.[1]); return; }
-      if (id === 'house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); t.classList.remove('puff'); void t.getBBox(); t.classList.add('puff'); sound.click(); return; }
+      if (id === 'house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); t.classList.remove('puff'); void t.getBBox(); t.classList.add('puff'); sound.ping(); return; }
       if (id === 'lamp') { t.classList.toggle('on'); sound.click(); return; }
       if (id === 'garland' || id === 'tree') { t.classList.toggle('fast'); sound.sparkle(); sparkle(p.x, p.y, 8, '#ffe0a8'); return; }
       if (id === 'city') { sparkle(p.x, p.y, 10); sound.ping(); bubble(p.x, p.y - 40, 'Огоньково'); return; }
@@ -1124,28 +1236,29 @@
         const next = order[(order.indexOf(t.dataset.light) + 1) % 3];
         t.dataset.light = next;
         t.querySelectorAll('.light').forEach(l => l.classList.toggle('on', l.classList.contains(next)));
-        sound.click();
+        sound.light(next);
         bubble(cfg.cast.semyon.x, ROAD - 350, { red: 'Стоп!', yellow: 'Подумай…', green: 'Можно ехать!' }[next]);
         return;
       }
       if (id === 'minif') {
         if (t.classList.contains('got')) return;
-        t.classList.add('got'); sparkle(p.x, p.y, 8, '#ffffff'); sound.ping();
+        t.classList.add('got'); sparkle(p.x, p.y, 8, '#ffffff');
         const all = svg.querySelectorAll('.minif').length, got = svg.querySelectorAll('.minif.got').length;
         hooks.onProgress?.(got, all);
-        if (got === all) { hooks.onTap?.('minifAll'); later(() => sound.sparkle(), 300); }
+        if (got === all) hooks.onTap?.('minifAll');
+        else sound.snowflake(got);
         return;
       }
-      if (id === 'cookie') { sparkle(p.x, p.y, 10, '#ffe0a8'); sound.ping(); bubble(p.x, p.y - 30, 'Печенье!'); return; }
-      if (id === 'fallen') { sparkle(p.x, p.y, 10, '#fff3b0'); sound.ping(); bubble(p.x, p.y - 40, 'Дзынь!'); return; }
+      if (id === 'cookie') { sparkle(p.x, p.y, 10, '#ffe0a8'); sound.click(); bubble(p.x, p.y - 30, 'Печенье!'); return; }
+      if (id === 'fallen') { sparkle(p.x, p.y, 10, '#fff3b0'); sound.chapter(1); bubble(p.x, p.y - 40, 'Дзынь!'); return; }
       if (id === 'wimmel') { sparkle(p.x, p.y, 10, '#ffe1a6'); sound.ping(); return; }
       if (id === 'bird') {
-        sound.tone(1568, 0, .12, 'sine', .08); sound.tone(1976, .12, .14, 'sine', .08);
+        sound.bird();
         const fl = t.querySelector('.flyer');
         fl.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(160px,-260px) scale(.6)', opacity: 0, offset: .45 }, { transform: 'translate(-60px,-200px) scale(.6)', opacity: 0, offset: .55 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 4200, easing: 'ease-in-out' });
         return;
       }
-      if (id === 'bunny') { sound.tone(700, 0, .1, 'sine', .08, 1100); t.querySelector('.hopper').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(40px,-60px)' }, { transform: 'translate(80px,0)' }, { transform: 'translate(40px,-40px)' }, { transform: 'translate(0,0)' }], { duration: 1400, easing: 'ease-in-out' }); return; }
+      if (id === 'bunny') { sound.hop(); t.querySelector('.hopper').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(40px,-60px)' }, { transform: 'translate(80px,0)' }, { transform: 'translate(40px,-40px)' }, { transform: 'translate(0,0)' }], { duration: 1400, easing: 'ease-in-out' }); return; }
       if (id === 'cake') {
         const out = !t.classList.contains('out');
         t.classList.toggle('out', out);
@@ -1154,18 +1267,18 @@
         return;
       }
       if (id === 'balloon') {
-        sound.tone(880, 0, .2, 'sine', .08, 1320);
+        sound.balloon();
         t.querySelector('.floaty').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-420px)', opacity: 1, offset: .5 }, { transform: 'translateY(-420px)', opacity: 0, offset: .51 }, { transform: 'translateY(60px)', opacity: 0, offset: .52 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 3600, easing: 'ease-in-out' });
         return;
       }
       if (id === 'gift') {
         const open = !t.classList.contains('open');
         t.classList.toggle('open', open);
-        if (open) { sparkle(p.x, p.y - 30, 12, '#ffe0a8'); sound.sparkle(); }
+        if (open) { sparkle(p.x, p.y - 30, 12, '#ffe0a8'); sound.gift(); }
         else sound.click();
         return;
       }
-      if (id === 'santa') { [1568, 1760, 2093, 1760].forEach((fq, i) => sound.tone(fq, i * .12, .2, 'sine', .07)); bubble(cfg.cast.santa.x, (cfg.cast.santa.y ?? BASE) - 250, 'Хо-хо-хо!'); sparkle(p.x, p.y, 10); return; }
+      if (id === 'santa') { sound.gift(); bubble(cfg.cast.santa.x, (cfg.cast.santa.y ?? BASE) - 250, 'Хо-хо-хо!'); sparkle(p.x, p.y, 10); return; }
       if (id === 'carousel') { t.classList.toggle('fast'); sound.sparkle(); return; }
       if (['bip', 'fara', 'papa', 'ryzhik', 'mayak', 'hrum', 'toycar', 'bus', 'truck'].includes(id)) {
         const o = cfg.cast[id];
@@ -1175,7 +1288,7 @@
         if (action === 'eight') {
           const mover = t.querySelector('.mover'), cur = driveAnimations.get(t);
           if (cur?.playState === 'running') { cur.pause(); t.classList.remove('driving'); sound.click(); bubble(o.x, by, 'Стоп!'); return; }
-          sound.honk(); bubble(o.x, by, 'Вжух!');
+          sound.vehicle(id); bubble(o.x, by, 'Вжух!');
           if (cur?.playState === 'paused') { cur.play(); t.classList.add('driving'); return; }
           const A = 135 / (o.scale || 1), B = 22 / (o.scale || 1), N = 24, frames = [];
           for (let i = 0; i <= N; i++) {
@@ -1195,9 +1308,9 @@
           return;
         }
         if (semyonLight() === 'red' && action === 'drive') {
-          wiggle(t.querySelector('.body')); bubble(o.x, by, 'Красный — стоим!'); sound.click(); return;
+          wiggle(t.querySelector('.body')); bubble(o.x, by, 'Красный — стоим!'); sound.light('red'); return;
         }
-        id === 'mayak' ? sound.siren() : (id === 'fara' || id === 'papa') ? sound.bigHonk() : sound.honk();
+        sound.vehicle(id);
         if (id === 'mayak' || id === 'hrum') { t.classList.add('wail'); later(() => t.classList.remove('wail'), 1600); }
         if (id === 'hrum') { const o = cfg.cast.hrum, dir = o.flip ? -1 : 1; snowBurst(o.x + dir * 160 * (o.scale || 1), (o.y ?? BASE) - 70, 26, dir); }
         bubble(o.x, by, lineFor(id));
@@ -1210,7 +1323,7 @@
         const o = cfg.cast.kovshik, dir = o.flip ? -1 : 1;
         t.querySelector('.arm').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-18deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 1000, easing: 'ease-in-out' });
         later(() => snowBurst(o.x + dir * 170 * (o.scale || 1), (o.y ?? BASE) - 60, 18, dir), 350);
-        sound.click(); bubble(o.x, (o.y ?? BASE) - 200, lineFor(id)); return;
+        sound.vehicle(id); bubble(o.x, (o.y ?? BASE) - 200, lineFor(id)); return;
       }
       if (id === 'flake') {
         const fl = t.querySelector('.bigflake');
@@ -1218,15 +1331,15 @@
         sound.whoosh(); bubble(cfg.snowflake[0], cfg.snowflake[1] - 60, 'Фу-у-у!'); return;
       }
       if (id === 'owl') {
-        sound.tone(392, 0, .25, 'sine', .12); sound.tone(330, .3, .35, 'sine', .12);
+        sound.owl();
         t.classList.remove('hoot'); void t.getBBox(); t.classList.add('hoot');
         bubble(cfg.owl[0], cfg.owl[1] - 50, 'У-ху!'); return;
       }
-      if (id === 'bun') { sound.tone(660, 0, .08, 'square', .05); t.animate([{ transform: t.getAttribute('data-t') }, { transform: t.getAttribute('data-t') + ' translateY(-30px) scale(0)', opacity: 0 }], { duration: 500, fill: 'forwards' }); bubble(p.x, p.y - 20, 'Ням!'); return; }
-      if (id === 'mouse') { sound.tone(1760, 0, .06, 'sine', .08); sound.tone(1980, .1, .06, 'sine', .08); t.classList.remove('peek'); void t.getBBox(); t.classList.add('peek'); bubble(cfg.mouse[0], cfg.mouse[1] - 40, 'Пи!'); return; }
+      if (id === 'bun') { sound.click(); t.animate([{ transform: t.getAttribute('data-t') }, { transform: t.getAttribute('data-t') + ' translateY(-30px) scale(0)', opacity: 0 }], { duration: 500, fill: 'forwards' }); bubble(p.x, p.y - 20, 'Ням!'); return; }
+      if (id === 'mouse') { sound.mouse(); t.classList.remove('peek'); void t.getBBox(); t.classList.add('peek'); bubble(cfg.mouse[0], cfg.mouse[1] - 40, 'Пи!'); return; }
       if (id === 'walllamp') { t.classList.toggle('off'); sound.click(); return; }
       if (id === 'santa' && (cfg.cast.santa.y ?? BASE) < 500) {
-        [1568, 1760, 2093, 1760].forEach((fq, i) => sound.tone(fq, i * .12, .2, 'sine', .07));
+        sound.gift();
         t.querySelector('.mover').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-900px,-120px)', opacity: 1, offset: .5 }, { transform: 'translate(900px,-60px)', opacity: 0, offset: .51 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 4000, easing: 'ease-in-out' });
         return;
       }
@@ -1236,7 +1349,7 @@
         gl.setAttribute('r', f(60 + g2 * 90)); gl.setAttribute('opacity', f(.35 + g2 * .65));
         if (!o.atTop && !reduce) t.querySelector('.fly').animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-60px,-120px) rotate(-120deg)' }, { transform: 'translate(60px,-160px) rotate(-240deg)' }, { transform: 'translate(0,0) rotate(-360deg)' }], { duration: 1600, easing: 'ease-in-out' });
         for (let i = 0; i < 4; i++) later(() => sparkle(o.x + (Math.random() - .5) * 160, (o.y ?? 560) - 120 + Math.random() * 80, 8, '#fff3b0'), i * 220);
-        sound.sparkle(); later(() => sound.sparkle(), 400);
+        sound.chapter(2);
         bubble(o.x, (o.y ?? 560) - 70, lineFor(id)); return;
       }
       if (id === 'puppy') {
@@ -1247,7 +1360,7 @@
       if (id === 'snowman') {
         const o = cfg.cast.snowman;
         t.animate([{ transform: `translate(${o.x}px,${o.y ?? 520}px) rotate(0)` }, { transform: `translate(${o.x}px,${o.y ?? 520}px) rotate(-8deg)` }, { transform: `translate(${o.x}px,${o.y ?? 520}px) rotate(8deg)` }, { transform: `translate(${o.x}px,${o.y ?? 520}px) rotate(0)` }], { duration: 500 });
-        snowBurst(o.x, (o.y ?? 520) - 80, 22); sound.whoosh();
+        snowBurst(o.x, (o.y ?? 520) - 80, 22); sound.snow();
         bubble(o.x, (o.y ?? 520) - 130, (cfg.lines && cfg.lines.snowman) || (o.nose ? 'А-а-апчхи!' : 'Брр! Где мой нос?')); return;
       }
     });
