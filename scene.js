@@ -11,15 +11,21 @@
     hornSmall: 'sounds/horn-small.mp3', hornClassic: 'sounds/horn-classic.mp3',
     hornDouble: 'sounds/horn-double.mp3', hornTruck: 'sounds/horn-truck.mp3',
     star: 'sounds/star.mp3', sparkle: 'sounds/sparkle.mp3', crunch: 'sounds/crunch.mp3',
-    dog: 'sounds/dog.mp3', birdMelodic: 'sounds/bird-melodic.mp3', birdDouble: 'sounds/bird-double.mp3',
-    mouse: 'sounds/mouse.mp3', pageForward: 'sounds/page-forward.mp3', pageBack: 'sounds/page-back.mp3',
+    dog: 'sounds/dog.mp3', bird: 'sounds/bird-melodic.mp3', mouse: 'sounds/mouse.mp3',
+    sneeze: 'sounds/animal-sneeze.wav', owl: 'sounds/animal-owl.wav', hop: 'sounds/animal-hop.wav',
+    rustle: 'sounds/animal-rustle.wav', splash: 'sounds/animal-splash.wav', pageForward: 'sounds/page-forward.mp3', pageBack: 'sounds/page-back.mp3',
     click: 'sounds/click.mp3', whoosh: 'sounds/whoosh.mp3', paper: 'sounds/paper.mp3',
   };
   const sampleBuffers = new Map(), sampleFetches = new Map(), sampleDecodes = new Map();
-  let birdTurn = 0;
+  const animalClips = {
+    puppy: ['dog', .26], sneeze: ['sneeze', .31], bird: ['bird', .19], mouse: ['mouse', .18],
+    owl: ['owl', .28], bunny: ['hop', .23], squirrel: ['rustle', .18], fox: ['rustle', .18],
+    ermine: ['rustle', .18], fish: ['splash', .21],
+  };
+  let activeAnimal;
 
   function requestSample(name) {
-    if (!sampleFiles[name]) return Promise.resolve(null);
+    if (location.protocol === 'file:' || !sampleFiles[name]) return Promise.resolve(null);
     if (!sampleFetches.has(name)) {
       const job = fetch(sampleFiles[name])
         .then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error(`sound ${response.status}`)))
@@ -32,8 +38,12 @@
     if (!ac || sampleBuffers.has(name)) return Promise.resolve(sampleBuffers.get(name));
     if (!sampleDecodes.has(name)) {
       const job = requestSample(name).then(data => data ? ac.decodeAudioData(data.slice(0)) : null)
-        .then(buffer => { if (buffer) sampleBuffers.set(name, buffer); return buffer; })
-        .catch(() => { sampleDecodes.delete(name); return null; });
+        .catch(() => null)
+        .then(buffer => {
+          if (buffer) sampleBuffers.set(name, buffer);
+          else sampleDecodes.delete(name);
+          return buffer;
+        });
       sampleDecodes.set(name, job);
     }
     return sampleDecodes.get(name);
@@ -134,6 +144,7 @@
     set muted(value) {
       muted = value;
       if (volume) volume.gain.setTargetAtTime(muted ? 0 : .78, ac.currentTime, .008);
+      if (muted) activeAnimal?.pause();
     },
     tone(freq, t0, dur, type = 'sine', vol = .18, slideTo = null) {
       if (muted) return;
@@ -211,32 +222,25 @@
       this.tone(520, 0, .22, 'sine', .11, 760);
       this.tone(740, .21, .30, 'sine', .095, 455);
     },
-    bark() {
-      if (!ready('bark', .22)) return;
-      if (playSample('dog', { level: .24, rate: 1.06 })) return;
-      this.tone(244, 0, .12, 'triangle', .16, 140);
-      this.tone(296, .135, .13, 'triangle', .13, 165);
-      breath(800, 0, .10, .31, .012);
-      breath(950, .135, .11, .26, .012);
+    animal(id) {
+      const clip = animalClips[id];
+      if (!clip) return false;
+      if (muted) return true;
+      const [file, level] = clip;
+      if (!ready('animal:' + file, .3) && ac) return true;
+      if (activeAnimal && !activeAnimal.paused) activeAnimal.pause();
+      if (playSample(file, { level })) return true;
+
+      // Local previews and the first tap before Web Audio decoding use the same recording.
+      if (activeAnimal?.dataset.clip !== file) {
+        activeAnimal = new Audio(sampleFiles[file]);
+        activeAnimal.dataset.clip = file;
+        activeAnimal.volume = level * .78;
+      }
+      activeAnimal.currentTime = 0;
+      activeAnimal.play().catch(() => {});
+      return true;
     },
-    bird() {
-      if (!ready('bird', .21)) return;
-      const name = birdTurn++ % 2 ? 'birdDouble' : 'birdMelodic';
-      if (playSample(name, { level: name === 'birdDouble' ? .20 : .17, rate: 1.04 })) return;
-      this.tone(932, 0, .10, 'sine', .10, 1397);
-      this.tone(1319, .085, .16, 'sine', .09, 988);
-    },
-    mouse() {
-      if (!ready('mouse')) return;
-      if (playSample('mouse', { level: .18, rate: 1.06 })) return;
-      this.tone(1020, 0, .075, 'sine', .09, 1400);
-      this.tone(1110, .083, .055, 'sine', .066, 1540);
-    },
-    hop() {
-      if (!ready('hop')) return;
-      if (!playSample('click', { level: .10, rate: 1.42 })) this.tone(330, 0, .22, 'triangle', .10, 659);
-    },
-    owl() { if (ready('owl', .35)) this.chime([349, 294], .20, .13); },
     whoosh() {
       if (!ready('whoosh', .23)) return;
       if (playSample('whoosh', { level: .17, rate: 1.10 })) return;
@@ -319,33 +323,33 @@
     const st = sky.map((c, i) => `<stop offset="${[0, .38, .66, .86, 1][i]}" stop-color="${c}"/>`).join('');
     return `<defs>
       <linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="540">${st}</linearGradient>
-      <linearGradient id="gSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eff5f9"/><stop offset="1" stop-color="#b8cee5"/></linearGradient>
-      <linearGradient id="gSnowFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cedeee"/><stop offset="1" stop-color="#8aaac8"/></linearGradient>
-      <linearGradient id="gMount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb0e6"/><stop offset="1" stop-color="#5d72bd"/></linearGradient>
-      <linearGradient id="gRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb5cf"/><stop offset="1" stop-color="#748daf"/></linearGradient>
-      <linearGradient id="gFir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#559995"/><stop offset="1" stop-color="#265978"/></linearGradient>
-      <linearGradient id="gFirFar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ab5cf"/><stop offset="1" stop-color="#567d9f"/></linearGradient>
+      <linearGradient id="gSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f9ff"/><stop offset="1" stop-color="#bbc8fc"/></linearGradient>
+      <linearGradient id="gSnowFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dee7ff"/><stop offset="1" stop-color="#938ddb"/></linearGradient>
+      <linearGradient id="gMount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b0a3f1"/><stop offset="1" stop-color="#6554ac"/></linearGradient>
+      <linearGradient id="gRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#acbaed"/><stop offset="1" stop-color="#7483c6"/></linearGradient>
+      <linearGradient id="gFir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ad9b0"/><stop offset="1" stop-color="#34789e"/></linearGradient>
+      <linearGradient id="gFirFar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd9e8"/><stop offset="1" stop-color="#6b79c0"/></linearGradient>
       <linearGradient id="gShopShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a2f5c" stop-opacity=".18"/></linearGradient>
-      <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4ff"/><stop offset="1" stop-color="#a9c8f2"/></linearGradient>
-      <linearGradient id="gBip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ed"/><stop offset=".55" stop-color="#498cd0"/><stop offset="1" stop-color="#2e5d92"/></linearGradient>
-      <linearGradient id="gFara" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3dbc5"/><stop offset=".55" stop-color="#65b3a5"/><stop offset="1" stop-color="#3a8d86"/></linearGradient>
-      <linearGradient id="gRyzhik" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2a0"/><stop offset=".55" stop-color="#ff9a5c"/><stop offset="1" stop-color="#ec6f4c"/></linearGradient>
-      <linearGradient id="gKovsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".6" stop-color="#ffd05a"/><stop offset="1" stop-color="#f0a83c"/></linearGradient>
-      <linearGradient id="gPapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c5bdd7"/><stop offset=".55" stop-color="#8d8db2"/><stop offset="1" stop-color="#646792"/></linearGradient>
-      <linearGradient id="gMayak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b5a5"/><stop offset=".55" stop-color="#e17f77"/><stop offset="1" stop-color="#ab5664"/></linearGradient>
-      <linearGradient id="gSemyon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a68a8"/><stop offset="1" stop-color="#34407c"/></linearGradient>
-      <radialGradient id="gWarm"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc56b" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#edfcff"/><stop offset="1" stop-color="#a7c1ff"/></linearGradient>
+      <linearGradient id="gBip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#87e3fc"/><stop offset=".55" stop-color="#548df1"/><stop offset="1" stop-color="#5143ad"/></linearGradient>
+      <linearGradient id="gFara" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4ffe0"/><stop offset=".55" stop-color="#37d3ba"/><stop offset="1" stop-color="#3596b5"/></linearGradient>
+      <linearGradient id="gRyzhik" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe1a1"/><stop offset=".55" stop-color="#ff9d64"/><stop offset="1" stop-color="#ef6773"/></linearGradient>
+      <linearGradient id="gKovsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7a8"/><stop offset=".6" stop-color="#ffc45f"/><stop offset="1" stop-color="#ee8f4f"/></linearGradient>
+      <linearGradient id="gPapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c9fc"/><stop offset=".55" stop-color="#a48fe6"/><stop offset="1" stop-color="#6652a2"/></linearGradient>
+      <linearGradient id="gMayak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd5ad"/><stop offset=".55" stop-color="#f58094"/><stop offset="1" stop-color="#b44b86"/></linearGradient>
+      <linearGradient id="gSemyon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#787adc"/><stop offset="1" stop-color="#454487"/></linearGradient>
+      <radialGradient id="gWarm"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc56b" stop-opacity=".55"/><stop offset="1" stop-color="#ff9d64" stop-opacity="0"/></radialGradient>
       <radialGradient id="gHorizon"><stop offset="0" stop-color="#ffd6b8" stop-opacity=".55"/><stop offset=".6" stop-color="#f7b8cc" stop-opacity=".18"/><stop offset="1" stop-color="#f7b8cc" stop-opacity="0"/></radialGradient>
       <radialGradient id="gStarGlow"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#ffe9a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffd37a" stop-opacity="0"/></radialGradient>
       <radialGradient id="gMoon"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#ffeccc"/><stop offset="1" stop-color="#ffd9b0"/></radialGradient>
       <radialGradient id="gMoonGlow"><stop offset="0" stop-color="#fff2d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff2d8" stop-opacity="0"/></radialGradient>
-      <linearGradient id="gPark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b7e6"/><stop offset="1" stop-color="#9794d0"/></linearGradient>
-      <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="#f6cdb8"/></linearGradient>
-      <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99a78"/><stop offset="1" stop-color="#9c6f55"/></linearGradient>
-      <linearGradient id="gIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4f3ff"/><stop offset="1" stop-color="#a9cdf2"/></linearGradient>
-      <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9ee0"/><stop offset="1" stop-color="#3f62b8"/></linearGradient>
-      <linearGradient id="gHrum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".55" stop-color="#ffb35c"/><stop offset="1" stop-color="#e98a45"/></linearGradient>
-      <linearGradient id="gToy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b5a5"/><stop offset=".55" stop-color="#ff5f7a"/><stop offset="1" stop-color="#d93a5e"/></linearGradient>
+      <linearGradient id="gPark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6b3fa"/><stop offset="1" stop-color="#9690da"/></linearGradient>
+      <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1cf"/><stop offset="1" stop-color="#f9acbd"/></linearGradient>
+      <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfab86"/><stop offset="1" stop-color="#a55d6b"/></linearGradient>
+      <linearGradient id="gIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7fbfd"/><stop offset="1" stop-color="#adaff4"/></linearGradient>
+      <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#88d5fa"/><stop offset="1" stop-color="#6766ce"/></linearGradient>
+      <linearGradient id="gHrum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a5"/><stop offset=".55" stop-color="#ffae61"/><stop offset="1" stop-color="#ea7b54"/></linearGradient>
+      <linearGradient id="gToy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd5ad"/><stop offset=".55" stop-color="#ff6c99"/><stop offset="1" stop-color="#c74b8e"/></linearGradient>
       <linearGradient id="gAur1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8ff0c8" stop-opacity="0"/><stop offset=".3" stop-color="#8ff0c8"/><stop offset=".7" stop-color="#d9a8ff"/><stop offset="1" stop-color="#ff9fd0" stop-opacity="0"/></linearGradient>
       <linearGradient id="gBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".75"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
       <linearGradient id="gTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff6c8"/></linearGradient>
@@ -357,12 +361,12 @@
   }
 
   const SKIES = {
-    blue:   ['#234264', '#456f97', '#769cc3', '#b7c9dd', '#d9c8d1'],
-    sunset: ['#253e63', '#5573a0', '#8b9ebe', '#d8adb7', '#f1c79b'],
-    night:  ['#152e51', '#26486d', '#446a94', '#7293b7', '#a3b7d0'],
-    party:  ['#8ab7d2', '#afd2dc', '#d4e1db', '#f1d9b7', '#f8e4b9'],
-    dawn:   ['#6789b4', '#a2b6d2', '#d9b6c8', '#edc3b1', '#f5dfc7'],
-    snowy:  ['#50739a', '#6690ac', '#93acc5', '#c7d5e2', '#e8e1e7'],
+    blue:   ['#5759b2', '#6998e0', '#9cdcf0', '#cceffd', '#ffd7df'],
+    sunset: ['#522984', '#8058c1', '#ba79d7', '#ffb1bd', '#ffdb9a'],
+    night:  ['#21174f', '#403382', '#5d63b6', '#8589d1', '#e6bfea'],
+    party:  ['#5799dd', '#79cddd', '#bef1db', '#ffddb3', '#fff0c7'],
+    dawn:   ['#5368bb', '#8591e0', '#d4a2eb', '#ffb5c4', '#ffe1b2'],
+    snowy:  ['#5d67b1', '#80a9dc', '#a3c7ed', '#d2dcfa', '#ffe3ee'],
   };
 
   // ---------- задник ----------
@@ -433,11 +437,11 @@
         ${posts}<rect x="-50" y="${ROAD - 38}" width="${W + 100}" height="9" rx="4" fill="#7f96d6"/><rect x="-50" y="${ROAD - 42}" width="${W + 100}" height="5" rx="2" fill="#f4f8ff"/><rect x="-50" y="${ROAD - 16}" width="${W + 100}" height="5" rx="2" fill="#7f96d6" opacity=".8"/>`;
     }
     let s = `<rect x="0" y="${ROAD}" width="${W}" height="96" fill="url(#gRoad)"/>
-      <path d="M0,${ROAD} C300,${ROAD - 8} 900,${ROAD - 8} 1200,${ROAD}" fill="none" stroke="#eff5f9" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+      <path d="M0,${ROAD} C300,${ROAD - 8} 900,${ROAD - 8} 1200,${ROAD}" fill="none" stroke="#f6f9ff" stroke-width="10" stroke-linecap="round" opacity=".9"/>
       <line x1="0" y1="${ROAD + 50}" x2="${W}" y2="${ROAD + 50}" stroke="#eef1ff" stroke-width="5" stroke-dasharray="46 34" opacity=".55"/>
       <path d="M0,${ROAD + 96} L1200,${ROAD + 96} L1200,700 L0,700 Z" fill="url(#gSnow)"/>`;
     if (zebra) {
-      for (let i = 0; i < 6; i++) s += `<rect x="${zebra + i * 26}" y="${ROAD + 6}" width="15" height="84" rx="4" fill="#eff5f9" opacity=".8"/>`;
+      for (let i = 0; i < 6; i++) s += `<rect x="${zebra + i * 26}" y="${ROAD + 6}" width="15" height="84" rx="4" fill="#f6f9ff" opacity=".8"/>`;
     }
     return s;
   }
@@ -491,7 +495,7 @@
       <rect x="${x - 4}" y="400" width="8" height="${ROAD - 400}" rx="4" fill="#3d4a86"/>
       <path d="M${x - 18},402 L${x + 18},402 L${x + 11},380 L${x - 11},380 Z" fill="#3d4a86"/>
       <rect class="bulb" x="${x - 12}" y="382" width="24" height="18" rx="6"/>
-      <path d="M${x - 22},380 Q${x},366 ${x + 22},380 Z" fill="#eff5f9"/>
+      <path d="M${x - 22},380 Q${x},366 ${x + 22},380 Z" fill="#f6f9ff"/>
       <rect x="${x - 16}" y="${ROAD - 6}" width="32" height="8" rx="4" fill="#3d4a86"/>
     </g>`;
   }
@@ -570,7 +574,7 @@
       ${face(e, 22, -98, 26, -58, .95, lashes)}
       <ellipse class="lamp-front" cx="96" cy="-50" rx="7" ry="10" fill="#fff2b0"/>
       <ellipse cx="-90" cy="-46" rx="4" ry="8" fill="#ff7a8a"/>
-      ${num !== undefined ? `<circle cx="-48" cy="-52" r="18" fill="#fffdf8"/><text class="num" x="-48" y="-43" text-anchor="middle" font-size="26" font-weight="800" fill="#2e5d92">${num}</text>` : ''}
+      ${num !== undefined ? `<circle cx="-48" cy="-52" r="18" fill="#fffdf8"/><text class="num" x="-48" y="-43" text-anchor="middle" font-size="26" font-weight="800" fill="#5143ad">${num}</text>` : ''}
       ${wheel(-50, -18, 22)}${wheel(58, -18, 22)}`;
   }
 
@@ -591,7 +595,7 @@
       <path d="M3,-88 V-28" stroke="#163a68" stroke-width="2.5" opacity=".25"/>
       ${face(o.face || 'happy', 35, -114, 84, -58, .78)}
       <ellipse class="lamp-front" cx="101" cy="-58" rx="6" ry="9" fill="#fff2b0"/><ellipse cx="-98" cy="-54" rx="4" ry="8" fill="#ff7a8a"/>
-      ${num !== undefined ? `<circle cx="-44" cy="-54" r="18" fill="#fffdf8"/><text class="num" x="-44" y="-45" text-anchor="middle" font-size="26" font-weight="800" fill="#2e5d92">${num}</text>` : ''}
+      ${num !== undefined ? `<circle cx="-44" cy="-54" r="18" fill="#fffdf8"/><text class="num" x="-44" y="-45" text-anchor="middle" font-size="26" font-weight="800" fill="#5143ad">${num}</text>` : ''}
       ${tWheel(-58, -18, 22)}${tWheel(62, -18, 22)}`;
   }
   function toonFara(o) {
@@ -609,7 +613,7 @@
   }
   function toonPapa(o) {
     return `${shadow(166)}${beam(158, -72)}<g transform="translate(-50,-8)">${puffs()}</g>
-      <g class="sled"><path d="M-112,-238 L40,-238 Q58,-238 60,-252" fill="none" stroke="#ff6b7d" stroke-width="6" stroke-linecap="round"/><rect x="-106" y="-258" width="142" height="13" rx="5" fill="#ffb35c"/><rect x="-96" y="-238" width="6" height="16" fill="#ff6b7d"/><rect x="20" y="-238" width="6" height="16" fill="#ff6b7d"/></g>
+      <g class="sled"><path d="M-112,-238 L40,-238 Q58,-238 60,-252" fill="none" stroke="#ff6b7d" stroke-width="6" stroke-linecap="round"/><rect x="-106" y="-258" width="142" height="13" rx="5" fill="#ffae61"/><rect x="-96" y="-238" width="6" height="16" fill="#ff6b7d"/><rect x="20" y="-238" width="6" height="16" fill="#ff6b7d"/></g>
       <rect x="-134" y="-224" width="200" height="9" rx="4" fill="#4b3fa6"/>
       <path d="M-132,-128 L-124,-200 Q-122,-214 -106,-214 L58,-214 Q76,-214 84,-198 L106,-128 Z" fill="url(#gPapa)"/>
       <path d="M-150,-30 L-150,-114 Q-150,-130 -134,-130 L94,-130 Q112,-130 120,-114 L130,-94 Q158,-90 162,-62 L162,-34 Q162,-20 148,-20 L-138,-20 Q-150,-20 -150,-30 Z" fill="url(#gPapa)"/>
@@ -618,7 +622,7 @@
       <path d="M-18,-198 L50,-198 Q62,-198 68,-188 L88,-138 L-18,-138 Z" fill="url(#gWin)"/>
       ${shine(-40, -208, 60, 5, -2)}${shine(-100, -118, 26, 4, -6)}
       <path d="M-24,-136 V-34" stroke="#2f2c5e" stroke-width="3" opacity=".25"/>
-      <circle cx="-156" cy="-84" r="27" fill="#2b2f45"/><circle cx="-156" cy="-84" r="15" fill="#8d8db2"/>
+      <circle cx="-156" cy="-84" r="27" fill="#2b2f45"/><circle cx="-156" cy="-84" r="15" fill="#a48fe6"/>
       ${face(o.face || 'happy', 36, -168, 140, -84, 1)}
       <rect x="150" y="-58" width="18" height="12" rx="4" fill="#d7d2ea"/>
       <ellipse class="lamp-front" cx="157" cy="-76" rx="8" ry="12" fill="#fff2b0"/>
@@ -667,7 +671,7 @@
         <rect x="-6" y="-236" width="12" height="236" rx="6" fill="#3d4a86"/>
         <g class="mover">
           <rect x="-40" y="-470" width="80" height="234" rx="26" fill="url(#gSemyon)"/>
-          <path d="M-40,-448 Q-40,-474 -10,-474 L10,-474 Q40,-474 40,-448 Q0,-464 -40,-448 Z" fill="#eff5f9"/>
+          <path d="M-40,-448 Q-40,-474 -10,-474 L10,-474 Q40,-474 40,-448 Q0,-464 -40,-448 Z" fill="#f6f9ff"/>
           ${face(o.face || 'calm', 0, -432, 0, -410, .62)}
           ${lt('#ff6b7d', -372, 'red')}${lt('#ffd25e', -318, 'yellow')}${lt('#6fe3a0', -264, 'green')}
         </g>
@@ -711,7 +715,7 @@
     bus: o => wrap('bus', o, `${shadow(170)}${puffs()}
       <path d="M-170,-24 L-170,-150 Q-170,-166 -154,-166 L140,-166 Q170,-166 172,-136 L176,-40 Q176,-18 156,-18 L-160,-18 Q-170,-18 -170,-24 Z" fill="#ffd27a"/>
       <rect x="-160" y="-80" width="330" height="10" fill="#ff8fa8"/>
-      ${[-150, -95, -40, 15, 70].map((x, i) => `<rect x="${x}" y="-150" width="46" height="50" rx="8" fill="url(#gWin)"/><circle cx="${x + 23}" cy="-118" r="11" fill="#ffd6c2"/><path d="M${x + 10},-122 Q${x + 23},-142 ${x + 36},-122 Z" fill="${['#ff6b7d', '#8fd0ff', '#b9a8ff', '#ffb35c', '#a8f0c8'][i]}"/><circle cx="${x + 19}" cy="-116" r="1.6" fill="#22305f"/><circle cx="${x + 27}" cy="-116" r="1.6" fill="#22305f"/>`).join('')}
+      ${[-150, -95, -40, 15, 70].map((x, i) => `<rect x="${x}" y="-150" width="46" height="50" rx="8" fill="url(#gWin)"/><circle cx="${x + 23}" cy="-118" r="11" fill="#ffd6c2"/><path d="M${x + 10},-122 Q${x + 23},-142 ${x + 36},-122 Z" fill="${['#ff6b7d', '#8fd0ff', '#b9a8ff', '#ffae61', '#a8f0c8'][i]}"/><circle cx="${x + 19}" cy="-116" r="1.6" fill="#22305f"/><circle cx="${x + 27}" cy="-116" r="1.6" fill="#22305f"/>`).join('')}
       <g transform="translate(3,-111)"><path d="M-8,-3 L-8,-13 L-2,-9 L3,-9 L8,-13 L8,-3 Q8,6 0,6 Q-8,6 -8,-3 Z" fill="#715e7d"/><circle cx="-3" cy="-3" r="1" fill="#fff2b0"/><circle cx="3" cy="-3" r="1" fill="#fff2b0"/></g>
       <rect x="125" y="-150" width="40" height="62" rx="8" fill="url(#gWin)"/>
       ${face(o.face || 'calm', 145, -124, 150, -60, .6)}
@@ -739,7 +743,7 @@
       <circle r="110" cy="-60" fill="url(#gWarm)" opacity=".4"/>
       <circle cy="-30" r="34" fill="#f6f8ff"/><circle cy="-82" r="25" fill="#f6f8ff"/>
       ${face(o.face || 'happy', 0, -88, 0, -76, .5)}
-      ${o.nose ? '<path d="M0,-80 L22,-77 L0,-74 Z" fill="#ff9a5c"/>' : ''}
+      ${o.nose ? '<path d="M0,-80 L22,-77 L0,-74 Z" fill="#ff9d64"/>' : ''}
     </g>`,
   };
 
@@ -771,8 +775,8 @@
     room: c => `<rect x="-50" y="-1200" width="${W + 100}" height="${H + 1300}" fill="url(#gWall)"/>
       ${Array.from({ length: 14 }, (_, i) => `<rect x="${i * 90}" y="0" width="3" height="${ROAD}" fill="#e8c0aa" opacity=".5"/>`).join('')}
       <g><rect x="780" y="170" width="250" height="210" rx="14" fill="#2b3c86"/>${[0, 1].map(i => `<rect x="${800 + i * 110}" y="190" width="100" height="170" rx="8" fill="#456f97"/>`).join('')}<circle cx="960" cy="240" r="26" fill="url(#gMoon)"/>${Array.from({ length: 12 }, (_, i) => `<circle cx="${810 + (i * 37) % 200}" cy="${200 + (i * 53) % 150}" r="2" fill="#fff"/>`).join('')}<rect x="770" y="372" width="270" height="14" rx="5" fill="#fff4ea"/></g>
-      <g class="tap walllamp" data-id="walllamp"><circle class="lampglow" cx="300" cy="230" r="170" fill="url(#gWarm)"/><rect x="292" y="150" width="16" height="50" fill="#9c6f55"/><path d="M262,200 L338,200 L324,236 L276,236 Z" fill="#ffd27a"/></g>
-      <rect x="440" y="300" width="220" height="14" rx="5" fill="#c99a78"/>${[470, 520, 575, 620].map((x, i) => `<rect x="${x - 12}" y="${270 - (i % 2) * 10}" width="24" height="${30 + (i % 2) * 10}" rx="5" fill="${['#8fd0ff', '#ff8fa8', '#ffd27a', '#a8f0c8'][i]}"/>`).join('')}
+      <g class="tap walllamp" data-id="walllamp"><circle class="lampglow" cx="300" cy="230" r="170" fill="url(#gWarm)"/><rect x="292" y="150" width="16" height="50" fill="#a55d6b"/><path d="M262,200 L338,200 L324,236 L276,236 Z" fill="#ffd27a"/></g>
+      <rect x="440" y="300" width="220" height="14" rx="5" fill="#dfab86"/>${[470, 520, 575, 620].map((x, i) => `<rect x="${x - 12}" y="${270 - (i % 2) * 10}" width="24" height="${30 + (i % 2) * 10}" rx="5" fill="${['#8fd0ff', '#ff8fa8', '#ffd27a', '#a8f0c8'][i]}"/>`).join('')}
       ${c.giraffe === true ? `<g class="giraffe" fill="#d6a891" opacity=".9"><path d="M560,520 L560,430 Q560,330 600,250 L612,210 Q630,190 650,205 L660,222 L640,232 L630,262 Q610,330 612,420 L640,420 L640,520 L620,520 L620,460 L585,460 L585,520 Z"/><circle cx="640" cy="200" r="4"/><path d="M630,196 l4,-18 M642,198 l6,-16" stroke="#d6a891" stroke-width="5"/></g>` : c.giraffe === false ? `<g fill="#d6a891" opacity=".9"><rect x="596" y="250" width="10" height="270" rx="4"/><path d="M560,280 Q600,240 642,280" stroke="#d6a891" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="601" cy="246" r="9"/></g>` : ''}
       <rect x="-50" y="${ROAD - 40}" width="${W + 100}" height="300" fill="url(#gWood)"/>${Array.from({ length: 6 }, (_, i) => `<line x1="-50" y1="${ROAD - 10 + i * 30}" x2="${W + 50}" y2="${ROAD - 10 + i * 30}" stroke="#8a5f48" stroke-width="2" opacity=".5"/>`).join('')}`,
     barn: c => `<rect x="-50" y="-1200" width="${W + 100}" height="${H + 1300}" fill="url(#gWood)"/>
@@ -862,7 +866,7 @@
       <circle cx="18" cy="-31" r="2" fill="#22305f"/><circle cx="24" cy="-28" r="2" fill="#ff9fb4"/><circle cx="-18" cy="-14" r="6" fill="#fff"/></g></g>`;
   }
   function gift(x, y, c, ribbon, s = 1, i = 0) {
-    const toys = [`<circle r="9" fill="#ff8fa8"/><path d="M-9,0 h18" stroke="#fff" stroke-width="3"/>`, `<g transform="scale(.5)">${starPath(18, 8, '#ffe58a')}</g>`, `<circle r="8" fill="#c98b65"/><circle cx="-6" cy="-7" r="3.5" fill="#c98b65"/><circle cx="6" cy="-7" r="3.5" fill="#c98b65"/><circle cx="-3" cy="-1" r="1.5" fill="#22305f"/><circle cx="3" cy="-1" r="1.5" fill="#22305f"/>`, `<rect x="-10" y="-5" width="20" height="8" rx="4" fill="#498cd0"/><circle cx="-6" cy="4" r="3" fill="#223346"/><circle cx="6" cy="4" r="3" fill="#223346"/>`];
+    const toys = [`<circle r="9" fill="#ff8fa8"/><path d="M-9,0 h18" stroke="#fff" stroke-width="3"/>`, `<g transform="scale(.5)">${starPath(18, 8, '#ffe58a')}</g>`, `<circle r="8" fill="#c98b65"/><circle cx="-6" cy="-7" r="3.5" fill="#c98b65"/><circle cx="6" cy="-7" r="3.5" fill="#c98b65"/><circle cx="-3" cy="-1" r="1.5" fill="#22305f"/><circle cx="3" cy="-1" r="1.5" fill="#22305f"/>`, `<rect x="-10" y="-5" width="20" height="8" rx="4" fill="#548df1"/><circle cx="-6" cy="4" r="3" fill="#223346"/><circle cx="6" cy="4" r="3" fill="#223346"/>`];
     return `<g class="tap gift" data-id="gift" transform="translate(${x},${y}) scale(${s})">
       <g class="toy" opacity="0" transform="translate(0,-30)">${toys[i % toys.length]}</g>
       <rect x="-20" y="-36" width="40" height="36" rx="4" fill="${c}"/><rect x="-4" y="-36" width="8" height="36" fill="${ribbon}"/>
@@ -874,7 +878,7 @@
     cols.forEach((c, i) => {
       s += `<g class="bgcar" style="animation-delay:${-i * 6}s;animation-duration:${18 + i * 3}s"><g transform="translate(0,544) scale(.24)">
         <path d="M-92,-22 C-96,-60 -80,-72 -50,-74 L-34,-112 C-28,-124 -18,-128 0,-128 L34,-128 C52,-128 62,-120 70,-104 L82,-76 C100,-72 104,-58 102,-36 L100,-24 C99,-20 96,-18 92,-18 L-86,-18 C-90,-18 -92,-20 -92,-22 Z" fill="${c}"/>
-        <path d="M-24,-78 L-12,-110 C-8,-118 -2,-120 8,-120 L32,-120 C44,-120 52,-114 58,-102 L70,-78 Z" fill="#e8f4ff"/>
+        <path d="M-24,-78 L-12,-110 C-8,-118 -2,-120 8,-120 L32,-120 C44,-120 52,-114 58,-102 L70,-78 Z" fill="#edfcff"/>
         <circle cx="-50" cy="-18" r="22" fill="#223346"/><circle cx="58" cy="-18" r="22" fill="#223346"/><circle class="hl" cx="98" cy="-48" r="9" fill="#fff2b0"/></g></g>`;
     });
     return `<g pointer-events="none" class="traffic">${s}</g>`;
@@ -911,7 +915,7 @@
     return `<g class="tap owl" data-id="owl" transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="22" ry="28" fill="#8a7a9f"/><ellipse cx="0" cy="8" rx="14" ry="16" fill="#d9cfe6"/>
       <path d="M-20,-22 L-14,-38 L-6,-24 Z M20,-22 L14,-38 L6,-24 Z" fill="#8a7a9f"/>
       <g class="owleyes"><circle cx="-9" cy="-10" r="9" fill="#fffbe0"/><circle cx="9" cy="-10" r="9" fill="#fffbe0"/><circle class="pupil" cx="-9" cy="-10" r="4.5" fill="#22305f"/><circle class="pupil" cx="9" cy="-10" r="4.5" fill="#22305f"/></g>
-      <path d="M-4,-2 L0,4 L4,-2 Z" fill="#ffb35c"/><rect x="-26" y="26" width="52" height="7" rx="3" fill="#6a5584"/></g>`;
+      <path d="M-4,-2 L0,4 L4,-2 Z" fill="#ffae61"/><rect x="-26" y="26" width="52" height="7" rx="3" fill="#6a5584"/></g>`;
   }
   function bun(x, y, i) {
     const tr = `translate(${x}px,${y}px)`;
@@ -1028,7 +1032,7 @@
 
   // ---------- сборка ----------
   const castOrder = ['santa', 'semyon', 'bus', 'truck', 'hrum', 'kovshik', 'mayak', 'papa', 'fara', 'ryzhik', 'snowman', 'toycar', 'bip', 'iskorka', 'puppy'];
-  const stages = ['sky', 'scenery', 'street', 'objects', 'cast', 'weather', 'search'];
+  const stages = ['sky', 'scenery', 'street', 'details', 'objects', 'cast', 'weather'];
   const svgNS = 'http://www.w3.org/2000/svg';
   const localRefs = markup => markup.replace(/(id="|url\(#)([gf][A-Z]\w*)/g, '$1reader-$2');
 
@@ -1038,10 +1042,10 @@
     const background = window.StoryArt?.backdrop(chapter, cfg);
     const seed = Number(chapter) || cfg.seed || 3;
     const sky = `
-      <rect class="tap sky" data-id="sky" x="-50" y="-1200" width="${W + 100}" height="${H + 1200}" fill="url(#gSky)"/>
+      <rect class="tap sky" data-id="sky" x="-50" y="-2400" width="${W + 100}" height="${H + 2400}" fill="url(#gSky)"/>
       ${cfg.stars !== false ? starsLayer(seed, 54) : ''}
       ${horizonGlow(cfg.sky === 'night')}
-      ${cfg.aurora ? `<g class="aurora2" filter="url(#fBokeh)"><path d="M-100,120 C200,40 420,200 700,110 C980,30 1200,160 1400,80" stroke="url(#gAur1)" stroke-width="70" fill="none" opacity=".75"/><path d="M-100,200 C260,120 520,260 820,170 C1100,90 1300,210 1400,150" stroke="url(#gAur1)" stroke-width="44" fill="none" opacity=".55"/></g>` : ''}
+      ${cfg.aurora && !background ? `<g class="aurora2" filter="url(#fBokeh)"><path d="M-100,120 C200,40 420,200 700,110 C980,30 1200,160 1400,80" stroke="url(#gAur1)" stroke-width="70" fill="none" opacity=".75"/><path d="M-100,200 C260,120 520,260 820,170 C1100,90 1300,210 1400,150" stroke="url(#gAur1)" stroke-width="44" fill="none" opacity=".55"/></g>` : ''}
       ${cfg.moon ? moon(...cfg.moon) : ''}`;
     const scenery = background ?? setting(cfg);
     const street = `
@@ -1057,7 +1061,60 @@
       ${cfg.bigdrift ? `<path d="M${cfg.bigdrift - 190},670 Q${cfg.bigdrift - 150},520 ${cfg.bigdrift - 40},540 Q${cfg.bigdrift + 40},500 ${cfg.bigdrift + 120},560 Q${cfg.bigdrift + 180},600 ${cfg.bigdrift + 200},670 Z" fill="url(#gSnow)" pointer-events="none"/>` : ''}
       ${cfg.drift ? `<path d="M${cfg.drift[0] - 80},${cfg.drift[1]} Q${cfg.drift[0] - 50},${cfg.drift[1] - 34} ${cfg.drift[0]},${cfg.drift[1] - 30} Q${cfg.drift[0] + 50},${cfg.drift[1] - 36} ${cfg.drift[0] + 84},${cfg.drift[1]} Z" fill="url(#gSnow)" pointer-events="none"/>` : ''}
       ${snowLayer(cfg.snow, seed + 40)}`;
-    return { sky, scenery, street, objects: props(cfg), weather, search: cfg.search?.svg || '' };
+    return { sky, scenery, street, details: cfg.search?.svg || '', objects: props(cfg), weather };
+  }
+
+  const tapMotion = {
+    suspension: { duration: 390, poses: [[.17, 1.016, .978, -1.2], [.42, .991, 1.015, 1.7], [.7, 1.004, .995, -.45]] },
+    sway: { duration: 480, poses: [[.16, 1, 1, -1.2], [.39, 1, 1, 2.6], [.68, 1, 1, -.7]] },
+    light: { duration: 450, centered: true, drift: .06, poses: [[.15, 1.035, .965, -2], [.4, 1.075, 1.1, 5], [.7, .993, .99, -1.2]] },
+    hop: { duration: 420, poses: [[.17, 1.05, .91, -1], [.44, .96, 1.07, 3, -.17], [.71, 1.025, .967, -.6]] },
+    weight: { duration: 320, poses: [[.18, 1.006, .983, 0], [.48, .996, 1.009, 0]] },
+    pop: { duration: 370, poses: [[.18, 1.035, .947, -1.5], [.42, .975, 1.055, 2.8], [.7, 1.011, .992, -.7]] },
+  };
+  const suspensions = new Set(['bip', 'fara', 'papa', 'ryzhik', 'mayak', 'hrum', 'toycar', 'bus', 'truck', 'kovshik']);
+  const lights = new Set(['moon', 'sun', 'iskorka', 'fallen']);
+  const standing = new Set(['lamp', 'light', 'semyon', 'tree', 'bigfir', 'snowman']);
+  const heavyProps = new Set(['city', 'garland']);
+  const authoredTapMotion = new Set(['minif', 'bun', 'bird', 'bunny', 'balloon', 'flake', 'owl', 'mouse', 'carousel']);
+  const tapFeedback = new WeakMap();
+  const reduceTapMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function reactToTap(node, event) {
+    const id = node.dataset.id;
+    if (!node.animate || !node.getBBox || !id || id === 'sky') return;
+    tapFeedback.get(node)?.cancel();
+    if (reduceTapMotion.matches) {
+      tapFeedback.set(node, node.animate(
+        [{ filter: 'brightness(1.15)' }, { filter: 'brightness(1)' }],
+        { duration: 180, easing: 'ease-out' }
+      ));
+      return;
+    }
+
+    const style = suspensions.has(id) ? tapMotion.suspension
+      : lights.has(id) ? tapMotion.light
+      : standing.has(id) ? tapMotion.sway
+      : id === 'puppy' ? tapMotion.hop
+      : (node.classList.contains('house') || heavyProps.has(id)) ? tapMotion.weight : tapMotion.pop;
+    const { x, y, width, height } = node.getBBox();
+    if (!width || !height) return;
+    const pivotX = x + width / 2;
+    const pivotY = y + (style.centered ? height / 2 : height);
+    const matrix = node.getScreenCTM();
+    const touch = matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null;
+    const direction = touch && touch.x < pivotX ? -1 : 1;
+    const drift = direction * Math.min(width * (style.drift || 0), 12);
+    const easing = 'cubic-bezier(.22,.7,.32,1)';
+    const rest = { transform: 'translate(0px,0px)' };
+    // Add local motion to the existing SVG translate/scale/flip, including moving city cars.
+    const frames = style.poses.map(([offset, sx, sy, angle, lift = 0]) => ({
+      offset, easing,
+      transform: `translate(${pivotX + drift * angle / 5}px,${pivotY + height * lift}px) rotate(${angle * direction}deg) scale(${sx},${sy}) translate(${-pivotX}px,${-pivotY}px)`,
+    }));
+    tapFeedback.set(node, node.animate([{ ...rest, easing }, ...frames, rest], {
+      duration: style.duration, composite: 'add',
+    }));
   }
 
   function mount(el, initial, hooks = {}) {
@@ -1071,8 +1128,8 @@
     const played = new Set();
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="${svgNS}" class="scene">
       ${localRefs(defs(SKIES[initial.sky] || SKIES.blue))}
-      <defs><clipPath id="reader-frame"><rect width="${W}" height="${H}"/></clipPath>${window.StoryArt?.defs() || ''}</defs>
-      <rect class="stage-fill" x="0" y="-2400" width="${W}" height="2400" pointer-events="none"/>
+      <defs><clipPath id="reader-frame"><rect y="-2400" width="${W}" height="${H + 2400}"/></clipPath>${window.StoryArt?.defs() || ''}</defs>
+      <rect class="stage-fill" x="0" y="-2400" width="${W}" height="${H + 2400}" pointer-events="none"/>
       <g clip-path="url(#reader-frame)">
         ${stages.map(name => `<g data-layer="${name}" class="${name}"></g>`).join('')}
         <g class="chapter-night" pointer-events="none"></g>
@@ -1098,6 +1155,7 @@
       camera = { top, height: visibleHeight };
       svg.setAttribute('viewBox', `0 ${top} ${W} ${visibleHeight}`);
       svg.setAttribute('preserveAspectRatio', 'none');
+      skyGradient.setAttribute('y1', Math.min(-120, top));
     }
     const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
     if (resize) resize.observe(el);
@@ -1173,7 +1231,7 @@
       cfg = next;
       const stops = SKIES[cfg.sky] || SKIES.blue;
       const indoor = cfg.set === 'room' || cfg.set === 'barn';
-      stageFill.setAttribute('fill', indoor ? '#3a425c' : stops[0]);
+      stageFill.setAttribute('fill', indoor ? 'url(#roomWall)' : 'url(#reader-gSky)');
       fit();
       for (let i = 0; i < stops.length; i++) skyGradient.children[i].setAttribute('stop-color', stops[i]);
       for (const [name, content] of Object.entries(layers(cfg, hooks.chapter))) {
@@ -1260,10 +1318,6 @@
       const next = nodeFor(id, { ...(cfg.cast[id] || {}), face: expr }).querySelector('.face');
       if (next) node.replaceWith(next);
     }
-    function wiggle(node) {
-      node.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }],
-        { duration: 420, easing: 'ease-in-out' });
-    }
     function drive(ch) {
       const mover = ch.querySelector('.mover');
       const current = driveAnimations.get(ch);
@@ -1324,6 +1378,8 @@
       if (!t) return;
       const id = t.dataset.id;
       const p = toSvg(evt);
+      // These objects already have an authored motion with its own timing.
+      if (!authoredTapMotion.has(id)) reactToTap(t, evt);
       if (id === 'house' || id === 'lamp') {
         if (id === 'house') {
           t.querySelectorAll('.win').forEach(w => w.classList.toggle('on'));
@@ -1338,7 +1394,10 @@
         hooks.onTap?.(id, { ...tapMeta(t, id), lit: litTargets()[id] });
         return;
       }
-      hooks.onTap?.(id, tapMeta(t, id));
+      const animal = id === 'puppy' && cfg.tapAction?.puppy === 'sneeze' ? 'sneeze'
+        : id === 'wimmel' ? cfg.search?.animal : id;
+      const animalSound = sound.animal(animal);
+      hooks.onTap?.(id, { ...tapMeta(t, id), animalSound });
       if (id === 'sky') { sparkle(p.x, p.y, 7, '#ffffff'); sound.sparkle(); return; }
       if (id === 'moon') { shootingStar(cfg.fallTo?.[0], cfg.fallTo?.[1]); return; }
       if (id === 'garland' || id === 'tree') { t.classList.toggle('fast'); sound.sparkle(); sparkle(p.x, p.y, 8, '#ffe0a8'); return; }
@@ -1363,14 +1422,17 @@
       }
       if (id === 'cookie') { sparkle(p.x, p.y, 10, '#ffe0a8'); sound.crunch(); bubble(p.x, p.y - 30, 'Хрум-хрум!'); return; }
       if (id === 'fallen') { sparkle(p.x, p.y, 10, '#fff3b0'); sound.chapter(1); bubble(p.x, p.y - 40, 'Дзынь!'); return; }
-      if (id === 'wimmel') { sparkle(p.x, p.y, 10, '#ffe1a6'); sound.ping(); return; }
+      if (id === 'wimmel') {
+        sparkle(p.x, p.y, 10, '#ffe1a6');
+        if (!animalSound) sound.ping();
+        return;
+      }
       if (id === 'bird') {
-        sound.bird();
         const fl = t.querySelector('.flyer');
         fl.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(160px,-260px) scale(.6)', opacity: 0, offset: .45 }, { transform: 'translate(-60px,-200px) scale(.6)', opacity: 0, offset: .55 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 4200, easing: 'ease-in-out' });
         return;
       }
-      if (id === 'bunny') { sound.hop(); t.querySelector('.hopper').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(40px,-60px)' }, { transform: 'translate(80px,0)' }, { transform: 'translate(40px,-40px)' }, { transform: 'translate(0,0)' }], { duration: 1400, easing: 'ease-in-out' }); return; }
+      if (id === 'bunny') { t.querySelector('.hopper').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(40px,-60px)' }, { transform: 'translate(80px,0)' }, { transform: 'translate(40px,-40px)' }, { transform: 'translate(0,0)' }], { duration: 1400, easing: 'ease-in-out' }); return; }
       if (id === 'cake') {
         const out = !t.classList.contains('out');
         t.classList.toggle('out', out);
@@ -1420,15 +1482,13 @@
           return;
         }
         if (semyonLight() === 'red' && action === 'drive') {
-          wiggle(t.querySelector('.body')); bubble(o.x, by, 'Красный — стоим!'); sound.light('red'); return;
+          bubble(o.x, by, 'Красный — стоим!'); sound.light('red'); return;
         }
         sound.vehicle(id);
         if (id === 'mayak' || id === 'hrum') { t.classList.add('wail'); later(() => t.classList.remove('wail'), 1600); }
         if (id === 'hrum') { const o = cfg.cast.hrum, dir = o.flip ? -1 : 1; snowBurst(o.x + dir * 160 * (o.scale || 1), (o.y ?? BASE) - 70, 26, dir); }
         bubble(o.x, by, lineFor(id));
         if (action === 'drive' && !cfg.jam) drive(t);
-        else if (cfg.jam) wiggle(t.querySelector('.body'));
-        else wiggle(t.querySelector('.body'));
         return;
       }
       if (id === 'kovshik') {
@@ -1443,12 +1503,11 @@
         sound.whoosh(); bubble(cfg.snowflake[0], cfg.snowflake[1] - 60, 'Фу-у-у!'); return;
       }
       if (id === 'owl') {
-        sound.owl();
         t.classList.remove('hoot'); void t.getBBox(); t.classList.add('hoot');
         bubble(cfg.owl[0], cfg.owl[1] - 50, 'У-ху!'); return;
       }
       if (id === 'bun') { sound.crunch(); t.animate([{ transform: t.getAttribute('data-t') }, { transform: t.getAttribute('data-t') + ' translateY(-30px) scale(0)', opacity: 0 }], { duration: 500, fill: 'forwards' }); bubble(p.x, p.y - 20, 'Хрум!'); return; }
-      if (id === 'mouse') { sound.mouse(); t.classList.remove('peek'); void t.getBBox(); t.classList.add('peek'); bubble(cfg.mouse[0], cfg.mouse[1] - 40, 'Пи!'); return; }
+      if (id === 'mouse') { t.classList.remove('peek'); void t.getBBox(); t.classList.add('peek'); bubble(cfg.mouse[0], cfg.mouse[1] - 40, 'Пи!'); return; }
       if (id === 'walllamp') { t.classList.toggle('off'); sound.click(); return; }
       if (id === 'santa' && (cfg.cast.santa.y ?? BASE) < 500) {
         sound.gift();
@@ -1465,13 +1524,11 @@
         bubble(o.x, (o.y ?? 560) - 70, lineFor(id)); return;
       }
       if (id === 'puppy') {
-        sound.bark(); bubble(cfg.cast.puppy.x, (cfg.cast.puppy.y ?? 600) - 80, lineFor(id));
-        t.querySelector('.mover').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-34px)' }, { transform: 'translateY(0)' }], { duration: 500, easing: 'ease-out' });
+        bubble(cfg.cast.puppy.x, (cfg.cast.puppy.y ?? 600) - 80, lineFor(id));
         t.classList.add('found'); return;
       }
       if (id === 'snowman') {
         const o = cfg.cast.snowman;
-        t.animate([{ transform: `translate(${o.x}px,${o.y ?? 520}px) rotate(0)` }, { transform: `translate(${o.x}px,${o.y ?? 520}px) rotate(-8deg)` }, { transform: `translate(${o.x}px,${o.y ?? 520}px) rotate(8deg)` }, { transform: `translate(${o.x}px,${o.y ?? 520}px) rotate(0)` }], { duration: 500 });
         snowBurst(o.x, (o.y ?? 520) - 80, 22); sound.snow();
         bubble(o.x, (o.y ?? 520) - 130, (cfg.lines && cfg.lines.snowman) || (o.nose ? 'А-а-апчхи!' : 'Брр! Где мой нос?')); return;
       }
@@ -1490,5 +1547,5 @@
       sparkleAt: (x, y, n, c) => sparkle(x, y, n || 12, c), svg };
   }
 
-  window.Scene = { mount, face, sound, defs, CHARS, starPath, SKIES };
+  window.Scene = { mount, face, sound, defs, CHARS, starPath, SKIES, reactToTap };
 })();

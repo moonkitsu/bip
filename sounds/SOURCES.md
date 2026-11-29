@@ -1,6 +1,6 @@
 # Источники звуков
 
-Все файлы в этой папке взяты из бесплатной библиотеки [Mixkit Sound Effects](https://mixkit.co/free-sound-effects/) и используются по [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/).
+Файлы из таблицы взяты из бесплатной библиотеки [Mixkit Sound Effects](https://mixkit.co/free-sound-effects/) и используются по [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/).
 
 | Файл | Оригинальное название | Mixkit ID |
 | --- | --- | ---: |
@@ -20,3 +20,5 @@
 | `click.mp3` | Select click | 1109 |
 | `whoosh.mp3` | Air woosh | 1489 |
 | `paper.mp3` | Paper crinkle | 2385 |
+
+Эффекты `animal-sneeze.wav`, `animal-owl.wav`, `animal-hop.wav`, `animal-rustle.wav` и `animal-splash.wav` синтезированы для этой сказки.

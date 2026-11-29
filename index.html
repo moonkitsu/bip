@@ -61,6 +61,8 @@ button { font: inherit; color: inherit; }
 .city .map-tree .tbulb { transform-box: fill-box; transform-origin: center; }
 .city .p { fill: var(--d); transition: fill 1.4s ease; }
 .city.night .p { fill: var(--n); }
+.city .wall-light { opacity: .7; transition: opacity 1.4s ease; }
+.city.night .wall-light { opacity: .18; }
 .city .win.on { fill: #ffd98a; }
 .city .nightsky, .city .groundnight { opacity: 0; transition: opacity 1.4s ease; }
 .city.night .nightsky { opacity: 1; }
@@ -381,7 +383,7 @@ button { font: inherit; color: inherit; }
 .nightfall { position: fixed; inset: 0; z-index: 21; overflow: hidden; pointer-events: none; }
 #reader.bedtime :is(#stage, #panel) { pointer-events: none; }
 .nf-dark { position: absolute; inset: 0; opacity: 0;
-  background: linear-gradient(165deg, #141b3c, #252145 75%, #383053); }
+  background: linear-gradient(165deg, #18143c, #33245d 75%, #574176); }
 .nf-moon { position: absolute; top: 15%; right: 18%; width: clamp(62px, 12vmin, 116px); aspect-ratio: 1;
   border-radius: 50%; opacity: 0; background: radial-gradient(circle at 36% 30%, #fff2d5, #efc7a3 78%);
   box-shadow: 0 0 0 10px #f4cdad0d, 0 0 42px 14px #f9d8ac38; }
@@ -509,11 +511,11 @@ button { font: inherit; color: inherit; }
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="story.js?v=25"></script>
-<script src="art.js?v=25"></script>
-<script src="scene.js?v=25"></script>
-<script src="city.js?v=22"></script>
+<script src="story.js?v=28"></script>
+<script src="art.js?v=28"></script>
+<script src="scene.js?v=28"></script>
+<script src="city.js?v=28"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>

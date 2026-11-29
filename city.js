@@ -8,7 +8,7 @@
   const P = (u, v, z = 0) => { const k = PF(v); return [CXP + (OX + u + K * v - CXP) * k, HZ + (OY + S * v - z - HZ) * k]; };
   const f = n => Math.round(n * 10) / 10;
   const pts = a => a.map(([x, y]) => f(x) + ',' + f(y)).join(' ');
-  const NIGHT = '#233c63';
+  const NIGHT = '#3d3773';
 
   function hex(c) { c = c.replace('#', ''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); }
   function mix(a, b, t) { const A = hex(a), B = hex(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join(''); }
@@ -37,9 +37,9 @@
   const PLAZA = [560, 620];
   function streets() {
     let s = '';
-    const ROAD = '#abc0d7', ROADN = '#456486', SIDE = '#deebf4';
-    for (const v of HSTREETS) s += quad(-1600, v - 52, 3200, v + 52, SIDE, '#6d8ca9');
-    for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2300, SIDE, '#6d8ca9');
+    const ROAD = '#aab9e8', ROADN = '#635f9f', SIDE = '#e5edff';
+    for (const v of HSTREETS) s += quad(-1600, v - 52, 3200, v + 52, SIDE, '#8686c0');
+    for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2300, SIDE, '#8686c0');
     for (const v of HSTREETS) s += quad(-1600, v - 40, 3200, v + 40, ROAD, ROADN);
     for (const u of VSTREETS) s += quad(u - 40, -60, u + 40, 2300, ROAD, ROADN);
     for (const v of HSTREETS) s += `<polyline points="${pts([P(-1600, v), P(3200, v)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/>`;
@@ -52,10 +52,15 @@
     return s;
   }
   function plaza() {
-    let s = circle(PLAZA[0], PLAZA[1], 152, '#deebf4', '#6d8ca9') + circle(PLAZA[0], PLAZA[1], 140, '#abc0d7', '#456486');
+    let s = circle(PLAZA[0], PLAZA[1], 152, '#e5edff', '#8686c0') + circle(PLAZA[0], PLAZA[1], 140, '#aab9e8', '#635f9f');
     s += `<polygon fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="18 16" opacity=".6" points="${pts(Array.from({ length: 48 }, (_, i) => { const t = i / 48 * Math.PI * 2; return P(PLAZA[0] + Math.cos(t) * 112, PLAZA[1] + Math.sin(t) * 112); }))}"/>`;
-    s += circle(PLAZA[0], PLAZA[1], 86, '#c8daea', '#54718f') + circle(PLAZA[0], PLAZA[1], 84, '#ecf4fa', '#799ab9', 5);
+    s += circle(PLAZA[0], PLAZA[1], 86, '#cbd0fb', '#6e6cae') + circle(PLAZA[0], PLAZA[1], 84, '#f1eefc', '#a09bd3', 5);
     return s;
+  }
+
+  function sunlitWall(color, corners) {
+    const points = pts(corners);
+    return `<polygon ${paint(color)} points="${points}"/><polygon class="wall-light" fill="url(#cityArt-snowTint)" pointer-events="none" points="${points}"/>`;
   }
 
   // ---------- дома ----------
@@ -64,7 +69,7 @@
     const west = dark(wall, .25);
     let s = `<g class="tap house" data-id="${o.id || 'house'}">`;
     s += `<polygon ${paint(mix(wall, '#92a9be', .28), dark(west, .6))} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, h), P(u0, v0, h)])}"/>`;
-    s += `<polygon ${paint(wall)} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)])}"/>`;
+    s += sunlitWall(wall, [P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)]);
     // окна на фасаде
     const [fx0, fy] = P(u0, v1);
     const w = u1 - u0, cols = Math.max(1, Math.floor((w - 20) / 42)), rows = Math.max(1, Math.floor((h - 18) / 40));
@@ -79,10 +84,10 @@
     if (o.door === 'wide') for (let i = 1; i < 5; i++) s += `<line x1="${f(fx0 + w / 2 - 32)}" x2="${f(fx0 + w / 2 + 32)}" y1="${f(fy - 52 + i * 10)}" y2="${f(fy - 52 + i * 10)}" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>`;
     // крыша
     if (rh) {
-      s += `<polygon ${paint('#f6f8ff', '#8a93c8')} points="${pts([P(u0, v0, h), P(u1, v0, h), P(u1, vm, h + rh), P(u0, vm, h + rh)])}"/>`;
+      s += `<polygon ${paint('#fff4fa', '#8a93c8')} points="${pts([P(u0, v0, h), P(u1, v0, h), P(u1, vm, h + rh), P(u0, vm, h + rh)])}"/>`;
       s += `<polygon ${paint(mix(roof, '#ffffff', .1))} points="${pts([P(u0, vm, h + rh), P(u1, vm, h + rh), P(u1, v1, h), P(u0, v1, h)])}"/>`;
       s += `<polygon ${paint(dark(roof, .2))} points="${pts([P(u0, v0, h), P(u0, v1, h), P(u0, vm, h + rh)])}"/>`;
-      s += `<polyline points="${pts([P(u0, v1, h), P(u1, v1, h)])}" stroke="#f6f8ff" stroke-width="5" stroke-linecap="round" fill="none" class="snowline"/>`;
+      s += `<polyline points="${pts([P(u0, v1, h), P(u1, v1, h)])}" stroke="#fff4fa" stroke-width="5" stroke-linecap="round" fill="none" class="snowline"/>`;
       if (o.chimney) s += quad2(u1 - 40, vm - 10, u1 - 24, vm + 6, h + rh - 4, h + rh + 26, '#ac8da2');
     } else {
       s += `<polygon ${paint('#f2f5ff', '#7f89c4')} points="${pts([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)])}"/>`;
@@ -90,7 +95,7 @@
     return s + '</g>';
   }
   function quad2(u0, v0, u1, v1, z0, z1, c) { // маленький столбик-труба
-    return `<polygon ${paint(c)} points="${pts([P(u0, v1, z0), P(u1, v1, z0), P(u1, v1, z1), P(u0, v1, z1)])}"/><polygon ${paint('#f6f8ff', '#8a93c8')} points="${pts([P(u0, v0, z1), P(u1, v0, z1), P(u1, v1, z1), P(u0, v1, z1)])}"/>`;
+    return `<polygon ${paint(c)} points="${pts([P(u0, v1, z0), P(u1, v1, z0), P(u1, v1, z1), P(u0, v1, z1)])}"/><polygon ${paint('#fff4fa', '#8a93c8')} points="${pts([P(u0, v0, z1), P(u1, v0, z1), P(u1, v1, z1), P(u0, v1, z1)])}"/>`;
   }
 
   // ---------- спрайты ----------
@@ -153,7 +158,7 @@
   }
   function snowman(u, v) {
     const [x, y] = P(u, v);
-    return `<g class="tap" data-id="snowman"><circle cx="${f(x)}" cy="${f(y - 14)}" r="15" ${paint('#f6f8ff', '#a9b2e0')}/><circle cx="${f(x)}" cy="${f(y - 38)}" r="11" ${paint('#f6f8ff', '#a9b2e0')}/><path d="M${f(x)},${f(y - 38)} l12,2 l-12,2 Z" fill="#ff9a5c"/><circle cx="${f(x - 4)}" cy="${f(y - 42)}" r="1.8" fill="#22305f"/><circle cx="${f(x + 4)}" cy="${f(y - 42)}" r="1.8" fill="#22305f"/><rect x="${f(x - 9)}" y="${f(y - 56)}" width="18" height="8" rx="2" fill="#5b6ac0"/></g>`;
+    return `<g class="tap" data-id="snowman"><circle cx="${f(x)}" cy="${f(y - 14)}" r="15" ${paint('#fff4fa', '#a9b2e0')}/><circle cx="${f(x)}" cy="${f(y - 38)}" r="11" ${paint('#fff4fa', '#a9b2e0')}/><path d="M${f(x)},${f(y - 38)} l12,2 l-12,2 Z" fill="#ff9a5c"/><circle cx="${f(x - 4)}" cy="${f(y - 42)}" r="1.8" fill="#22305f"/><circle cx="${f(x + 4)}" cy="${f(y - 42)}" r="1.8" fill="#22305f"/><rect x="${f(x - 9)}" y="${f(y - 56)}" width="18" height="8" rx="2" fill="#5b6ac0"/></g>`;
   }
 
   // ---------- разные дома ----------
@@ -168,7 +173,7 @@
     else s = `<rect ${cls} x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="3"/>`;
     s += `<line x1="${f(x + w / 2)}" y1="${f(y + 2)}" x2="${f(x + w / 2)}" y2="${f(y + h - 1)}" stroke="${frame}" stroke-width="1.8" opacity=".85"/>`;
     if (style !== 'round') s += `<line x1="${f(x + 1)}" y1="${f(y + h * .55)}" x2="${f(x + w - 1)}" y2="${f(y + h * .55)}" stroke="${frame}" stroke-width="1.8" opacity=".85"/>`;
-    s += `<rect x="${f(x - 3)}" y="${f(y + h - 1)}" width="${f(w + 6)}" height="4" rx="2" fill="#f6f8ff"/>`;
+    s += `<rect x="${f(x - 3)}" y="${f(y + h - 1)}" width="${f(w + 6)}" height="4" rx="2" fill="#fff4fa"/>`;
     return s;
   }
   function facade(u0, u1, v1, h, o) {
@@ -197,7 +202,7 @@
     const um = (u0 + u1) / 2;
     let s = `<g class="tap house" data-id="${o.id || 'house'}">`;
     s += `<polygon ${paint(mix(wall, '#92a9be', .3), dark(wall, .72))} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, h), P(u0, v0, h)])}"/>`;
-    s += `<polygon ${paint(wall)} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, h), P(um, v1, h + rh), P(u0, v1, h)])}"/>`;
+    s += sunlitWall(wall, [P(u0, v1), P(u1, v1), P(u1, v1, h), P(um, v1, h + rh), P(u0, v1, h)]);
     if (o.timber) s += `<polyline points="${pts([P(u0 + 8, v1, h), P(um, v1, h + rh - 10), P(u1 - 8, v1, h)])}" fill="none" stroke="${o.timber}" stroke-width="4"/><line x1="${f(P(u0, v1, h)[0])}" y1="${f(P(u0, v1, h)[1])}" x2="${f(P(u1, v1, h)[0])}" y2="${f(P(u1, v1, h)[1])}" stroke="${o.timber}" stroke-width="4"/>`;
     const [gx, gy] = P(um, v1, h + rh * .38);
     s += winSvg(gx - 9, gy - 9, 18, 18, 'round', true, o.frame);
@@ -208,13 +213,13 @@
     s += `<polygon ${paint(dark(roof, .18), dark(roof, .7))} points="${pts(east)}"/>`;
     s += `<polygon ${paint(roof)} points="${pts(west)}"/>`;
     const sp = (t, v, side) => side < 0 ? P(lerp(u0, um, t), v, h + rh * t) : P(lerp(u1, um, t), v, h + rh * t);
-    s += `<polygon ${paint('#ecf4fa', '#a3abdc')} points="${pts([sp(.38, v0, -1), sp(.38, v1, -1), sp(1, v1, -1), sp(1, v0, -1)])}"/>`;
+    s += `<polygon ${paint('#f1eefc', '#a3abdc')} points="${pts([sp(.38, v0, -1), sp(.38, v1, -1), sp(1, v1, -1), sp(1, v0, -1)])}"/>`;
     s += `<polygon ${paint('#e7ecff', '#8890c8')} points="${pts([sp(.45, v0, 1), sp(.45, v1, 1), sp(1, v1, 1), sp(1, v0, 1)])}"/>`;
     // белая окантовка фронтона
-    s += `<polyline points="${pts([P(u0 - 4, v1, h - 2), P(um, v1, h + rh + 3), P(u1 + 4, v1, h - 2)])}" fill="none" stroke="${o.trim || '#f6f8ff'}" stroke-width="${o.icing ? 7 : 4}" stroke-linejoin="round" ${o.icing ? 'stroke-dasharray="1 9" stroke-linecap="round"' : ''}/>`;
+    s += `<polyline points="${pts([P(u0 - 4, v1, h - 2), P(um, v1, h + rh + 3), P(u1 + 4, v1, h - 2)])}" fill="none" stroke="${o.trim || '#fff4fa'}" stroke-width="${o.icing ? 7 : 4}" stroke-linejoin="round" ${o.icing ? 'stroke-dasharray="1 9" stroke-linecap="round"' : ''}/>`;
     if (o.icing) s += `<polyline points="${pts([P(u0 - 4, v1, h - 2), P(um, v1, h + rh + 3), P(u1 + 4, v1, h - 2)])}" fill="none" stroke="#fff" stroke-width="3"/>`;
     if (o.candy) { const r = rng(u0 | 0); for (let i = 0; i < 9; i++) { const [cx, cy] = P(lerp(u0 + 8, u1 - 8, r()), v1, lerp(6, h - 6, r())); s += `<circle cx="${f(cx)}" cy="${f(cy)}" r="3.4" fill="${['#ed9fa2', '#8fd0ff', '#ffe58a', '#b9a8ff'][i % 4]}"/>`; } }
-    if (o.chimney !== false) { const [cx, cy] = P(lerp(um, u1, .5), lerp(v0, v1, .35), h + rh * .5); s += smokeAt(cx + 6, cy - 30) + `<rect x="${f(cx)}" y="${f(cy - 30)}" width="13" height="30" ${paint(dark(roof, .1))}/><rect x="${f(cx - 2)}" y="${f(cy - 33)}" width="17" height="6" rx="3" fill="#f6f8ff"/>`; }
+    if (o.chimney !== false) { const [cx, cy] = P(lerp(um, u1, .5), lerp(v0, v1, .35), h + rh * .5); s += smokeAt(cx + 6, cy - 30) + `<rect x="${f(cx)}" y="${f(cy - 30)}" width="13" height="30" ${paint(dark(roof, .1))}/><rect x="${f(cx - 2)}" y="${f(cy - 33)}" width="17" height="6" rx="3" fill="#fff4fa"/>`; }
     return s + '</g>';
   }
   // высокий узкий дом
@@ -223,9 +228,9 @@
   function shop(u0, v0, u1, v1, h, wall, awning, label, o = {}) {
     let s = `<g class="tap house" data-id="${o.id || 'shop'}">`;
     s += `<polygon ${paint(mix(wall, '#92a9be', .3), dark(wall, .72))} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, h), P(u0, v0, h)])}"/>`;
-    s += `<polygon ${paint(wall)} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)])}"/>`;
+    s += sunlitWall(wall, [P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)]);
     s += `<polygon ${paint('#f2f5ff', '#7f89c4')} points="${pts([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)])}"/>`;
-    s += `<polygon fill="#deebf4" points="${pts([P(u0 + 6, v0 + 6, h + 4), P(u1 - 6, v0 + 6, h + 4), P(u1 - 6, v1 - 6, h + 4), P(u0 + 6, v1 - 6, h + 4)])}" opacity=".7"/>`;
+    s += `<polygon fill="#e5edff" points="${pts([P(u0 + 6, v0 + 6, h + 4), P(u1 - 6, v0 + 6, h + 4), P(u1 - 6, v1 - 6, h + 4), P(u0 + 6, v1 - 6, h + 4)])}" opacity=".7"/>`;
     // витрина — у каждого магазина своя
     const k = PF(v1), [x0, yb] = P(u0, v1), [x1] = P(u1, v1), w = x1 - x0;
     const vx = x0 + 10 * k, vy = yb - 48 * k, vw = w - 52 * k, vh = 36 * k, cy = vy + vh;
@@ -238,12 +243,12 @@
       'Игрушки': () => `<circle cx="${f(at(.2))}" cy="${f(cy - 16 * u)}" r="${f(9 * u)}" fill="#c98b65"/><circle cx="${f(at(.2) - 7 * u)}" cy="${f(cy - 24 * u)}" r="${f(4 * u)}" fill="#c98b65"/><circle cx="${f(at(.2) + 7 * u)}" cy="${f(cy - 24 * u)}" r="${f(4 * u)}" fill="#c98b65"/><ellipse cx="${f(at(.2))}" cy="${f(cy - 5 * u)}" rx="${f(10 * u)}" ry="${f(6 * u)}" fill="#c98b65"/>
         <circle cx="${f(at(.48))}" cy="${f(cy - 10 * u)}" r="${f(10 * u)}" fill="#ed9fa2"/><path d="M${f(at(.48) - 10 * u)},${f(cy - 10 * u)} h${f(20 * u)}" stroke="#fff" stroke-width="${f(3 * u)}"/>
         <rect x="${f(at(.75) - 14 * u)}" y="${f(cy - 14 * u)}" width="${f(28 * u)}" height="${f(9 * u)}" rx="${f(4 * u)}" fill="#4f86f7"/><circle cx="${f(at(.75) - 8 * u)}" cy="${f(cy - 4 * u)}" r="${f(3.5 * u)}" fill="#2b2f63"/><circle cx="${f(at(.75) + 8 * u)}" cy="${f(cy - 4 * u)}" r="${f(3.5 * u)}" fill="#2b2f63"/>`,
-      'Цветы': () => [.2, .45, .7].map((t, i) => `<path d="M${f(at(t) - 8 * u)},${f(cy - 12 * u)} h${f(16 * u)} l${f(-3 * u)},${f(12 * u)} h${f(-10 * u)} Z" fill="#d9876c"/><line x1="${f(at(t))}" y1="${f(cy - 12 * u)}" x2="${f(at(t))}" y2="${f(cy - 24 * u)}" stroke="#4fb08f" stroke-width="2"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${f(at(t) + Math.cos(a / 57.3) * 5 * u)}" cy="${f(cy - 27 * u + Math.sin(a / 57.3) * 5 * u)}" r="${f(3.5 * u)}" fill="${['#ff6b7d', '#ffd27a', '#b9a8ff'][i]}"/>`).join('')}<circle cx="${f(at(t))}" cy="${f(cy - 27 * u)}" r="${f(2.5 * u)}" fill="#fffbe0"/>`).join(''),
+      'Цветы': () => [.2, .45, .7].map((t, i) => `<path d="M${f(at(t) - 8 * u)},${f(cy - 12 * u)} h${f(16 * u)} l${f(-3 * u)},${f(12 * u)} h${f(-10 * u)} Z" fill="#ee9b76"/><line x1="${f(at(t))}" y1="${f(cy - 12 * u)}" x2="${f(at(t))}" y2="${f(cy - 24 * u)}" stroke="#4fb08f" stroke-width="2"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${f(at(t) + Math.cos(a / 57.3) * 5 * u)}" cy="${f(cy - 27 * u + Math.sin(a / 57.3) * 5 * u)}" r="${f(3.5 * u)}" fill="${['#ff6b7d', '#ffd27a', '#b9a8ff'][i]}"/>`).join('')}<circle cx="${f(at(t))}" cy="${f(cy - 27 * u)}" r="${f(2.5 * u)}" fill="#fffbe0"/>`).join(''),
       'Почта': () => `<rect x="${f(at(.15))}" y="${f(cy - 16 * u)}" width="${f(24 * u)}" height="${f(16 * u)}" fill="#fffaf2" stroke="#8fa0e0"/><path d="M${f(at(.15))},${f(cy - 16 * u)} l${f(12 * u)},${f(9 * u)} l${f(12 * u)},${f(-9 * u)}" fill="none" stroke="#8fa0e0"/>
         <rect x="${f(at(.45))}" y="${f(cy - 22 * u)}" width="${f(26 * u)}" height="${f(22 * u)}" fill="#d9b48a"/><path d="M${f(at(.45) + 13 * u)},${f(cy - 22 * u)} v${f(22 * u)}" stroke="#a97a55" stroke-width="2"/>
         <rect x="${f(at(.75) - 5 * u)}" y="${f(cy - 26 * u)}" width="${f(14 * u)}" height="${f(26 * u)}" rx="${f(5 * u)}" fill="#4f86f7"/><rect x="${f(at(.75) - 2 * u)}" y="${f(cy - 20 * u)}" width="${f(8 * u)}" height="${f(2 * u)}" fill="#fff"/>`,
       'Кафе': () => [.2, .45].map(t => `<path d="M${f(at(t) - 8 * u)},${f(cy - 14 * u)} h${f(16 * u)} l${f(-2 * u)},${f(12 * u)} h${f(-12 * u)} Z" fill="#fffaf2"/><path d="M${f(at(t) + 8 * u)},${f(cy - 11 * u)} q${f(6 * u)},${f(2 * u)} 0,${f(7 * u)}" stroke="#fffaf2" stroke-width="2" fill="none"/><path d="M${f(at(t) - 3 * u)},${f(cy - 18 * u)} q${f(3 * u)},${f(-5 * u)} 0,${f(-9 * u)}" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>`).join('') + `<path d="M${f(at(.75) - 12 * u)},${f(cy - 2 * u)} L${f(at(.75))},${f(cy - 22 * u)} L${f(at(.75) + 12 * u)},${f(cy - 2 * u)} Z" fill="#ffd6a0"/><circle cx="${f(at(.75))}" cy="${f(cy - 22 * u)}" r="${f(3 * u)}" fill="#ff6b7d"/>`,
-      'Тёплый бак': () => `<rect x="${f(at(.2) - 8 * u)}" y="${f(cy - 20 * u)}" width="${f(16 * u)}" height="${f(20 * u)}" rx="${f(4 * u)}" fill="#ed9fa2"/><rect x="${f(at(.5) - 9 * u)}" y="${f(cy - 14 * u)}" width="${f(18 * u)}" height="${f(14 * u)}" rx="2" fill="#3f8a9f"/><path d="M${f(at(.5) - 5 * u)},${f(cy - 18 * u)} q${f(3 * u)},${f(-5 * u)} 0,${f(-9 * u)}" stroke="#fff" stroke-width="2" fill="none"/>`,
+      'Тёплый бак': () => `<rect x="${f(at(.2) - 8 * u)}" y="${f(cy - 20 * u)}" width="${f(16 * u)}" height="${f(20 * u)}" rx="${f(4 * u)}" fill="#ed9fa2"/><rect x="${f(at(.5) - 9 * u)}" y="${f(cy - 14 * u)}" width="${f(18 * u)}" height="${f(14 * u)}" rx="2" fill="#419fae"/><path d="M${f(at(.5) - 5 * u)},${f(cy - 18 * u)} q${f(3 * u)},${f(-5 * u)} 0,${f(-9 * u)}" stroke="#fff" stroke-width="2" fill="none"/>`,
     };
     s += (show[label] || show['Кафе'])();
     s += `<rect ${paint('#7480a7')} x="${f(x0 + w - 34 * k)}" y="${f(yb - 40 * k)}" width="${f(22 * k)}" height="${f(40 * k)}" rx="${f(5 * k)}"/>`;
@@ -282,7 +287,7 @@
     const apex = P(cu, cv, h + H);
     const tris = eave.map((e, i) => ({ vis: VISK((i + .5) / N * Math.PI * 2), a: e[1], b: eave[(i + 1) % N][1] })).sort((x, y) => x.vis - y.vis);
     for (const tr of tris) s += `<polygon ${paint(mix(roof, tr.vis > 0 ? '#ffffff' : '#526486', Math.abs(tr.vis) * .25))} points="${pts([apex, tr.a, tr.b])}"/>`;
-    s += `<polygon fill="#ecf4fa" opacity=".9" points="${pts([apex, ...Array.from({ length: 9 }, (_, k) => { const t = tf - 1.2 + k * .3; return P(cu + Math.cos(t) * r * .55, cv + Math.sin(t) * r * .55, h + H * .5); })])}"/>`;
+    s += `<polygon fill="#f1eefc" opacity=".9" points="${pts([apex, ...Array.from({ length: 9 }, (_, k) => { const t = tf - 1.2 + k * .3; return P(cu + Math.cos(t) * r * .55, cv + Math.sin(t) * r * .55, h + H * .5); })])}"/>`;
     s += `<line x1="${f(apex[0])}" y1="${f(apex[1])}" x2="${f(apex[0])}" y2="${f(apex[1] - 22)}" stroke="#4e6685" stroke-width="2.5"/><path class="flag" d="M${f(apex[0])},${f(apex[1] - 22)} l18,5 l-18,6 Z" fill="${o.flag || '#ff6b7d'}"/>`;
     return s + '</g>';
   }
@@ -292,9 +297,9 @@
     const V = [[-60, 248], [352, 568], [672, 888], [992, 1208], [1312, 1528], [1632, 1848], [1952, 2300]];
     let s = '';
     for (const [v0, v1] of V) for (const [u0, u1] of U) {
-      s += `<polygon ${paint('#c8daea', '#54718f')} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, 6), P(u0, v1, 6)])}"/>`;
-      s += `<polygon ${paint('#cedfec', '#6d8ca9')} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, 6), P(u0, v0, 6)])}"/>`;
-      s += `<polygon ${paint('#ecf4fa', '#799ab9')} points="${pts([P(u0, v0, 6), P(u1, v0, 6), P(u1, v1, 6), P(u0, v1, 6)])}"/>`;
+      s += `<polygon ${paint('#cbd0fb', '#6e6cae')} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, 6), P(u0, v1, 6)])}"/>`;
+      s += `<polygon ${paint('#cedfec', '#8686c0')} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, 6), P(u0, v0, 6)])}"/>`;
+      s += `<polygon ${paint('#f1eefc', '#a09bd3')} points="${pts([P(u0, v0, 6), P(u1, v0, 6), P(u1, v1, 6), P(u0, v1, 6)])}"/>`;
     }
     return s;
   }
@@ -304,7 +309,7 @@
     const sh = (dx, dy, r) => `<circle cx="${f(x + dx * s)}" cy="${f(y + dy * s)}" r="${f(r * s)}" ${paint('#c9d3f5', '#6d78b8')}/>`;
     let lights = '';
     const r = rng(Math.round(u * 3 + v));
-    for (let i = 0; i < 7; i++) lights += `<circle class="nightdot" cx="${f(x + (r() * 2 - 1) * 20 * s)}" cy="${f(y - (34 + r() * 30) * s)}" r="2.6" fill="${['#ffd27a', '#ff9fb4', '#9fd8ff'][i % 3]}"/>`;
+    for (let i = 0; i < 7; i++) lights += `<circle class="nightdot" cx="${f(x + (r() * 2 - 1) * 20 * s)}" cy="${f(y - (34 + r() * 30) * s)}" r="2.6" fill="${['#ffd27a', '#ff8db9', '#9fd8ff'][i % 3]}"/>`;
     return `<g><ellipse cx="${f(x)}" cy="${f(y + 2)}" rx="${f(22 * s)}" ry="${f(6 * s)}" fill="#7f8fcf" opacity=".3"/><rect x="${f(x - 3 * s)}" y="${f(y - 26 * s)}" width="${f(6 * s)}" height="${f(26 * s)}" ${paint('#8a6a8f')}/>
       ${sh(-14, -38, 16)}${sh(14, -36, 15)}${c(-10, -44, 15)}${c(12, -42, 14)}${c(0, -58, 16)}${lights}</g>`;
   }
@@ -332,38 +337,38 @@
       if ((u > 200 && u < 360) || (u > 700 && u < 960) || (u > 1080 && u < 1320) || VSTREETS.some(x => Math.abs(x - u) < 70)) continue;
       add(v, r() > .3 ? fir(u, v, .9 + r() * .5) : roundTree(u, v, .9));
     }
-    add(150, gableV(220, 150, 340, 236, 66, 52, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff9fb4', doorColor: '#ff6b7d', trim: '#ffffff', id: 'ginger' }));
+    add(150, gableV(220, 150, 340, 236, 66, 52, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff8db9', doorColor: '#ff6b7d', trim: '#ffffff', id: 'ginger' }));
     add(244, fence(210, 350, 244, '#ffb3c6'));
     add(150, tower(770, 196, 44, 104, '#d9c8ff', '#7d6fd8', { flag: '#ffd27a' }));
-    add(160, gableV(850, 160, 940, 236, 84, 48, '#cfe4ff', '#c66d75', { style: 'arch' }));
-    add(160, town(1100, 160, 1190, 236, 150, '#ffd6b8', '#6f83cf', { timber: '#c98b65' }));
-    add(160, town(1210, 160, 1300, 236, 128, '#c8f0e4', '#d9876c'));
+    add(160, gableV(850, 160, 940, 236, 84, 48, '#cfe4ff', '#e97896', { style: 'arch' }));
+    add(160, town(1100, 160, 1190, 236, 150, '#ffcc9e', '#6f83cf', { timber: '#c98b65' }));
+    add(160, town(1210, 160, 1300, 236, 128, '#a4efde', '#ee9b76'));
 
     // ряд 1
     add(400, box(-210, 400, 20, 536, 74, '#eec9b2', '#7d86d0', { door: 'wide', id: 'garage', doorColor: '#ffe9a8' }));
     add(560, fence(-210, 20, 560, '#fffaf2'));
-    add(420, town(190, 420, 290, 500, 160, '#f3c7c9', '#5b6ac0'));
-    add(400, gableV(310, 410, 440, 500, 90, 56, '#e3cdf5', '#3f8a9f', { style: 'rect' }));
+    add(420, town(190, 420, 290, 500, 160, '#ffb0bc', '#5b6ac0'));
+    add(400, gableV(310, 410, 440, 500, 90, 56, '#d9b9ff', '#419fae', { style: 'rect' }));
     add(400, shop(680, 410, 840, 500, 84, '#fff0c2', '#ff6b7d', 'Пекарня'));
-    add(430, tower(900, 470, 38, 120, '#ffe0bd', '#3f8a9f', { flag: '#8fd0ff' }));
+    add(430, tower(900, 470, 38, 120, '#ffe0bd', '#419fae', { flag: '#8fd0ff' }));
     add(450, mound(1100, 450, 40)); add(520, mound(1190, 520, 30));
     add(420, crane(1250, 420));
     add(470, fence(1060, 1300, 470, '#ffb35c'));
 
     // ряд 2
-    add(700, box(-200, 700, 40, 850, 80, '#c8f0e4', '#ff9fb4', { door: true, id: 'kita', chimney: false }));
+    add(700, box(-200, 700, 40, 850, 80, '#a4efde', '#ff8db9', { door: true, id: 'kita', chimney: false }));
     add(860, slide(-150, 870)); add(870, fence(-210, 50, 880, '#ffd27a'));
     add(640, pond(330, 780, 110, 62));
     add(700, fir(220, 700, 1.1)); add(680, roundTree(300, 680, .9)); add(880, roundTree(470, 880, .9)); add(880, fir(200, 880, .9)); add(760, roundTree(190, 780, .8));
     add(870, bench(380, 870)); add(860, snowman(270, 860));
-    add(700, box(690, 712, 940, 856, 110, '#eab2b4', '#c66d75', { door: 'wide', id: 'firestation', doorColor: '#ffd0d6' }));
+    add(700, box(690, 712, 940, 856, 110, '#ff9fad', '#e97896', { door: 'wide', id: 'firestation', doorColor: '#ffd0d6' }));
     add(720, box(1080, 720, 1300, 800, 20, '#e9edff', '#e9edff', { flat: true, id: 'station' }));
     add(860, pump(1130, 860) + pump(1220, 860));
-    add(700, shop(1310, 720, 1440, 860, 70, '#e3f1ff', '#3f8a9f', 'Тёплый бак', { id: 'station' }));
+    add(700, shop(1310, 720, 1440, 860, 70, '#e3f1ff', '#419fae', 'Тёплый бак', { id: 'station' }));
 
     // южные кварталы — разные дома
     const kinds = ['gable', 'town', 'shop', 'ginger', 'tower', 'box', 'town2'];
-    const walls = [['#ffe0bd', '#d9876c'], ['#cfd8fb', '#c66d75'], ['#f3c7c9', '#5b6ac0'], ['#e3cdf5', '#3f8a9f'], ['#c8f0e4', '#c7748d'], ['#fff0c2', '#6f83cf']];
+    const walls = [['#ffe0bd', '#ee9b76'], ['#babffb', '#e97896'], ['#ffb0bc', '#5b6ac0'], ['#d9b9ff', '#419fae'], ['#a4efde', '#df719c'], ['#fff0c2', '#6f83cf']];
     const labels = ['Игрушки', 'Цветы', 'Почта', 'Кафе'];
     const U = [[-480, 68], [172, 508], [612, 948], [1052, 1720]];
     let k = 0;
@@ -379,7 +384,7 @@
           else if (kind === 'town') add(bv0, town(u, bv0, u + w, bv1, 150, wall, roof, { timber: k % 2 ? '#c98b65' : null }));
           else if (kind === 'town2') add(bv0, town(u, bv0, u + w, bv1, 124, wall, roof, { style: 'rect' }));
           else if (kind === 'shop') add(bv0, shop(u, bv0 + 10, u + w, bv1, 80, wall, roof, labels[k % labels.length]));
-          else if (kind === 'ginger') add(bv0, gableV(u, bv0 + 10, u + w, bv1, 64, 50, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff9fb4', doorColor: '#ff6b7d', id: 'ginger' }));
+          else if (kind === 'ginger') add(bv0, gableV(u, bv0 + 10, u + w, bv1, 64, 50, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff8db9', doorColor: '#ff6b7d', id: 'ginger' }));
           else if (kind === 'tower') add(bv0, tower(u + 45, (bv0 + bv1) / 2, 38, 112, wall, roof));
           else add(bv0, box(u, bv0 + 10, u + w, bv1, 74, wall, roof, { door: true, chimney: true }));
           if (k % 3 === 1) add(bv1 + 20, roundTree(u + w + 16, bv1 + 20, .8));
@@ -442,9 +447,9 @@
   function mount(el, hooks = {}) {
     buildCity();
     const sky = `<defs>
-      <linearGradient id="cityDay" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="-600" y2="200"><stop offset="0" stop-color="#7094bc"/><stop offset=".6" stop-color="#9dbedb"/><stop offset=".85" stop-color="#d4e4f1"/><stop offset="1" stop-color="#f7d6b1"/></linearGradient>
-      <linearGradient id="cityNight" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="-600" y2="200"><stop offset="0" stop-color="#102b4c"/><stop offset=".6" stop-color="#213f62"/><stop offset=".9" stop-color="#3e6187"/><stop offset="1" stop-color="#6482a8"/></linearGradient>
-      <linearGradient id="cityGround" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="170" y2="900"><stop offset="0" stop-color="#e1edf5"/><stop offset="1" stop-color="#f6f8ff"/></linearGradient>
+      <linearGradient id="cityDay" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="-600" y2="200"><stop offset="0" stop-color="#6b6ac4"/><stop offset=".6" stop-color="#8fc7ef"/><stop offset=".85" stop-color="#d9f5fa"/><stop offset="1" stop-color="#ffd8b6"/></linearGradient>
+      <linearGradient id="cityNight" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="-600" y2="200"><stop offset="0" stop-color="#251b58"/><stop offset=".6" stop-color="#393180"/><stop offset=".9" stop-color="#6569ba"/><stop offset="1" stop-color="#a297cf"/></linearGradient>
+      <linearGradient id="cityGround" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="170" y2="900"><stop offset="0" stop-color="#d9e8ff"/><stop offset="1" stop-color="#fff4fa"/></linearGradient>
     </defs>`;
     const rs = rng(77); let stars = '';
     for (let i = 0; i < 90; i++) stars += `<circle class="twinkle" cx="${f(rs() * VW)}" cy="${f(-800 + rs() * 950)}" r="${f(.8 + rs() * 1.6)}" fill="#fff" style="animation-delay:${f(-rs() * 4)}s"/>`;
@@ -455,6 +460,7 @@
       ${Scene.defs(Scene.SKIES.blue)}${sky}<defs>${StoryArt.cityDefs()}</defs>
       <rect x="-200" y="-1400" width="${VW + 400}" height="1600" fill="url(#cityDay)"/>
       <rect class="nightsky" x="-200" y="-1400" width="${VW + 400}" height="1600" fill="url(#cityNight)"/>
+      <g transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.cityRibbons('blue')}</g>
       <g class="stars">${stars}</g>
       <g class="aurora" filter="url(#fBokeh)"><path d="M-100,40 C200,-40 420,90 700,10 C980,-60 1200,60 1600,-10" stroke="#8ff0c8" stroke-width="46" fill="none" opacity=".35"/><path d="M-100,80 C260,10 520,120 820,50 C1100,-10 1300,90 1600,40" stroke="#d9a8ff" stroke-width="30" fill="none" opacity=".3"/></g>
       <g class="clouds">${[[520, 60, 1], [980, 40, .8], [1260, 90, .7], [120, 120, .6]].map(([x, y, k], i) => `<g transform="translate(${x},${y}) scale(${k})"><g class="cloud" style="animation-delay:${-i * 9}s"><ellipse cx="0" cy="0" rx="70" ry="22" fill="#fff" opacity=".85"/><circle cx="-24" cy="-14" r="26" fill="#fff" opacity=".85"/><circle cx="18" cy="-20" r="30" fill="#fff" opacity=".85"/></g></g>`).join('')}</g>
@@ -593,6 +599,7 @@
       const t = evt.target.closest('[data-id]');
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
+      Scene.reactToTap(t.closest('.mapcar') || t, evt);
       hooks.onTap && hooks.onTap(id);
       if (id === 'sun') { setNight(!night); return; }
       if (id === 'tree') { Scene.sound.sparkle(); sparkle(p.x, p.y, 12, '#ffe0a8'); setTimeout(() => hooks.onTree && hooks.onTree(), 450); return; }
@@ -607,9 +614,8 @@
       if (NAMES[id]) {
         const car = cars.find(c => c.id === id);
         if (car) { car.go = !car.go; bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!'); Scene.sound.vehicle(id); return; }
-        if (id === 'puppy') Scene.sound.bark();
-        else if (id === 'snowman') Scene.sound.snow();
-        else Scene.sound.vehicle(id);
+        if (id === 'snowman') Scene.sound.snow();
+        else if (!Scene.sound.animal(id)) Scene.sound.vehicle(id);
         if (id === 'mayak') { t.classList.add('wail'); setTimeout(() => t.classList.remove('wail'), 1600); }
         bubble(p.x, p.y - 30, NAMES[id]); return;
       }

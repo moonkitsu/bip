@@ -564,7 +564,7 @@
         completedNow = true;
       }
     }
-    if (completedNow) Scene.sound.found();
+    if (completedNow && !meta?.animalSound) Scene.sound.found();
   }
   function fill(s) { return String(s).replace(/\{N\}/g, window.BIP_NUM).replace(/\{NAME\}/g, childName() || 'малыш'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -656,13 +656,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v25';
+    const reloadKey = 'bip-sw-v28';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=25', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=28', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }
