@@ -286,6 +286,8 @@
     showPage();
     $('close').focus({ preventScroll: true });
   }
+  // Режим проверки: открыть главу и страницу из консоли (только с ?test).
+  if (testMode) window.__bip = { open: n => openChapter(n), page: i => { page = i; showPage(); } };
   function closeChapter() {
     if (!scene) return;
     clearTimeout(bedtimeTimer);
@@ -512,13 +514,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v19';
+    const reloadKey = 'bip-sw-v20';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=19', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=20', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }

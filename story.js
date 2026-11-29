@@ -11,6 +11,31 @@ const CH1 = { set: 'garage', seed: 4, lamps: [120, 772], lampsOn: false, sideStr
 const CH1_CAST = { semyon: { x: 528, y: 556, scale: .42, light: 'green' }, papa: { x: 650, face: 'happy', flip: true, scale: .8 }, fara: { x: 420, face: 'happy', scale: .8 },
   bip: { x: 210, face: 'happy', scale: .8 }, puppy: { x: 790, y: 640, peek: true, scale: .75 } };
 
+// Главы 2–25 — тоже одна картинка на главу: общая декорация CHn, на страницах меняются свет, погода, предметы и герои.
+const CH2 = { set: 'bigfir', roadKind: 'field', seed: 9, snow: 'light', owl: [1010, 380] };
+const CH3 = { set: 'crossroad', seed: 12, snow: 'light', zebra: 760, lamps: [300], lampsOn: true, windows: true, garland: 270, gifts: [[600, 520], [640, 522]] };
+const CH4 = { set: 'garage', seed: 4, lamps: [120, 772], lampsOn: false, windows: true, sideStreet: [580, 446, 560], shops: [[905, 604, 'Пекарня', 'bakery', 1.22], [1110, 604, 'Игрушки', 'toys', 1.22]], branchTree: [372, 540, .95], birds: [[313, 341], [408, 317]] };
+const CH6 = { set: 'tunnel', seed: 60, snow: 'light' };
+const CH7 = { set: 'forest', seed: 70 };
+const CH8 = { set: 'station', seed: 80, snow: 'light' };
+const CH9 = { set: 'forest', seed: 90 };
+const CH10 = { set: 'forest', roadKind: 'field', seed: 100, snow: 'light' };
+const CH11 = { set: 'river', roadKind: 'bridge', seed: 110, snow: 'light', lamps: [300, 640, 980] };
+const CH12 = { set: 'forest', seed: 120, sky: 'night', moon: [300, 235], snow: 'light' };
+const CH13 = { set: 'town', seed: 130, snow: 'light' };
+const CH14 = { set: 'forest', roadKind: 'field', seed: 140 };
+const CH15 = { set: 'fair', seed: 150, snow: 'light', garland: 270, shed: [1110, 600] };
+const CH16 = { set: 'room', roadKind: 'none', stars: false, seed: 160 };
+const CH17 = { set: 'forest', roadKind: 'field', seed: 170, sky: 'night', aurora: true };
+const CH18 = { set: 'forest', seed: 180 };
+const CH19 = { set: 'forest', seed: 190, snow: 'light' };
+const CH20 = { set: 'lake', roadKind: 'ice', seed: 200, snow: 'light' };
+const CH21 = { set: 'square', seed: 210, sky: 'night', tree: [600, 560, 1.25, false], treeDark: true };
+const CH22 = { set: 'square', seed: 220, sky: 'night', tree: [600, 560, 1.25, false], treeDark: true };
+const CH23 = { set: 'square', seed: 230, sky: 'night', tree: [600, 560, 1.25, false], treeDark: true, windows: true, lamps: [200, 1000], lampsOn: true, garland: 300, snow: 'light' };
+const CH24 = { set: 'square', seed: 240, sky: 'night', tree: [600, 560, 1.25, false], treeDark: true, windows: true, lamps: [200, 1000], lampsOn: true, garland: 300 };
+const CH25 = { set: 'town', seed: 30, snow: 'light', garland: 300, tree: [600, 560, 1.25, false], windows: true };
+
 window.STORY = {
   1: {
     title: 'Первый снег',
@@ -42,35 +67,22 @@ window.STORY = {
     title: 'Огонёк в сугробе',
     feelQuestion: 'Какое лицо было у Сияны в сугробе?',
     pages: [
-      {
-        text: 'На следующий вечер Бип, мама и папа поехали к лесу. Ёлки стояли в белых шапках и молчали. Где-то ухнула сова: у-ху! Бип прижался поближе к папе. Но фару не выключил.',
-        tip: 'Нажми на сову',
-        find: { id: 'puppy', text: 'Где спрятался Пончик?' },
-        ask: 'Кто живёт в зимнем лесу?',
-        scene: { set: 'forest', roadKind: 'path', sky: 'sunset', seed: 8, snow: 'light', owl: [1090, 410], bunny: [860, 545],
-          cast: { papa: { x: 160, face: 'calm', beams: true, scale: .9 }, fara: { x: 400, face: 'calm', beams: true }, bip: { x: 640, face: 'scared', beams: true }, puppy: { x: 1000, y: 610, peek: true, scale: .85 } } },
-      },
-      {
-        text: 'Под самой большой ёлкой что-то светилось. В сугробе сидела крошечная звёздочка, вся в снегу, и тихонько всхлипывала. — Я летела к Большой ёлке, — сказала она. — Первый раз сама. А ветер меня закрутил, и я упала. И теперь не знаю, куда лететь…',
-        find: { id: 'iskorka', text: 'Найди, где светится огонёк' },
-        ask: 'Как ты думаешь, откуда она упала?',
-        scene: { set: 'bigfir', roadKind: 'field', sky: 'blue', seed: 9, snow: 'light', drift: [780, 652], bunny: [1080, 548],
-          cast: { bip: { x: 330, face: 'surprised', beams: true }, iskorka: { x: 780, y: 618, face: 'sad', glow: .15 } } },
-      },
-      {
-        text: 'Бип хотел сказать ей что-нибудь доброе, но все слова куда-то разбежались. Тогда он тихонько мигнул фарой: миг-миг.',
-        tip: 'Нажми на Бипа — он мигнёт фарой',
-        ask: 'А ты умеешь мигать, как Бип?',
-        scene: { set: 'bigfir', roadKind: 'field', sky: 'dawn', seed: 10, snow: 'light', drift: [780, 652], tapAction: { bip: 'blink' }, birds: [[870, 330]],
-          cast: { bip: { x: 450, face: 'calm' }, iskorka: { x: 780, y: 618, face: 'sad', glow: .2 }, puppy: { x: 140, y: 610, peek: true, scale: .8 } } },
-      },
-      {
-        text: 'Звёздочка подняла глаза и мигнула в ответ: миг-миг. И засветилась чуть-чуть ярче. — Меня зовут Сияна, — сказала она. — А ты тёплый. Можно я посижу у тебя на крыше? Бип кивнул колёсами. Так они и поехали домой: машинка, а на крыше звёздочка.',
-        tip: 'Нажми на Сияну — она полетает',
-        ask: 'Где на картинке зайчик?',
-        scene: { set: 'bigfir', roadKind: 'field', sky: 'sunset', seed: 11, snow: 'light', tapAction: { bip: 'blink' }, bunny: [1090, 548], birds: [[860, 360], [900, 330]],
-          cast: { papa: { x: 120, face: 'happy', scale: .85 }, fara: { x: 300, face: 'happy', scale: 1 }, bip: { x: 520, face: 'happy', beams: true }, iskorka: { x: 760, y: 560, face: 'happy', glow: .7 }, puppy: { x: 1000, y: 612, scale: .85 } } },
-      },
+      { text: 'На следующий вечер Бип, мама и папа поехали к лесу. Ёлки стояли в белых шапках и молчали. Где-то ухнула сова: у-ху! Бип прижался поближе к папе. Но фару не выключил.',
+        tip: 'Нажми на сову', find: { id: 'puppy', text: 'Где спрятался Пончик?' }, ask: 'Кто живёт в зимнем лесу?',
+        scene: { ...CH2, sky: 'sunset',
+          cast: { papa: { x: 130, face: 'calm', beams: true, scale: .85 }, fara: { x: 320, face: 'calm', beams: true, scale: .9 }, bip: { x: 510, face: 'scared', beams: true }, puppy: { x: 1110, y: 610, peek: true, scale: .8 } } } },
+      { text: 'Под самой большой ёлкой что-то светилось. В сугробе сидела крошечная звёздочка, вся в снегу, и тихонько всхлипывала. — Я летела к Большой ёлке, — сказала она. — Первый раз сама. А ветер меня закрутил, и я упала. И теперь не знаю, куда лететь…',
+        tip: 'Нажми на огонёк в сугробе', find: { id: 'bunny', text: 'Найди зайчика' }, ask: 'Как ты думаешь, откуда она упала?',
+        scene: { ...CH2, sky: 'sunset', drift: [780, 652], bunny: [1100, 548],
+          cast: { papa: { x: 130, face: 'surprised', scale: .85 }, fara: { x: 320, face: 'surprised', scale: .9 }, bip: { x: 560, face: 'surprised', beams: true }, iskorka: { x: 780, y: 618, face: 'sad', glow: .15 }, puppy: { x: 1110, y: 610, peek: true, scale: .8 } } } },
+      { text: 'Бип хотел сказать ей что-нибудь доброе, но все слова куда-то разбежались. Тогда он тихонько мигнул фарой: миг-миг.',
+        tip: 'Нажми на Бипа — он мигнёт фарой', find: { id: 'owl', text: 'Найди сову' }, ask: 'А ты умеешь мигать, как Бип?',
+        scene: { ...CH2, sky: 'night', moon: [250, 150], drift: [780, 652], bunny: [1100, 548], tapAction: { bip: 'blink' },
+          cast: { papa: { x: 130, face: 'calm', scale: .85 }, fara: { x: 320, face: 'calm', scale: .9 }, bip: { x: 600, face: 'calm' }, iskorka: { x: 780, y: 618, face: 'surprised', glow: .35 }, puppy: { x: 1110, y: 610, peek: true, scale: .8 } } } },
+      { text: 'Звёздочка подняла глаза и мигнула в ответ: миг-миг. И засветилась чуть-чуть ярче. — Меня зовут Сияна, — сказала она. — А ты тёплый. Можно я посижу у тебя на крыше? Бип кивнул колёсами. Так они и поехали домой: машинка, а на крыше звёздочка.',
+        tip: 'Нажми на Сияну — она полетает', find: { id: 'puppy', text: 'А где теперь Пончик?' }, ask: 'Где на картинке зайчик?',
+        scene: { ...CH2, sky: 'night', moon: [250, 150], bunny: [1100, 548], tapAction: { bip: 'blink' },
+          cast: { papa: { x: 130, face: 'happy', scale: .85 }, fara: { x: 320, face: 'happy', scale: .9 }, bip: { x: 600, face: 'happy', beams: true }, iskorka: { x: 615, y: 470, face: 'happy', glow: .75 }, puppy: { x: 860, y: 640, scale: .8 } } } },
     ],
   },
 
@@ -78,2944 +90,544 @@ window.STORY = {
     title: 'Светофор Светик',
     feelQuestion: 'Какое лицо было у Бипа, когда он сказал «Мы успеем!»?',
     pages: [
-      {
-        text: 'Утром Бип повёз Сияну к старому светофору Светику. Светик стоял на перекрёстке давным-давно, носил снежную шапку и знал всё на свете.',
-        tip: 'Нажми на Светика, потом на Бипа',
-        find: { id: 'puppy', text: 'Найди Пончика' },
-        ask: 'Что значит красный свет? А зелёный?',
-        scene: { set: 'crossroad', sky: 'sunset', seed: 12, snow: 'light', zebra: 760, lamps: [300], lampsOn: true, windows: true, garland: 270, gifts: [[600, 520], [640, 522]], traffic: true,
-          cast: { semyon: { x: 900, light: 'green', face: 'calm' }, bip: { x: 470, face: 'happy', beams: true }, iskorka: { x: 485, y: 470, face: 'happy', glow: .5 }, puppy: { x: 700, y: 520, peek: true, scale: .8 } } },
-      },
-      {
-        text: '— Светик, я потерялась! Где Большая ёлка? — спросила Сияна и вдруг заревела на весь перекрёсток. Светик зажёг красный. — Сто-о-оп, — сказал он. — Сначала подуем на снежинку. Фу-у-у. Ещё разок. Фу-у-у. Сияна подула, и рёв стал потише.',
-        tip: 'Подуй на снежинку — нажми на неё',
-        ask: 'Давай подуем: фу-у-у!',
-        scene: { set: 'crossroad', sky: 'blue', seed: 13, snowflake: [700, 330], snow: 'light', zebra: 760, lamps: [300], lampsOn: true, windows: true, garland: 270,
-          cast: { semyon: { x: 900, light: 'red', face: 'calm' }, bip: { x: 520, face: 'scared', beams: true }, iskorka: { x: 535, y: 470, face: 'sad', glow: .3 } } },
-      },
-      {
-        text: 'Светик зажёг жёлтый, подумал и пошевелил усами. — Каждую зиму над моим перекрёстком пролетает звёздочка. Я знаю, куда ты летела. Далеко-далеко, за лесом и за горами, стоит город Огоньково. Там растёт Большая ёлка — такая высокая, что макушкой достаёт до самого неба. Каждую зиму к ней спускается звёздочка, и весь город светится до Рождества.',
-        tip: 'Нажми на Светика',
-        ask: 'Какие огоньки есть у светофора?',
-        scene: { set: 'crossroad', sky: 'blue', seed: 14, snow: 'light', zebra: 760, lamps: [300], lampsOn: true, windows: true, garland: 270, birds: [[300, 330]],
-          cast: { semyon: { x: 900, light: 'yellow', face: 'happy' }, bip: { x: 520, face: 'calm', beams: true }, iskorka: { x: 535, y: 470, face: 'calm', glow: .5 }, puppy: { x: 1120, y: 610, scale: .8 } } },
-      },
-      {
-        text: '— Это же я! — ахнула Сияна. — Это я туда летела! Она подпрыгнула — и опустилась обратно: после падения сил хватало только чуть-чуть подлететь. — Значит, поедешь, — сказал Светик и зажёг зелёный. — К Сочельнику: в Сочельник звёздочка зажигает Большую ёлку. — Мы успеем! — сказал Бип так громко, что сам удивился. До Сочельника оставалась двадцать одна ночь.',
-        tip: 'Нажми на далёкий город',
-        find: { id: 'city', text: 'Найди Огоньково за горами' },
-        ask: 'Как ты думаешь, кто поможет Бипу в дороге?',
-        scene: { set: 'mountains', sky: 'sunset', seed: 15, snow: 'light', birds: [[230, 330], [275, 345]], bunny: [1000, 560],
-          cast: { papa: { x: 130, face: 'happy', scale: .85 }, fara: { x: 300, face: 'happy', scale: 1 }, bip: { x: 520, face: 'brave', beams: true }, iskorka: { x: 535, y: 470, face: 'happy', glow: .9 }, puppy: { x: 760, y: 600, scale: .85 } } },
-      },
+      { text: 'Утром Бип повёз Сияну к старому светофору Светику. Светик стоял на перекрёстке давным-давно, носил снежную шапку и знал всё на свете.',
+        tip: 'Нажми на Светика, потом на Бипа', find: { id: 'puppy', text: 'Найди Пончика' }, ask: 'Что значит красный свет? А зелёный?',
+        scene: { ...CH3, sky: 'dawn',
+          cast: { semyon: { x: 900, light: 'green', face: 'calm' }, bip: { x: 470, face: 'happy', beams: true }, iskorka: { x: 485, y: 470, face: 'happy', glow: .5 }, puppy: { x: 700, y: 520, peek: true, scale: .8 } } } },
+      { text: '— Светик, я потерялась! Где Большая ёлка? — спросила Сияна и вдруг заревела на весь перекрёсток. Светик зажёг красный. — Сто-о-оп, — сказал он. — Сначала подуем на снежинку. Фу-у-у. Ещё разок. Фу-у-у. Сияна подула, и рёв стал потише.',
+        tip: 'Подуй на снежинку — нажми на неё', find: { id: 'gift', text: 'Найди подарки у дороги' }, ask: 'Давай подуем: фу-у-у!',
+        scene: { ...CH3, sky: 'blue', snowflake: [700, 330],
+          cast: { semyon: { x: 900, light: 'red', face: 'calm' }, bip: { x: 520, face: 'scared', beams: true }, iskorka: { x: 535, y: 470, face: 'sad', glow: .3 }, puppy: { x: 700, y: 520, peek: true, scale: .8 } } } },
+      { text: 'Светик зажёг жёлтый, подумал и пошевелил усами. — Каждую зиму над моим перекрёстком пролетает звёздочка. Я знаю, куда ты летела. Далеко-далеко, за лесом и за горами, стоит город Огоньково. Там растёт Большая ёлка — такая высокая, что макушкой достаёт до самого неба. Каждую зиму к ней спускается звёздочка, и весь город светится до Рождества.',
+        tip: 'Нажми на Светика — какой огонёк загорится?', find: { id: 'bird', text: 'Найди птичку' }, ask: 'Какие огоньки есть у светофора?',
+        scene: { ...CH3, sky: 'blue', birds: [[300, 330]],
+          cast: { semyon: { x: 900, light: 'yellow', face: 'happy' }, bip: { x: 520, face: 'calm', beams: true }, iskorka: { x: 535, y: 470, face: 'calm', glow: .5 }, puppy: { x: 1120, y: 610, scale: .8 } } } },
+      { text: '— Это же я! — ахнула Сияна. — Это я туда летела! Она подпрыгнула — и опустилась обратно: после падения сил хватало только чуть-чуть подлететь. — Значит, поедешь, — сказал Светик и зажёг зелёный. — К Сочельнику: в Сочельник звёздочка зажигает Большую ёлку. — Мы успеем! — сказал Бип так громко, что сам удивился. До Сочельника оставалась двадцать одна ночь.',
+        tip: 'Нажми на Сияну — она подпрыгнет', ask: 'Как ты думаешь, кто поможет Бипу в дороге?',
+        scene: { ...CH3, sky: 'blue', birds: [[300, 330]],
+          cast: { semyon: { x: 900, light: 'green', face: 'happy' }, bip: { x: 520, face: 'brave', beams: true }, iskorka: { x: 535, y: 470, face: 'happy', glow: .9 }, puppy: { x: 1120, y: 610, scale: .8 } } } },
     ],
   },
 
-  // ГЛАВЫ 4–24 (собраны из заметки)
   4: {
-    "title": "В путь",
-    "feelQuestion": "Какое лицо было у мамы, когда она сказала «вместе»?",
-    "pages": [
-      {
-        "text": "Утром Бип сказал маме и папе: — Я повезу Сияну в Огоньково. Мама Капелька ахнула и мигнула всеми фарами сразу. — Так далеко? — Так далеко, — кивнул Бип.",
-        "tip": "Нажми на маму",
-        "scene": {
-          "set": "garage",
-          "sky": "sunset",
-          "windows": true,
-          "birds": [
-            [
-              600,
-              300
-            ]
-          ],
-          "cast": {
-            "papa": {
-              "x": 990,
-              "face": "calm",
-              "flip": true
-            },
-            "fara": {
-              "x": 700,
-              "face": "surprised",
-              "flip": true,
-              "scale": 1.1
-            },
-            "bip": {
-              "x": 380,
-              "face": "happy"
-            },
-            "iskorka": {
-              "x": 395,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            }
-          },
-          "seed": 40
-        }
-      },
-      {
-        "text": "Папа Буран подумал, погудел и сказал: — Тогда едем все вместе. — Конечно, вместе, — сказала мама. — Без вас мне дома будет скучно. Мама собрала пирожков и термос, папа привязал санки и большой фонарь. Одну рацию взяли с собой, а вторую отдали старому Светику. — Каждый вечер будем щёлкать, — пообещал Бип. — Щёлк-щёлк, чтобы ты знал, что у нас всё хорошо.",
-        "tip": "Нажми на пирожки",
-        "scene": {
-          "set": "garage",
-          "sky": "dawn",
-          "windows": true,
-          "buns": [
-            [
-              520,
-              640
-            ],
-            [
-              556,
-              650
-            ],
-            [
-              590,
-              638
-            ]
-          ],
-          "cast": {
-            "papa": {
-              "x": 960,
-              "face": "happy",
-              "flip": true
-            },
-            "fara": {
-              "x": 720,
-              "face": "happy",
-              "flip": true,
-              "scale": 1.1
-            },
-            "bip": {
-              "x": 300,
-              "face": "happy",
-              "beams": true
-            }
-          },
-          "seed": 41
-        }
-      },
-      {
-        "text": "У ворот уже ждали друзья: оранжевый фургончик Тыковка и экскаватор Пыхтик. — Мы с вами! — пропыхтел Пыхтик. — Я буду копать сугробы! — А я повезу ещё пирожков! — сказала Тыковка.",
-        "tip": "Нажми на Пыхтика — он помашет ковшом",
-        "scene": {
-          "set": "garage",
-          "sky": "blue",
-          "windows": true,
-          "cast": {
-            "kovshik": {
-              "x": 1000,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.9
-            },
-            "ryzhik": {
-              "x": 700,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 330,
-              "face": "happy"
-            },
-            "iskorka": {
-              "x": 345,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            }
-          },
-          "seed": 42
-        }
-      },
-      {
-        "text": "Щенок Пончик ничего не сказал. Он просто запрыгнул к папе в санки и устроился поудобнее. Так и поехали: бу-у, би-би, пых-пых, гав — и тихое мамино «осторожнее, Бип».",
-        "find": {
-          "id": "puppy",
-          "text": "Где Пончик?"
-        },
-        "scene": {
-          "set": "town",
-          "sky": "blue",
-          "snow": "light",
-          "traffic": true,
-          "cast": {
-            "papa": {
-              "x": 200,
-              "face": "happy",
-              "scale": 0.9
-            },
-            "puppy": {
-              "x": 160,
-              "y": 478,
-              "scale": 0.55
-            },
-            "fara": {
-              "x": 470,
-              "face": "happy",
-              "scale": 0.95
-            },
-            "bip": {
-              "x": 700,
-              "face": "happy",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 715,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            },
-            "ryzhik": {
-              "x": 950,
-              "face": "happy",
-              "scale": 0.8
-            }
-          },
-          "seed": 43
-        }
-      }
-    ]
+    title: 'В путь',
+    feelQuestion: 'Какое лицо было у мамы, когда она сказала «вместе»?',
+    pages: [
+      { text: 'Утром Бип сказал маме и папе: — Я повезу Сияну в Огоньково. Мама Капелька ахнула и мигнула всеми фарами сразу. — Так далеко? — Так далеко, — кивнул Бип.',
+        tip: 'Нажми на маму — она мигнёт', find: { id: 'semyon', text: 'Найди Светика' },
+        scene: { ...CH4, sky: 'dawn', tapAction: { fara: 'blink' },
+          cast: { semyon: { x: 528, y: 556, scale: .42, light: 'green' }, papa: { x: 650, face: 'calm', flip: true, scale: .8 }, fara: { x: 420, face: 'surprised', scale: .8 }, bip: { x: 210, face: 'happy', scale: .8 }, iskorka: { x: 222, y: 502, face: 'happy', glow: .6 } } } },
+      { text: 'Папа Буран подумал, погудел и сказал: — Тогда едем все вместе. — Конечно, вместе, — сказала мама. — Без вас мне дома будет скучно. Мама собрала пирожков и термос, папа привязал санки и большой фонарь. Одну рацию взяли с собой, а вторую отдали старому Светику. — Каждый вечер будем щёлкать, — пообещал Бип. — Щёлк-щёлк, чтобы ты знал, что у нас всё хорошо.',
+        tip: 'Нажми на пирожки', find: { id: 'cookie', text: 'Найди печенье в витрине пекарни' },
+        scene: { ...CH4, sky: 'dawn', buns: [[330, 660], [366, 668], [402, 658]],
+          cast: { semyon: { x: 528, y: 556, scale: .42, light: 'green' }, papa: { x: 650, face: 'happy', flip: true, scale: .8 }, fara: { x: 420, face: 'happy', scale: .8 }, bip: { x: 210, face: 'happy', scale: .8, beams: true }, iskorka: { x: 222, y: 502, face: 'happy', glow: .6 } } } },
+      { text: 'У ворот уже ждали друзья: оранжевый фургончик Тыковка и экскаватор Пыхтик. — Мы с вами! — пропыхтел Пыхтик. — Я буду копать сугробы! — А я повезу ещё пирожков! — сказала Тыковка.',
+        tip: 'Нажми на Пыхтика — он помашет ковшом', find: { id: 'bird', text: 'Найди снегирей на дереве' },
+        scene: { ...CH4, sky: 'blue',
+          cast: { semyon: { x: 528, y: 556, scale: .42, light: 'green' }, papa: { x: 650, face: 'happy', flip: true, scale: .8 }, fara: { x: 420, face: 'happy', scale: .8 }, bip: { x: 210, face: 'happy', scale: .8 }, iskorka: { x: 222, y: 502, face: 'happy', glow: .6 }, ryzhik: { x: 880, y: 650, face: 'happy', flip: true, scale: .7 }, kovshik: { x: 1080, y: 650, face: 'happy', flip: true, scale: .72 } } } },
+      { text: 'Щенок Пончик ничего не сказал. Он просто запрыгнул к папе в санки и устроился поудобнее. Так и поехали: бу-у, би-би, пых-пых, гав — и тихое мамино «осторожнее, Бип».',
+        tip: 'Нажми на Бипа — в путь!', find: { id: 'puppy', text: 'Где Пончик?' },
+        scene: { ...CH4, sky: 'blue', snow: 'light',
+          cast: { semyon: { x: 528, y: 556, scale: .42, light: 'green' }, papa: { x: 470, face: 'happy', scale: .8 }, fara: { x: 250, face: 'happy', scale: .8 }, bip: { x: 690, face: 'happy', scale: .8, beams: true }, iskorka: { x: 702, y: 502, face: 'happy', glow: .6 }, puppy: { x: 455, y: 515, scale: .5 }, ryzhik: { x: 880, y: 650, face: 'happy', scale: .7 }, kovshik: { x: 1080, y: 650, face: 'happy', scale: .72 } } } },
+    ],
   },
+
   5: {
-    "title": "Пробка",
-    "feelQuestion": "Какое лицо было у Бипа в пробке?",
-    "pages": [
-      {
-        "text": "За городом машины встали длинной-длинной цепочкой. Пробка! Впереди грузовик с ёлками, сзади автобус с бабушками, а дорога не двигается ни капельки.",
-        "tip": "Нажми на автобус",
-        "ask": "Сколько бабушек в автобусе?",
-        "scene": {
-          "set": "river",
-          "sky": "blue",
-          "snow": "light",
-          "jam": true,
-          "cast": {
-            "bus": {
-              "x": 170,
-              "face": "calm",
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 560,
-              "face": "surprised"
-            },
-            "iskorka": {
-              "x": 575,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            },
-            "truck": {
-              "x": 960,
-              "face": "calm",
-              "scale": 0.9
-            }
-          },
-          "seed": 50
-        }
-      },
-      {
-        "text": "Бип подождал. Ещё подождал. Мотор у него заворчал: р-р-р! — Ну когда уже?! — загудел он и подпрыгнул на колёсах так, что Сияна чуть не свалилась с крыши.",
-        "tip": "Нажми на Бипа — он рычит",
-        "scene": {
-          "set": "river",
-          "sky": "blue",
-          "snow": "light",
-          "jam": true,
-          "cast": {
-            "bus": {
-              "x": 170,
-              "face": "calm",
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 560,
-              "face": "angry"
-            },
-            "iskorka": {
-              "x": 575,
-              "y": 470,
-              "face": "scared",
-              "glow": 0.4
-            },
-            "truck": {
-              "x": 960,
-              "face": "calm",
-              "scale": 0.9
-            }
-          },
-          "seed": 51
-        }
-      },
-      {
-        "text": "— Красный! — пискнула Сияна, совсем как Светик. — Стоп! Дуем на снежинку! Бип фыркнул. Подул. Ещё подул. И сам не заметил, как мотор перестал ворчать.",
-        "tip": "Подуй на снежинку — нажми на неё",
-        "breathe": true,
-        "scene": {
-          "set": "river",
-          "sky": "blue",
-          "snow": "light",
-          "jam": true,
-          "snowflake": [
-            820,
-            330
-          ],
-          "cast": {
-            "bip": {
-              "x": 500,
-              "face": "calm"
-            },
-            "iskorka": {
-              "x": 515,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            },
-            "truck": {
-              "x": 1050,
-              "face": "calm",
-              "scale": 0.8
-            }
-          },
-          "seed": 52
-        }
-      },
-      {
-        "text": "— Давайте играть! — сказала Тыковка. — Кто найдёт машину с ёлкой на крыше? А бабушку в красной шапке? А бабушку с котом? Бип нашёл всех. А потом пробка поползла, поползла… и поехала.",
-        "tip": "Нажми на грузовик с ёлками — он поедет",
-        "scene": {
-          "set": "river",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "truck": {
-              "x": 980,
-              "face": "happy",
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 560,
-              "face": "happy"
-            },
-            "iskorka": {
-              "x": 575,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            },
-            "ryzhik": {
-              "x": 200,
-              "face": "happy",
-              "scale": 0.8
-            }
-          },
-          "seed": 53
-        }
-      }
-    ]
+    title: 'Пробка',
+    feelQuestion: 'Какое лицо было у Бипа в пробке?',
+    pages: [
+      { text: 'За городом машины встали длинной-длинной цепочкой. Пробка! Впереди грузовик с ёлками, сзади автобус с бабушками, а дорога не двигается ни капельки.',
+        tip: 'Нажми на автобус', ask: 'Сколько бабушек в автобусе?',
+        scene: { set: 'river', sky: 'blue', snow: 'light', jam: true, seed: 50,
+          cast: { bus: { x: 170, face: 'calm', scale: .85 }, bip: { x: 560, face: 'surprised' }, iskorka: { x: 575, y: 470, face: 'happy', glow: .6 }, truck: { x: 960, face: 'calm', scale: .9 } } } },
+      { text: 'Бип подождал. Ещё подождал. Мотор у него заворчал: р-р-р! — Ну когда уже?! — загудел он и подпрыгнул на колёсах так, что Сияна чуть не свалилась с крыши.',
+        tip: 'Нажми на Бипа — он рычит',
+        scene: { set: 'river', sky: 'blue', snow: 'light', jam: true, seed: 50,
+          cast: { bus: { x: 170, face: 'calm', scale: .85 }, bip: { x: 560, face: 'angry' }, iskorka: { x: 575, y: 470, face: 'scared', glow: .4 }, truck: { x: 960, face: 'calm', scale: .9 } } } },
+      { text: '— Красный! — пискнула Сияна, совсем как Светик. — Стоп! Дуем на снежинку! Бип фыркнул. Подул. Ещё подул. И сам не заметил, как мотор перестал ворчать.',
+        tip: 'Подуй на снежинку — нажми на неё',
+        scene: { set: 'river', sky: 'blue', snow: 'light', jam: true, snowflake: [820, 330], seed: 50,
+          cast: { bip: { x: 500, face: 'calm' }, iskorka: { x: 515, y: 470, face: 'happy', glow: .6 }, truck: { x: 1050, face: 'calm', scale: .8 } } } },
+      { text: '— Давайте играть! — сказала Тыковка. — Кто найдёт машину с ёлкой на крыше? А бабушку в красной шапке? А бабушку с котом? Бип нашёл всех. А потом пробка поползла, поползла… и поехала.',
+        tip: 'Нажми на грузовик с ёлками — он поедет',
+        scene: { set: 'river', sky: 'sunset', snow: 'light', seed: 50,
+          cast: { truck: { x: 980, face: 'happy', scale: .85 }, bip: { x: 560, face: 'happy' }, iskorka: { x: 575, y: 470, face: 'happy', glow: .6 }, ryzhik: { x: 200, face: 'happy', scale: .8 } } } },
+    ],
   },
+
   6: {
-    "title": "Тёмный туннель",
-    "feelQuestion": "Какое лицо было у Динь-Дона у туннеля?",
-    "pages": [
-      {
-        "text": "Дорога упёрлась в гору. В горе был туннель — длинный и чёрный, как рот великана. А у туннеля стояла большая красная пожарная машина Динь-Дон и не двигалась.",
-        "tip": "Нажми на Динь-Дона",
-        "scene": {
-          "set": "tunnel",
-          "sky": "blue",
-          "snow": "light",
-          "cast": {
-            "papa": {
-              "x": 150,
-              "face": "calm",
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 400,
-              "face": "surprised"
-            },
-            "iskorka": {
-              "x": 415,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            },
-            "mayak": {
-              "x": 980,
-              "face": "scared",
-              "flip": true,
-              "scale": 0.85
-            }
-          },
-          "seed": 60
-        }
-      },
-      {
-        "text": "— Вы не поедете? — спросил Бип. Динь-Дон смущённо опустил лестницу. — Там темно, — прошептал он. — А я… ну… я лучше тут постою. Бип очень удивился. Такой большой — и не едет?",
-        "scene": {
-          "set": "tunnel",
-          "sky": "blue",
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 420,
-              "face": "surprised"
-            },
-            "iskorka": {
-              "x": 435,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            },
-            "mayak": {
-              "x": 900,
-              "face": "sad",
-              "flip": true,
-              "scale": 0.85
-            }
-          },
-          "seed": 61
-        }
-      },
-      {
-        "text": "— Знаете что, — сказал папа Буран, — я тоже не люблю темноту. Поэтому всегда вожу с собой большой фонарь. И он включил фонарь. Сияна засияла. Бип включил фары. Динь-Дон подумал — и включил мигалку: динь-дон, динь-дон!",
-        "tip": "Нажми на Динь-Дона — он включит мигалку",
-        "scene": {
-          "set": "tunnel",
-          "sky": "snowy",
-          "snow": "light",
-          "cast": {
-            "papa": {
-              "x": 200,
-              "face": "happy",
-              "beams": true,
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 450,
-              "face": "brave",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 465,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.9
-            },
-            "mayak": {
-              "x": 900,
-              "face": "calm",
-              "flip": true,
-              "scale": 0.85
-            }
-          },
-          "seed": 62
-        }
-      },
-      {
-        "text": "Они въехали в туннель все вместе, бампер к бамперу. По стенам побежали разноцветные зайчики от мигалки. Было так красиво, что Динь-Дон даже забыл, что собирался бояться.",
-        "ask": "Какого цвета зайчики в туннеле?",
-        "scene": {
-          "set": "tunnel",
-          "sky": "night",
-          "tunnelLit": true,
-          "cast": {
-            "bip": {
-              "x": 470,
-              "face": "happy",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 485,
-              "y": 470,
-              "face": "happy",
-              "glow": 1
-            },
-            "mayak": {
-              "x": 880,
-              "face": "happy",
-              "scale": 0.85
-            }
-          },
-          "seed": 63
-        }
-      },
-      {
-        "text": "На выходе он засмеялся: — Я поеду с вами! Вдруг кому-нибудь понадобится моя лестница.",
-        "tip": "Нажми на Динь-Дона",
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "mayak": {
-              "x": 870,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 420,
-              "face": "happy"
-            },
-            "iskorka": {
-              "x": 435,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            }
-          },
-          "seed": 64
-        }
-      }
-    ]
+    title: 'Тёмный туннель',
+    feelQuestion: 'Какое лицо было у Динь-Дона у туннеля?',
+    pages: [
+      { text: 'Дорога упёрлась в гору. В горе был туннель — длинный и чёрный, как рот великана. А у туннеля стояла большая красная пожарная машина Динь-Дон и не двигалась.',
+        tip: 'Нажми на Динь-Дона',
+        scene: { ...CH6, sky: 'blue',
+          cast: { papa: { x: 130, face: 'calm', scale: .85 }, bip: { x: 360, face: 'surprised' }, iskorka: { x: 375, y: 470, face: 'happy', glow: .6 }, mayak: { x: 1010, face: 'scared', flip: true, scale: .85 } } } },
+      { text: '— Вы не поедете? — спросил Бип. Динь-Дон смущённо опустил лестницу. — Там темно, — прошептал он. — А я… ну… я лучше тут постою. Бип очень удивился. Такой большой — и не едет?',
+        tip: 'Нажми на Динь-Дона — что он скажет?', find: { id: 'iskorka', text: 'Найди Сияну' },
+        scene: { ...CH6, sky: 'blue', lines: { mayak: 'Там темно…' },
+          cast: { papa: { x: 130, face: 'calm', scale: .85 }, bip: { x: 420, face: 'surprised' }, iskorka: { x: 435, y: 470, face: 'happy', glow: .6 }, mayak: { x: 1010, face: 'sad', flip: true, scale: .85 } } } },
+      { text: '— Знаете что, — сказал папа Буран, — я тоже не люблю темноту. Поэтому всегда вожу с собой большой фонарь. И он включил фонарь. Сияна засияла. Бип включил фары. Динь-Дон подумал — и включил мигалку: динь-дон, динь-дон!',
+        tip: 'Нажми на Динь-Дона — он включит мигалку', find: { id: 'papa', text: 'Найди папин большой фонарь' },
+        scene: { ...CH6, sky: 'snowy',
+          cast: { papa: { x: 150, face: 'happy', beams: true, scale: .85 }, bip: { x: 420, face: 'brave', beams: true }, iskorka: { x: 435, y: 470, face: 'happy', glow: .9 }, mayak: { x: 1010, face: 'calm', flip: true, scale: .85 } } } },
+      { text: 'Они въехали в туннель все вместе, бампер к бамперу. По стенам побежали разноцветные зайчики от мигалки. Было так красиво, что Динь-Дон даже забыл, что собирался бояться.',
+        tip: 'Нажми на Динь-Дона — пусть мигает', find: { id: 'mayak', text: 'Кто светит разноцветными зайчиками?' }, ask: 'Какого цвета зайчики в туннеле?',
+        scene: { ...CH6, sky: 'night', tunnelLit: true,
+          cast: { papa: { x: 330, face: 'happy', beams: true, scale: .8 }, bip: { x: 560, face: 'happy', beams: true, scale: .9 }, iskorka: { x: 573.5, y: 486, face: 'happy', glow: 1 }, mayak: { x: 800, face: 'happy', scale: .8 } } } },
+      { text: 'На выходе он засмеялся: — Я поеду с вами! Вдруг кому-нибудь понадобится моя лестница.',
+        tip: 'Нажми на Динь-Дона', find: { id: 'iskorka', text: 'Найди Сияну' },
+        scene: { ...CH6, sky: 'sunset', lines: { mayak: 'Я с вами!' },
+          cast: { papa: { x: 150, face: 'happy', scale: .85 }, bip: { x: 400, face: 'happy' }, iskorka: { x: 415, y: 470, face: 'happy', glow: .6 }, mayak: { x: 960, face: 'happy', scale: .85 } } } },
+    ],
   },
+
   7: {
-    "title": "Снегоуборщик Хрум",
-    "feelQuestion": "Какое лицо было у Хрума, когда ему сказали спасибо?",
-    "pages": [
-      {
-        "text": "За туннелем дорогу завалило снегом. Поперёк стоял старый снегоуборщик и ворчал: — Хр-р-рум! Не проехать! Уезжайте! Его так и звали — Хрум.",
-        "tip": "Нажми на Хрума",
-        "scene": {
-          "set": "forest",
-          "sky": "snowy",
-          "snow": "heavy",
-          "bigdrift": 700,
-          "cast": {
-            "hrum": {
-              "x": 940,
-              "face": "angry",
-              "flip": true,
-              "scale": 0.9
-            },
-            "bip": {
-              "x": 300,
-              "face": "scared"
-            },
-            "iskorka": {
-              "x": 315,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            }
-          },
-          "lines": {
-            "hrum": "Хр-р-рум! Не проехать!"
-          },
-          "seed": 70
-        }
-      },
-      {
-        "text": "Пыхтик надулся. Бип попятился. А Сияна подлетела к Хруму и спросила: — Дедушка Хрум, а вы тут всю зиму один? — Один, — буркнул Хрум. — Чищу, чищу. А никто даже спасибо не скажет.",
-        "scene": {
-          "set": "forest",
-          "sky": "snowy",
-          "snow": "light",
-          "cast": {
-            "hrum": {
-              "x": 880,
-              "face": "sad",
-              "flip": true,
-              "scale": 0.9
-            },
-            "kovshik": {
-              "x": 160,
-              "face": "angry",
-              "scale": 0.75
-            },
-            "bip": {
-              "x": 430,
-              "face": "surprised"
-            },
-            "iskorka": {
-              "x": 660,
-              "y": 420,
-              "face": "calm",
-              "glow": 0.6
-            }
-          },
-          "seed": 71
-        }
-      },
-      {
-        "text": "— Спасибо! — сразу сказал Бип. — Спасибо! Спасибо! — загудели все. Тыковка дала Хруму тёплый пирожок. Пончик лизнул ему ковш. Хрум покраснел, как фонарик.",
-        "tip": "Нажми на Хрума",
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "light",
-          "bigdrift": 640,
-          "buns": [
-            [
-              700,
-              600
-            ]
-          ],
-          "cast": {
-            "hrum": {
-              "x": 940,
-              "face": "surprised",
-              "flip": true,
-              "scale": 0.9
-            },
-            "ryzhik": {
-              "x": 420,
-              "face": "happy",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 160,
-              "face": "happy"
-            },
-            "puppy": {
-              "x": 760,
-              "y": 640,
-              "scale": 0.8
-            }
-          },
-          "lines": {
-            "hrum": "Это мне? Спасибо…"
-          },
-          "seed": 72
-        }
-      },
-      {
-        "text": "— Ну, раз так, — пробурчал он уже совсем не сердито. — Хр-рум, хр-рум! — и снег полетел в стороны белыми фонтанами. А когда дорога стала чистой, Хрум ещё долго махал им ковшом вслед.",
-        "tip": "Нажми на Хрума — он раскидает снег",
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "heavy",
-          "bigdrift": 1050,
-          "cast": {
-            "hrum": {
-              "x": 760,
-              "face": "happy",
-              "scale": 0.9
-            },
-            "bip": {
-              "x": 260,
-              "face": "happy"
-            },
-            "iskorka": {
-              "x": 275,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            }
-          },
-          "lines": {
-            "hrum": "Хр-рум! Хр-рум!"
-          },
-          "seed": 73
-        }
-      }
-    ]
+    title: 'Снегоуборщик Хрум',
+    feelQuestion: 'Какое лицо было у Хрума, когда ему сказали спасибо?',
+    pages: [
+      { text: 'За туннелем дорогу завалило снегом. Поперёк стоял старый снегоуборщик и ворчал: — Хр-р-рум! Не проехать! Уезжайте! Его так и звали — Хрум.',
+        tip: 'Нажми на Хрума',
+        scene: { ...CH7, sky: 'snowy', snow: 'heavy', bigdrift: 700, lines: { hrum: 'Хр-р-рум! Не проехать!' },
+          cast: { hrum: { x: 960, face: 'angry', flip: true, scale: .9 }, kovshik: { x: 120, face: 'calm', scale: .75 }, bip: { x: 330, face: 'scared' }, iskorka: { x: 345, y: 470, face: 'happy', glow: .6 } } } },
+      { text: 'Пыхтик надулся. Бип попятился. А Сияна подлетела к Хруму и спросила: — Дедушка Хрум, а вы тут всю зиму один? — Один, — буркнул Хрум. — Чищу, чищу. А никто даже спасибо не скажет.',
+        tip: 'Нажми на Хрума — что он скажет?', find: { id: 'iskorka', text: 'Куда полетела Сияна?' },
+        scene: { ...CH7, sky: 'snowy', snow: 'light', bigdrift: 700, lines: { hrum: 'Никто даже спасибо не скажет…' },
+          cast: { hrum: { x: 960, face: 'sad', flip: true, scale: .9 }, kovshik: { x: 120, face: 'angry', scale: .75 }, bip: { x: 330, face: 'surprised' }, iskorka: { x: 800, y: 420, face: 'calm', glow: .6 } } } },
+      { text: '— Спасибо! — сразу сказал Бип. — Спасибо! Спасибо! — загудели все. Тыковка дала Хруму тёплый пирожок. Пончик лизнул ему ковш. Хрум покраснел, как фонарик.',
+        tip: 'Нажми на Хрума', find: { id: 'bun', text: 'Найди пирожок для Хрума' },
+        scene: { ...CH7, sky: 'sunset', snow: 'light', bigdrift: 700, buns: [[740, 620]], lines: { hrum: 'Это мне? Спасибо…' },
+          cast: { hrum: { x: 960, face: 'surprised', flip: true, scale: .9 }, kovshik: { x: 120, face: 'happy', scale: .75 }, bip: { x: 330, face: 'happy' }, ryzhik: { x: 540, face: 'happy', scale: .8 }, puppy: { x: 820, y: 650, scale: .75 }, iskorka: { x: 800, y: 420, face: 'happy', glow: .7 } } } },
+      { text: '— Ну, раз так, — пробурчал он уже совсем не сердито. — Хр-рум, хр-рум! — и снег полетел в стороны белыми фонтанами. А когда дорога стала чистой, Хрум ещё долго махал им ковшом вслед.',
+        tip: 'Нажми на Хрума — он раскидает снег',
+        scene: { ...CH7, sky: 'sunset', snow: 'heavy', lines: { hrum: 'Хр-рум! Хр-рум!' },
+          cast: { hrum: { x: 960, face: 'happy', flip: true, scale: .9 }, kovshik: { x: 120, face: 'happy', scale: .75 }, bip: { x: 330, face: 'happy' }, ryzhik: { x: 560, face: 'happy', scale: .8 }, puppy: { x: 760, y: 650, scale: .75 }, iskorka: { x: 345, y: 470, face: 'happy', glow: .7 } } } },
+    ],
   },
+
   8: {
-    "title": "Заправка «Тёплый бак»",
-    "feelQuestion": "Какое лицо было у Бипа на заправке?",
-    "pages": [
-      {
-        "text": "К вечеру колёса у Бипа стали тяжёлые, а фары начали моргать сами собой. — Я ни капельки не устал, — сказал Бип и зевнул так широко, что в рот залетела снежинка.",
-        "scene": {
-          "set": "station",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "papa": {
-              "x": 140,
-              "face": "calm",
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 560,
-              "face": "sleepy"
-            },
-            "iskorka": {
-              "x": 575,
-              "y": 470,
-              "face": "calm",
-              "glow": 0.4
-            }
-          },
-          "seed": 80
-        }
-      },
-      {
-        "text": "Папа Буран свернул к домику с вывеской «Тёплый бак». В окошках горел свет, а из трубы пахло горячим маслом с корицей.",
-        "tip": "Нажми на окошки",
-        "scene": {
-          "set": "station",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "papa": {
-              "x": 420,
-              "face": "happy",
-              "scale": 0.9
-            },
-            "bip": {
-              "x": 160,
-              "face": "sleepy"
-            }
-          },
-          "seed": 81
-        }
-      },
-      {
-        "text": "Внутри было тепло. Бипу налили тёплого бензина, а Тыковке — какао прямо в бочку. Сияна устроилась на полке у окна и мигала, как ночник. Пончик свернулся калачиком на коврике.",
-        "find": {
-          "id": "iskorka",
-          "text": "Где мигает Сияна?"
-        },
-        "tip": "Нажми на лампу",
-        "scene": {
-          "set": "room",
-          "roadKind": "none",
-          "stars": false,
-          "cast": {
-            "ryzhik": {
-              "x": 200,
-              "face": "happy",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 500,
-              "face": "calm"
-            },
-            "iskorka": {
-              "x": 700,
-              "y": 262,
-              "face": "happy",
-              "glow": 0.7
-            },
-            "puppy": {
-              "x": 820,
-              "y": 640,
-              "scale": 0.8
-            }
-          },
-          "seed": 82
-        }
-      },
-      {
-        "text": "Мама разливала всем чай, а папа рассказывал, как однажды в детстве застрял в луже с лягушками. Бип смеялся, смеялся… и сам не заметил, как уснул — прямо посреди лягушек.",
-        "tip": "Выключи лампу — пусть Бип спит",
-        "scene": {
-          "set": "room",
-          "roadKind": "none",
-          "stars": false,
-          "cast": {
-            "papa": {
-              "x": 200,
-              "face": "happy",
-              "scale": 0.85
-            },
-            "fara": {
-              "x": 520,
-              "face": "happy"
-            },
-            "bip": {
-              "x": 820,
-              "face": "sleepy"
-            },
-            "iskorka": {
-              "x": 700,
-              "y": 262,
-              "face": "sleepy",
-              "glow": 0.5
-            }
-          },
-          "seed": 83
-        }
-      }
-    ]
+    title: 'Заправка «Тёплый бак»',
+    feelQuestion: 'Какое лицо было у Бипа на заправке?',
+    pages: [
+      { text: 'К вечеру колёса у Бипа стали тяжёлые, а фары начали моргать сами собой. — Я ни капельки не устал, — сказал Бип и зевнул так широко, что в рот залетела снежинка.',
+        tip: 'Нажми на Бипа — он зевнёт',
+        scene: { ...CH8, sky: 'sunset', windows: false, tapAction: { bip: 'yawn' }, lines: { bip: 'А-а-ам… я не устал!' },
+          cast: { papa: { x: 130, face: 'calm', scale: .85 }, fara: { x: 330, face: 'calm', scale: .85 }, bip: { x: 540, face: 'sleepy' }, iskorka: { x: 555, y: 470, face: 'calm', glow: .4 } } } },
+      { text: 'Папа Буран свернул к домику с вывеской «Тёплый бак». В окошках горел свет, а из трубы пахло горячим маслом с корицей.',
+        tip: 'Нажми на окошки — там горит свет', find: { id: 'lamp', text: 'Найди фонарь у заправки' },
+        scene: { ...CH8, sky: 'sunset', windows: true,
+          cast: { papa: { x: 440, face: 'happy', scale: .85 }, fara: { x: 240, face: 'happy', scale: .85 }, bip: { x: 70, face: 'sleepy' }, iskorka: { x: 85, y: 470, face: 'calm', glow: .4 } } } },
+      { text: 'Внутри было тепло. Бипу налили тёплого бензина, а Тыковке — какао прямо в бочку. Сияна устроилась на полке у окна и мигала, как ночник. Пончик свернулся калачиком на коврике.',
+        tip: 'Нажми на Сияну в окошке', find: { id: 'puppy', text: 'Где свернулся Пончик?' },
+        scene: { ...CH8, sky: 'night', windows: true, moon: [180, 150],
+          cast: { papa: { x: 440, face: 'happy', scale: .85 }, fara: { x: 240, face: 'happy', scale: .85 }, bip: { x: 620, face: 'calm', scale: .8 }, ryzhik: { x: 70, face: 'happy', scale: .75 }, iskorka: { x: 846, y: 430, face: 'happy', glow: .7, scale: .7 }, puppy: { x: 760, y: 660, scale: .7 } } } },
+      { text: 'Мама разливала всем чай, а папа рассказывал, как однажды в детстве застрял в луже с лягушками. Бип смеялся, смеялся… и сам не заметил, как уснул — прямо посреди лягушек.',
+        tip: 'Нажми на окошки — пусть погаснут, Бип спит',
+        scene: { ...CH8, sky: 'night', windows: true, moon: [180, 150],
+          cast: { papa: { x: 440, face: 'happy', scale: .85 }, fara: { x: 240, face: 'happy', scale: .85 }, bip: { x: 620, face: 'sleepy', scale: .8 }, ryzhik: { x: 70, face: 'sleepy', scale: .75 }, iskorka: { x: 846, y: 430, face: 'sleepy', glow: .5, scale: .7 }, puppy: { x: 760, y: 660, scale: .7 } } } },
+    ],
   },
+
   9: {
-    "title": "Сугроб",
-    "feelQuestion": "Какое лицо было у Бипа в сугробе?",
-    "pages": [
-      {
-        "text": "Утром Бип выспался и так обрадовался, что помчался вперёд быстрее всех. — Я первый! Вжух! — и… бух! Он влетел в огромный сугроб. Наружу торчали только задние колёса.",
-        "tip": "Нажми на Бипа — он помчится",
-        "scene": {
-          "set": "forest",
-          "roadKind": "path",
-          "sky": "dawn",
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 700,
-              "face": "happy",
-              "y": 650
-            },
-            "iskorka": {
-              "x": 715,
-              "y": 488,
-              "face": "happy",
-              "glow": 0.6
-            }
-          },
-          "seed": 90
-        }
-      },
-      {
-        "text": "— Я сам! — пыхтел Бип. Колёса крутились, снег летел во все стороны, а Бип зарывался всё глубже, как крот.",
-        "scene": {
-          "set": "forest",
-          "sky": "blue",
-          "snow": "heavy",
-          "bigdrift": 600,
-          "cast": {
-            "bip": {
-              "x": 600,
-              "face": "scared",
-              "y": 660
-            }
-          },
-          "seed": 91
-        }
-      },
-      {
-        "text": "Друзья были уже далеко. Тогда Бип мигнул фарами: миг-миг, миг-миг. Изо всех сил.",
-        "tip": "Нажми на Бипа — он мигнёт",
-        "scene": {
-          "set": "forest",
-          "sky": "snowy",
-          "snow": "light",
-          "bigdrift": 600,
-          "tapAction": {
-            "bip": "blink"
-          },
-          "cast": {
-            "bip": {
-              "x": 600,
-              "face": "calm",
-              "y": 660
-            }
-          },
-          "seed": 92
-        }
-      },
-      {
-        "text": "Первым примчался Пыхтик: — Пых-пых! Сейчас откопаем! Он раскопал сугроб ковшом, а папа Буран вытянул Бипа тросом — шлёп! Бип выкатился весь белый, как снеговик на колёсах. Все хохотали. И Бип тоже.",
-        "tip": "Нажми на Пыхтика — он покопает",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "sunset",
-          "snow": "light",
-          "rope": [
-            250,
-            590,
-            380,
-            600
-          ],
-          "cast": {
-            "kovshik": {
-              "x": 860,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.85
-            },
-            "papa": {
-              "x": 160,
-              "face": "happy",
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 470,
-              "face": "happy"
-            }
-          },
-          "lines": {
-            "kovshik": "Пых-пых! Откопали!"
-          },
-          "seed": 93
-        }
-      },
-      {
-        "text": "Дальше Бип ехал рядом со всеми. Оказалось, так даже веселее: можно болтать.",
-        "scene": {
-          "set": "forest",
-          "roadKind": "path",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "papa": {
-              "x": 180,
-              "face": "happy",
-              "scale": 0.8,
-              "y": 660
-            },
-            "fara": {
-              "x": 430,
-              "face": "happy",
-              "scale": 0.9,
-              "y": 650
-            },
-            "bip": {
-              "x": 680,
-              "face": "happy",
-              "y": 645
-            },
-            "iskorka": {
-              "x": 695,
-              "y": 483,
-              "face": "happy",
-              "glow": 0.6
-            },
-            "ryzhik": {
-              "x": 940,
-              "face": "happy",
-              "scale": 0.75,
-              "y": 650
-            }
-          },
-          "seed": 94
-        }
-      }
-    ]
+    title: 'Сугроб',
+    feelQuestion: 'Какое лицо было у Бипа в сугробе?',
+    pages: [
+      { text: 'Утром Бип выспался и так обрадовался, что помчался вперёд быстрее всех. — Я первый! Вжух! — и… бух! Он влетел в огромный сугроб. Наружу торчали только задние колёса.',
+        tip: 'Нажми на Бипа — он помчится',
+        scene: { ...CH9, sky: 'dawn', snow: 'light',
+          cast: { papa: { x: 90, face: 'happy', scale: .75 }, fara: { x: 250, face: 'happy', scale: .75 }, ryzhik: { x: 390, face: 'happy', scale: .7 }, bip: { x: 700, face: 'happy' }, iskorka: { x: 715, y: 470, face: 'happy', glow: .6 } } } },
+      { text: '— Я сам! — пыхтел Бип. Колёса крутились, снег летел во все стороны, а Бип зарывался всё глубже, как крот.',
+        find: { id: 'iskorka', text: 'Куда отлетела Сияна?' },
+        scene: { ...CH9, sky: 'blue', snow: 'heavy', bigdrift: 700,
+          cast: { bip: { x: 900, y: 640, flip: true, tilt: -20, face: 'scared' }, iskorka: { x: 420, y: 560, face: 'scared', glow: .4 } } } },
+      { text: 'Друзья были уже далеко. Тогда Бип мигнул фарами: миг-миг, миг-миг. Изо всех сил.',
+        tip: 'Нажми на Бипа — он мигнёт',
+        scene: { ...CH9, sky: 'snowy', snow: 'light', bigdrift: 700, tapAction: { bip: 'blink' },
+          cast: { bip: { x: 900, y: 640, flip: true, tilt: -20, face: 'calm', beams: true }, iskorka: { x: 420, y: 560, face: 'calm', glow: .5 } } } },
+      { text: 'Первым примчался Пыхтик: — Пых-пых! Сейчас откопаем! Он раскопал сугроб ковшом, а папа Буран вытянул Бипа тросом — шлёп! Бип выкатился весь белый, как снеговик на колёсах. Все хохотали. И Бип тоже.',
+        tip: 'Нажми на Пыхтика — он покопает',
+        scene: { ...CH9, sky: 'sunset', snow: 'light', drift: [900, 660], rope: [340, 590, 560, 600], lines: { kovshik: 'Пых-пых! Откопали!' },
+          cast: { papa: { x: 240, face: 'happy', scale: .8 }, bip: { x: 640, face: 'happy' }, kovshik: { x: 1020, face: 'happy', flip: true, scale: .8 }, iskorka: { x: 600, y: 540, face: 'happy', glow: .6 } } } },
+      { text: 'Дальше Бип ехал рядом со всеми. Оказалось, так даже веселее: можно болтать.',
+        tip: 'Нажми на Тыковку — она поболтает', find: { id: 'puppy', text: 'Где Пончик?' },
+        scene: { ...CH9, sky: 'sunset', snow: 'light', lines: { ryzhik: 'А вместе веселее!' },
+          cast: { papa: { x: 160, face: 'happy', scale: .75 }, puppy: { x: 150, y: 520, scale: .45 }, fara: { x: 360, face: 'happy', scale: .8 }, bip: { x: 600, face: 'happy', scale: .9 }, iskorka: { x: 613.5, y: 486, face: 'happy', glow: .6 }, ryzhik: { x: 830, face: 'happy', scale: .75 }, kovshik: { x: 1060, face: 'happy', scale: .75 } } } },
+    ],
   },
+
   10: {
-    "title": "Снеговик без носа",
-    "feelQuestion": "Какое лицо было у снеговика с новым носом?",
-    "pages": [
-      {
-        "text": "На лесной поляне стоял снеговик и горько вздыхал. — Ой-ой-ой. Ветер унёс мою морковку. Как же я без носа? Я даже чихнуть не могу!",
-        "tip": "Нажми на снеговика — он ищет нос",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "blue",
-          "snow": "light",
-          "bunny": [
-            1080,
-            560
-          ],
-          "cast": {
-            "snowman": {
-              "x": 760,
-              "y": 560,
-              "face": "sad"
-            },
-            "bip": {
-              "x": 380,
-              "face": "surprised"
-            }
-          },
-          "seed": 100
-        }
-      },
-      {
-        "text": "Все стали искать. Пончик нюхал снег. Пыхтик копал. Бип светил фарами под каждую ёлку. Морковки нигде не было. Зато из-под куста выглянул заяц и подозрительно облизнулся.",
-        "find": {
-          "id": "bunny",
-          "text": "Найди зайца"
-        },
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "blue",
-          "snow": "light",
-          "bunny": [
-            1000,
-            560
-          ],
-          "cast": {
-            "snowman": {
-              "x": 760,
-              "y": 560,
-              "face": "sad"
-            },
-            "kovshik": {
-              "x": 250,
-              "face": "happy",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 520,
-              "face": "happy",
-              "beams": true
-            },
-            "puppy": {
-              "x": 900,
-              "y": 620,
-              "scale": 0.8
-            }
-          },
-          "seed": 101
-        }
-      },
-      {
-        "text": "И тут Тыковка сказала: — Возьми мой конус! Он оранжевый, совсем как морковка. И сняла с крыши маленький дорожный конус. Снеговик примерил его — и чихнул так, что с ёлок посыпался снег: А-А-АПЧХИ!",
-        "tip": "Нажми на снеговика — он чихнёт",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "sunset",
-          "snow": "heavy",
-          "cast": {
-            "snowman": {
-              "x": 760,
-              "y": 560,
-              "face": "surprised",
-              "nose": true
-            },
-            "ryzhik": {
-              "x": 420,
-              "face": "happy",
-              "scale": 0.85
-            }
-          },
-          "seed": 102
-        }
-      },
-      {
-        "text": "Все хохотали. Снеговик хохотал громче всех. — Теперь у меня самый лучший нос в лесу! Полосатый!",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "sunset",
-          "snow": "light",
-          "bunny": [
-            1080,
-            560
-          ],
-          "cast": {
-            "snowman": {
-              "x": 760,
-              "y": 560,
-              "face": "happy",
-              "nose": true
-            },
-            "ryzhik": {
-              "x": 250,
-              "face": "happy",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 500,
-              "face": "happy"
-            }
-          },
-          "seed": 103
-        }
-      }
-    ]
+    title: 'Снеговик без носа',
+    feelQuestion: 'Какое лицо было у снеговика с новым носом?',
+    pages: [
+      { text: 'На лесной поляне стоял снеговик и горько вздыхал. — Ой-ой-ой. Ветер унёс мою морковку. Как же я без носа? Я даже чихнуть не могу!',
+        tip: 'Нажми на снеговика — он ищет нос', find: { id: 'bunny', text: 'Найди зайчика' },
+        scene: { ...CH10, sky: 'blue', bunny: [1080, 560],
+          cast: { snowman: { x: 760, y: 560, face: 'sad' }, bip: { x: 380, face: 'surprised' }, iskorka: { x: 395, y: 470, face: 'happy', glow: .6 } } } },
+      { text: 'Все стали искать. Пончик нюхал снег. Пыхтик копал. Бип светил фарами под каждую ёлку. Морковки нигде не было. Зато из-под куста выглянул заяц и подозрительно облизнулся.',
+        tip: 'Нажми на Пыхтика — пусть копает', find: { id: 'bunny', text: 'Кто облизнулся под кустом?' },
+        scene: { ...CH10, sky: 'blue', bunny: [1080, 560],
+          cast: { snowman: { x: 760, y: 560, face: 'sad' }, kovshik: { x: 170, face: 'happy', scale: .75 }, bip: { x: 420, face: 'happy', beams: true }, iskorka: { x: 435, y: 470, face: 'happy', glow: .6 }, puppy: { x: 960, y: 640, scale: .75 } } } },
+      { text: 'И тут Тыковка сказала: — Возьми мой конус! Он оранжевый, совсем как морковка. И сняла с крыши маленький дорожный конус. Снеговик примерил его — и чихнул так, что с ёлок посыпался снег: А-А-АПЧХИ!',
+        tip: 'Нажми на снеговика — он чихнёт',
+        scene: { ...CH10, sky: 'sunset', lines: { snowman: 'А-А-АПЧХИ!' },
+          cast: { snowman: { x: 760, y: 560, face: 'surprised', nose: true }, kovshik: { x: 170, face: 'happy', scale: .75 }, bip: { x: 400, face: 'happy' }, iskorka: { x: 415, y: 470, face: 'happy', glow: .6 }, ryzhik: { x: 590, face: 'happy', scale: .7 }, puppy: { x: 960, y: 640, scale: .75 } } } },
+      { text: 'Все хохотали. Снеговик хохотал громче всех. — Теперь у меня самый лучший нос в лесу! Полосатый!',
+        tip: 'Нажми на снеговика', find: { id: 'puppy', text: 'Найди Пончика' },
+        scene: { ...CH10, sky: 'sunset', bunny: [1080, 560], lines: { snowman: 'Самый лучший нос в лесу!' },
+          cast: { snowman: { x: 760, y: 560, face: 'happy', nose: true }, kovshik: { x: 170, face: 'happy', scale: .75 }, bip: { x: 400, face: 'happy' }, iskorka: { x: 415, y: 470, face: 'happy', glow: .6 }, ryzhik: { x: 590, face: 'happy', scale: .7 }, puppy: { x: 960, y: 640, scale: .75 } } } },
+    ],
   },
+
   11: {
-    "title": "Ледяной мост",
-    "feelQuestion": "Какое лицо было у Бипа на другом берегу?",
-    "pages": [
-      {
-        "text": "Над речкой висел узкий ледяной мост. Внизу булькала вода, а мост блестел и чуть-чуть покачивался. Бип посмотрел вниз — и колёса у него задрожали.",
-        "ask": "Сколько фонариков на мосту?",
-        "scene": {
-          "set": "river",
-          "roadKind": "bridge",
-          "sky": "blue",
-          "snow": "light",
-          "lamps": [
-            300,
-            640,
-            980
-          ],
-          "lampsOn": true,
-          "cast": {
-            "bip": {
-              "x": 160,
-              "face": "scared"
-            }
-          },
-          "seed": 110
-        }
-      },
-      {
-        "text": "— Он скользкий, — прошептал Бип. — А давай не весь мост сразу, — сказал папа. — Давай только до первого фонарика. Это совсем близко.",
-        "tip": "Нажми на фонарики",
-        "scene": {
-          "set": "river",
-          "roadKind": "bridge",
-          "sky": "blue",
-          "snow": "light",
-          "lamps": [
-            300,
-            640,
-            980
-          ],
-          "lampsOn": true,
-          "cast": {
-            "papa": {
-              "x": 110,
-              "face": "calm",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 330,
-              "face": "scared"
-            }
-          },
-          "seed": 111
-        }
-      },
-      {
-        "text": "Бип доехал до первого фонарика. Потом до второго. — Смотри на фонарик, а не вниз, — говорил папа. На третьем фонарике сидела ворона и смотрела на Бипа очень удивлённо. Бип хихикнул и проехал мимо неё.",
-        "find": {
-          "id": "bird",
-          "text": "Найди птицу на фонаре"
-        },
-        "scene": {
-          "set": "river",
-          "roadKind": "bridge",
-          "sky": "sunset",
-          "snow": "light",
-          "lamps": [
-            300,
-            640,
-            980
-          ],
-          "lampsOn": true,
-          "birds": [
-            [
-              980,
-              352
-            ]
-          ],
-          "cast": {
-            "papa": {
-              "x": 330,
-              "face": "happy",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 620,
-              "face": "calm"
-            }
-          },
-          "seed": 112
-        }
-      },
-      {
-        "text": "И вдруг мост кончился! — Я переехал! — закричал Бип. — Пер-р-реехал! — каркнула ворона.",
-        "scene": {
-          "set": "river",
-          "roadKind": "bridge",
-          "sky": "sunset",
-          "snow": "light",
-          "lamps": [
-            300,
-            640,
-            980
-          ],
-          "lampsOn": true,
-          "birds": [
-            [
-              980,
-              352
-            ]
-          ],
-          "cast": {
-            "papa": {
-              "x": 640,
-              "face": "happy",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 1000,
-              "face": "happy"
-            }
-          },
-          "seed": 113
-        }
-      }
-    ]
+    title: 'Ледяной мост',
+    feelQuestion: 'Какое лицо было у Бипа на другом берегу?',
+    pages: [
+      { text: 'Над речкой висел узкий ледяной мост. Внизу булькала вода, а мост блестел и чуть-чуть покачивался. Бип посмотрел вниз — и колёса у него задрожали.',
+        find: { id: 'lamp', text: 'Найди первый фонарик' }, ask: 'Сколько фонариков на мосту?',
+        scene: { ...CH11, sky: 'blue', lampsOn: false,
+          cast: { papa: { x: -40, face: 'calm', scale: .8 }, bip: { x: 160, face: 'scared' } } } },
+      { text: '— Он скользкий, — прошептал Бип. — А давай не весь мост сразу, — сказал папа. — Давай только до первого фонарика. Это совсем близко.',
+        tip: 'Нажми на фонарики — зажги их',
+        scene: { ...CH11, sky: 'blue', lampsOn: false,
+          cast: { papa: { x: 100, face: 'calm', scale: .8 }, bip: { x: 330, face: 'scared' } } } },
+      { text: 'Бип доехал до первого фонарика. Потом до второго. — Смотри на фонарик, а не вниз, — говорил папа. На третьем фонарике сидела ворона и смотрела на Бипа очень удивлённо. Бип хихикнул и проехал мимо неё.',
+        tip: 'Нажми на Бипа', find: { id: 'bird', text: 'Найди ворону на фонарике' },
+        scene: { ...CH11, sky: 'sunset', lampsOn: true, birds: [[980, 352]], lines: { bip: 'Смотрю на фонарик!' },
+          cast: { papa: { x: 330, face: 'happy', scale: .8 }, bip: { x: 640, face: 'calm' } } } },
+      { text: 'И вдруг мост кончился! — Я переехал! — закричал Бип. — Пер-р-реехал! — каркнула ворона.',
+        tip: 'Нажми на ворону',
+        scene: { ...CH11, sky: 'sunset', lampsOn: true, birds: [[980, 352]], lines: { bip: 'Я переехал!' },
+          cast: { papa: { x: 640, face: 'happy', scale: .8 }, bip: { x: 1010, face: 'happy', flip: true } } } },
+    ],
   },
+
   12: {
-    "title": "Сирена",
-    "feelQuestion": "Какое лицо было у Бипа, когда он хотел сирену?",
-    "pages": [
-      {
-        "text": "Вечером Динь-Дон включил мигалку и сирену: уи-уи-уи! Все ахнули. Красиво! Громко! Бип посмотрел на свою маленькую фару и вздохнул. — Вот бы мне тоже сирену…",
-        "tip": "Нажми на Динь-Дона",
-        "scene": {
-          "set": "forest",
-          "sky": "night",
-          "moon": [
-            300,
-            235
-          ],
-          "snow": "light",
-          "cast": {
-            "mayak": {
-              "x": 820,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 330,
-              "face": "surprised"
-            }
-          },
-          "seed": 120
-        }
-      },
-      {
-        "text": "Он попробовал: — Уи-и… — получилось, как у простуженного котёнка. Тыковка прыснула. Бип надулся.",
-        "scene": {
-          "set": "forest",
-          "sky": "night",
-          "moon": [
-            300,
-            235
-          ],
-          "snow": "light",
-          "cast": {
-            "ryzhik": {
-              "x": 820,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 380,
-              "face": "sad"
-            }
-          },
-          "seed": 121
-        }
-      },
-      {
-        "text": "Сияна подлетела к нему. — А помнишь, как ты нашёл меня в сугробе? Меня тогда спасла не сирена. Меня спасло твоё «миг-миг». И Бип мигнул: миг-миг. Тепло и тихо.",
-        "tip": "Нажми на Бипа — миг-миг",
-        "scene": {
-          "set": "forest",
-          "sky": "night",
-          "moon": [
-            300,
-            235
-          ],
-          "snow": "light",
-          "tapAction": {
-            "bip": "blink"
-          },
-          "cast": {
-            "bip": {
-              "x": 420,
-              "face": "calm"
-            },
-            "iskorka": {
-              "x": 640,
-              "y": 460,
-              "face": "happy",
-              "glow": 0.8
-            }
-          },
-          "seed": 122
-        }
-      },
-      {
-        "text": "— Ух ты, — сказал Динь-Дон. — А я так не умею. Научишь? И весь вечер большая пожарная машина училась мигать по-бипьи. Получалось не очень. Зато было очень смешно.",
-        "tip": "Нажми на обоих",
-        "scene": {
-          "set": "forest",
-          "sky": "night",
-          "moon": [
-            300,
-            235
-          ],
-          "snow": "light",
-          "tapAction": {
-            "bip": "blink"
-          },
-          "cast": {
-            "mayak": {
-              "x": 820,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 380,
-              "face": "happy"
-            }
-          },
-          "seed": 123
-        }
-      }
-    ]
+    title: 'Сирена',
+    feelQuestion: 'Какое лицо было у Бипа, когда он хотел сирену?',
+    pages: [
+      { text: 'Вечером Динь-Дон включил мигалку и сирену: уи-уи-уи! Все ахнули. Красиво! Громко! Бип посмотрел на свою маленькую фару и вздохнул. — Вот бы мне тоже сирену…',
+        tip: 'Нажми на Динь-Дона', find: { id: 'iskorka', text: 'Найди Сияну' },
+        scene: { ...CH12,
+          cast: { bip: { x: 360, face: 'surprised' }, iskorka: { x: 375, y: 470, face: 'happy', glow: .8 }, mayak: { x: 820, face: 'happy', flip: true, scale: .85 }, ryzhik: { x: 1100, face: 'happy', flip: true, scale: .7 } } } },
+      { text: 'Он попробовал: — Уи-и… — получилось, как у простуженного котёнка. Тыковка прыснула. Бип надулся.',
+        tip: 'Нажми на Бипа — попробуй сирену', find: { id: 'ryzhik', text: 'Кто прыснул от смеха?' },
+        scene: { ...CH12, tapAction: { bip: 'wiggle' }, lines: { bip: 'Уи-и…' },
+          cast: { bip: { x: 360, face: 'sad' }, iskorka: { x: 375, y: 470, face: 'happy', glow: .6 }, mayak: { x: 820, face: 'happy', flip: true, scale: .85 }, ryzhik: { x: 1100, face: 'happy', flip: true, scale: .7 } } } },
+      { text: 'Сияна подлетела к нему. — А помнишь, как ты нашёл меня в сугробе? Меня тогда спасла не сирена. Меня спасло твоё «миг-миг». И Бип мигнул: миг-миг. Тепло и тихо.',
+        tip: 'Нажми на Бипа — миг-миг',
+        scene: { ...CH12, tapAction: { bip: 'blink' },
+          cast: { bip: { x: 360, face: 'calm' }, iskorka: { x: 560, y: 460, face: 'happy', glow: .9 }, mayak: { x: 820, face: 'calm', flip: true, scale: .85 }, ryzhik: { x: 1100, face: 'happy', flip: true, scale: .7 } } } },
+      { text: '— Ух ты, — сказал Динь-Дон. — А я так не умею. Научишь? И весь вечер большая пожарная машина училась мигать по-бипьи. Получалось не очень. Зато было очень смешно.',
+        tip: 'Нажми на Бипа и на Динь-Дона',
+        scene: { ...CH12, tapAction: { bip: 'blink', mayak: 'blink' },
+          cast: { bip: { x: 360, face: 'happy' }, iskorka: { x: 560, y: 460, face: 'happy', glow: .9 }, mayak: { x: 740, face: 'happy', flip: true, scale: .85 }, ryzhik: { x: 1100, face: 'happy', flip: true, scale: .7 } } } },
+    ],
   },
+
   13: {
-    "title": "Ссора",
-    "feelQuestion": "Какое лицо было у Тыковки?",
-    "pages": [
-      {
-        "text": "Утром Бип и Тыковка заспорили. — Сияна поедет на моей крыше! — Нет, на моей! Бип рыкнул мотором и толкнул Тыковку бампером. Совсем чуть-чуть. Но Тыковка съехала в снег, и пирожки рассыпались.",
-        "scene": {
-          "set": "town",
-          "sky": "blue",
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 420,
-              "face": "angry"
-            },
-            "iskorka": {
-              "x": 600,
-              "y": 420,
-              "face": "surprised",
-              "glow": 0.6
-            },
-            "ryzhik": {
-              "x": 780,
-              "face": "angry",
-              "flip": true,
-              "scale": 0.85
-            }
-          },
-          "seed": 130
-        }
-      },
-      {
-        "text": "Тыковка заплакала. Бип замер. Ему вдруг стало горячо-горячо, и захотелось уехать далеко-далеко.",
-        "scene": {
-          "set": "town",
-          "sky": "blue",
-          "snow": "light",
-          "buns": [
-            [
-              620,
-              650
-            ],
-            [
-              900,
-              664
-            ],
-            [
-              960,
-              650
-            ],
-            [
-              1030,
-              668
-            ]
-          ],
-          "cast": {
-            "bip": {
-              "x": 420,
-              "face": "surprised"
-            },
-            "ryzhik": {
-              "x": 780,
-              "face": "sad",
-              "flip": true,
-              "scale": 0.85
-            }
-          },
-          "seed": 131
-        }
-      },
-      {
-        "text": "Но он не уехал. Он подъехал к Тыковке и стал собирать пирожки. Один, второй, пятый. Последний пирожок нашёл Пончик — и, кажется, немножко надкусил.",
-        "tip": "Собери пирожки — нажми на каждый",
-        "scene": {
-          "set": "town",
-          "sky": "blue",
-          "snow": "light",
-          "buns": [
-            [
-              600,
-              650
-            ],
-            [
-              960,
-              660
-            ],
-            [
-              1020,
-              646
-            ]
-          ],
-          "cast": {
-            "bip": {
-              "x": 420,
-              "face": "calm"
-            },
-            "ryzhik": {
-              "x": 780,
-              "face": "sad",
-              "flip": true,
-              "scale": 0.85
-            },
-            "puppy": {
-              "x": 660,
-              "y": 640,
-              "scale": 0.8
-            }
-          },
-          "seed": 132
-        }
-      },
-      {
-        "text": "— Прости, — сказал Бип. — Ладно, — шмыгнула Тыковка. — А давай Сияна будет ездить по очереди: утром у тебя, вечером у меня? — Давай! А надкусанный пирожок отдали Пончику. Он был очень доволен.",
-        "scene": {
-          "set": "town",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 420,
-              "face": "happy"
-            },
-            "ryzhik": {
-              "x": 780,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.85
-            },
-            "iskorka": {
-              "x": 435,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            },
-            "puppy": {
-              "x": 620,
-              "y": 640,
-              "scale": 0.8
-            }
-          },
-          "seed": 133
-        }
-      }
-    ]
+    title: 'Ссора',
+    feelQuestion: 'Какое лицо было у Тыковки?',
+    pages: [
+      { text: 'Утром Бип и Тыковка заспорили. — Сияна поедет на моей крыше! — Нет, на моей! Бип рыкнул мотором и толкнул Тыковку бампером. Совсем чуть-чуть. Но Тыковка съехала в снег, и пирожки рассыпались.',
+        find: { id: 'iskorka', text: 'Где Сияна?' },
+        scene: { ...CH13, sky: 'blue',
+          cast: { bip: { x: 420, face: 'angry' }, iskorka: { x: 600, y: 420, face: 'surprised', glow: .6 }, ryzhik: { x: 780, face: 'angry', flip: true, scale: .85 } } } },
+      { text: 'Тыковка заплакала. Бип замер. Ему вдруг стало горячо-горячо, и захотелось уехать далеко-далеко.',
+        find: { id: 'bun', text: 'Сколько пирожков рассыпалось?' },
+        scene: { ...CH13, sky: 'blue', buns: [[620, 650], [900, 664], [960, 650], [1030, 668], [560, 672]],
+          cast: { bip: { x: 420, face: 'surprised' }, iskorka: { x: 600, y: 420, face: 'sad', glow: .4 }, ryzhik: { x: 800, y: 660, face: 'sad', flip: true, scale: .85, tilt: 8 } } } },
+      { text: 'Но он не уехал. Он подъехал к Тыковке и стал собирать пирожки. Один, второй, пятый. Последний пирожок нашёл Пончик — и, кажется, немножко надкусил.',
+        tip: 'Собери пирожки — нажми на каждый',
+        scene: { ...CH13, sky: 'blue', buns: [[620, 650], [900, 664], [960, 650], [1030, 668], [560, 672]],
+          cast: { bip: { x: 440, face: 'calm' }, iskorka: { x: 600, y: 420, face: 'calm', glow: .5 }, ryzhik: { x: 800, y: 660, face: 'sad', flip: true, scale: .85, tilt: 8 }, puppy: { x: 1110, y: 640, scale: .75 } } } },
+      { text: '— Прости, — сказал Бип. — Ладно, — шмыгнула Тыковка. — А давай Сияна будет ездить по очереди: утром у тебя, вечером у меня? — Давай! А надкусанный пирожок отдали Пончику. Он был очень доволен.',
+        tip: 'Нажми на Пончика — у него пирожок',
+        scene: { ...CH13, sky: 'sunset', lines: { puppy: 'Ням!' },
+          cast: { bip: { x: 440, face: 'happy' }, iskorka: { x: 455, y: 470, face: 'happy', glow: .6 }, ryzhik: { x: 780, face: 'happy', flip: true, scale: .85 }, puppy: { x: 620, y: 650, scale: .75 } } } },
+    ],
   },
+
   14: {
-    "title": "Метель",
-    "feelQuestion": "Какое лицо было у Сияны в метели?",
-    "pages": [
-      {
-        "text": "Поднялась метель. Снег летел со всех сторон, ветер свистел: у-у-у! Дорогу совсем замело, и никто уже не понимал, куда ехать.",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "snowy",
-          "snow": "heavy",
-          "cast": {
-            "papa": {
-              "x": 160,
-              "face": "scared",
-              "beams": true,
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 450,
-              "face": "scared",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 465,
-              "y": 470,
-              "face": "scared",
-              "glow": 0.5
-            },
-            "ryzhik": {
-              "x": 800,
-              "face": "scared",
-              "scale": 0.8
-            }
-          },
-          "seed": 140
-        }
-      },
-      {
-        "text": "И Сияна начала гаснуть. Сначала чуть-чуть. Потом сильнее. — Когда вокруг всё такое серое, — прошептала она, — я светить не могу.",
-        "scene": {
-          "set": "forest",
-          "sky": "night",
-          "snow": "heavy",
-          "cast": {
-            "bip": {
-              "x": 450,
-              "face": "sad"
-            },
-            "iskorka": {
-              "x": 465,
-              "y": 470,
-              "face": "sad",
-              "glow": 0.05
-            }
-          },
-          "seed": 141
-        }
-      },
-      {
-        "text": "Тогда Бип закричал сквозь ветер: — А помните, как снеговик чихнул?! Тыковка прыснула. — А как Динь-Дон мигал по-бипьи! — А как Бип был снеговиком на колёсах! С каждой смешинкой Сияна светилась ярче.",
-        "tip": "Нажимай на Сияну — она будет светить ярче",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "night",
-          "snow": "heavy",
-          "cast": {
-            "bip": {
-              "x": 450,
-              "face": "happy",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 465,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.2
-            },
-            "ryzhik": {
-              "x": 800,
-              "face": "happy",
-              "scale": 0.8
-            }
-          },
-          "seed": 142
-        }
-      },
-      {
-        "text": "А когда засмеялась мама, а за ней и папа Буран — басом, на весь лес, — Сияна вспыхнула так, что метель расступилась. Впереди показалась дорога и огоньки деревни.",
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "papa": {
-              "x": 160,
-              "face": "happy",
-              "scale": 0.85
-            },
-            "fara": {
-              "x": 400,
-              "face": "happy",
-              "scale": 0.9
-            },
-            "bip": {
-              "x": 650,
-              "face": "happy",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 665,
-              "y": 470,
-              "face": "happy",
-              "glow": 1
-            }
-          },
-          "seed": 143
-        }
-      }
-    ]
+    title: 'Метель',
+    feelQuestion: 'Какое лицо было у Сияны в метели?',
+    pages: [
+      { text: 'Поднялась метель. Снег летел со всех сторон, ветер свистел: у-у-у! Дорогу совсем замело, и никто уже не понимал, куда ехать.',
+        tip: 'Нажми на папу — пусть погудит в метель',
+        scene: { ...CH14, sky: 'snowy', snow: 'heavy',
+          cast: { papa: { x: 150, face: 'scared', beams: true, scale: .85 }, fara: { x: 330, face: 'scared', beams: true, scale: .8 }, bip: { x: 530, face: 'scared', beams: true }, iskorka: { x: 545, y: 470, face: 'scared', glow: .5 }, ryzhik: { x: 820, face: 'scared', scale: .75 } } } },
+      { text: 'И Сияна начала гаснуть. Сначала чуть-чуть. Потом сильнее. — Когда вокруг всё такое серое, — прошептала она, — я светить не могу.',
+        find: { id: 'iskorka', text: 'Найди Сияну — она почти погасла' },
+        scene: { ...CH14, sky: 'night', snow: 'heavy',
+          cast: { papa: { x: 150, face: 'sad', scale: .85 }, fara: { x: 330, face: 'sad', scale: .8 }, bip: { x: 530, face: 'sad' }, iskorka: { x: 545, y: 470, face: 'sad', glow: .05 }, ryzhik: { x: 820, face: 'sad', scale: .75 } } } },
+      { text: 'Тогда Бип закричал сквозь ветер: — А помните, как снеговик чихнул?! Тыковка прыснула. — А как Динь-Дон мигал по-бипьи! — А как Бип был снеговиком на колёсах! С каждой смешинкой Сияна светилась ярче.',
+        tip: 'Нажимай на Сияну — она будет светить ярче',
+        scene: { ...CH14, sky: 'night', snow: 'heavy',
+          cast: { papa: { x: 150, face: 'calm', scale: .85 }, fara: { x: 330, face: 'calm', scale: .8 }, bip: { x: 530, face: 'happy', beams: true }, iskorka: { x: 545, y: 470, face: 'happy', glow: .2 }, ryzhik: { x: 820, face: 'happy', scale: .75 } } } },
+      { text: 'А когда засмеялась мама, а за ней и папа Буран — басом, на весь лес, — Сияна вспыхнула так, что метель расступилась. Впереди показалась дорога и огоньки деревни.',
+        tip: 'Нажми на домики вдали — там деревня',
+        scene: { ...CH14, sky: 'sunset', snow: 'light',
+          cast: { papa: { x: 150, face: 'happy', scale: .85 }, fara: { x: 330, face: 'happy', scale: .8 }, bip: { x: 530, face: 'happy', beams: true }, iskorka: { x: 545, y: 470, face: 'happy', glow: 1 }, ryzhik: { x: 820, face: 'happy', scale: .75 } } } },
+    ],
   },
+
   15: {
-    "title": "Ярмарка",
-    "feelQuestion": "Какое лицо было у Бипа на ярмарке?",
-    "pages": [
-      {
-        "text": "В деревне была ярмарка. Карусели, музыка, пряники, хлопушки — бум! трах! тра-ля-ля! Все машинки гудели и смеялись.",
-        "tip": "Нажми на карусель",
-        "scene": {
-          "set": "fair",
-          "sky": "sunset",
-          "snow": "light",
-          "garland": 270,
-          "balloons": [
-            [
-              200,
-              380,
-              "#ff8fa8"
-            ],
-            [
-              1010,
-              360,
-              "#8fd0ff"
-            ]
-          ],
-          "cast": {
-            "bip": {
-              "x": 330,
-              "face": "happy"
-            },
-            "fara": {
-              "x": 860,
-              "face": "happy",
-              "flip": true
-            }
-          },
-          "seed": 150
-        }
-      },
-      {
-        "text": "Сначала Бип катался на карусели и ел пряник, а мама каталась рядом и визжала громче всех. А потом стало как-то слишком громко. Слишком ярко. Слишком много всех. Бипу захотелось зажмуриться.",
-        "scene": {
-          "set": "fair",
-          "sky": "sunset",
-          "snow": "light",
-          "garland": 270,
-          "balloons": [
-            [
-              200,
-              380,
-              "#ff8fa8"
-            ],
-            [
-              1010,
-              360,
-              "#8fd0ff"
-            ],
-            [
-              760,
-              300,
-              "#ffd27a"
-            ]
-          ],
-          "traffic": true,
-          "cast": {
-            "bip": {
-              "x": 330,
-              "face": "scared"
-            },
-            "ryzhik": {
-              "x": 700,
-              "face": "happy",
-              "scale": 0.75
-            },
-            "mayak": {
-              "x": 1000,
-              "face": "happy",
-              "scale": 0.7
-            }
-          },
-          "seed": 151
-        }
-      },
-      {
-        "text": "— Мама, пойдём отсюда ненадолго, — сказал Бип. Мама кивнула. За ярмаркой стоял маленький сарайчик с сеном. Там было тихо-тихо. Только снег шуршал по крыше, а в сене кто-то шуршал в ответ. Это была мышка.",
-        "tip": "Кто шуршит в сене? Нажми на мышку",
-        "find": {
-          "id": "mouse",
-          "text": "Найди мышку"
-        },
-        "scene": {
-          "set": "barn",
-          "roadKind": "none",
-          "stars": false,
-          "mouse": [
-            660,
-            610
-          ],
-          "cast": {
-            "fara": {
-              "x": 950,
-              "face": "calm",
-              "flip": true
-            },
-            "bip": {
-              "x": 420,
-              "face": "calm"
-            },
-            "puppy": {
-              "x": 560,
-              "y": 640,
-              "scale": 0.8
-            }
-          },
-          "seed": 152
-        }
-      },
-      {
-        "text": "Бип посидел, посмотрел на мышку, мышка посмотрела на Бипа. Пончик положил голову ему на колесо. А потом Бип сказал: — Всё. Теперь можно обратно. И они пошли кататься на карусели ещё раз.",
-        "tip": "Нажми на карусель",
-        "scene": {
-          "set": "fair",
-          "sky": "night",
-          "snow": "light",
-          "garland": 270,
-          "cast": {
-            "bip": {
-              "x": 330,
-              "face": "happy",
-              "beams": true
-            },
-            "fara": {
-              "x": 860,
-              "face": "happy",
-              "flip": true
-            }
-          },
-          "seed": 153
-        }
-      }
-    ]
+    title: 'Ярмарка',
+    feelQuestion: 'Какое лицо было у Бипа на ярмарке?',
+    pages: [
+      { text: 'В деревне была ярмарка. Карусели, музыка, пряники, хлопушки — бум! трах! тра-ля-ля! Все машинки гудели и смеялись.',
+        tip: 'Нажми на карусель',
+        scene: { ...CH15, sky: 'sunset', balloons: [[200, 380, '#ff8fa8'], [1010, 330, '#8fd0ff']],
+          cast: { bip: { x: 300, face: 'happy' }, fara: { x: 540, face: 'happy', scale: .9 } } } },
+      { text: 'Сначала Бип катался на карусели и ел пряник, а мама каталась рядом и визжала громче всех. А потом стало как-то слишком громко. Слишком ярко. Слишком много всех. Бипу захотелось зажмуриться.',
+        tip: 'Нажми на шарики', find: { id: 'mayak', text: 'Найди Динь-Дона' },
+        scene: { ...CH15, sky: 'sunset', traffic: true, balloons: [[200, 380, '#ff8fa8'], [1010, 330, '#8fd0ff'], [760, 300, '#ffd27a'], [420, 280, '#b9a8ff']],
+          cast: { bip: { x: 300, face: 'scared' }, fara: { x: 540, face: 'happy', scale: .9 }, ryzhik: { x: 760, face: 'happy', scale: .72 }, mayak: { x: 950, face: 'happy', scale: .66 } } } },
+      { text: '— Мама, пойдём отсюда ненадолго, — сказал Бип. Мама кивнула. За ярмаркой стоял маленький сарайчик с сеном. Там было тихо-тихо. Только снег шуршал по крыше, а в сене кто-то шуршал в ответ. Это была мышка.',
+        tip: 'Кто шуршит в сене? Нажми на мышку', find: { id: 'mouse', text: 'Найди мышку в сарайчике' },
+        scene: { ...CH15, sky: 'sunset', mouse: [1120, 588], balloons: [[200, 380, '#ff8fa8']],
+          cast: { fara: { x: 760, face: 'calm', scale: .85 }, bip: { x: 940, face: 'calm', scale: .8 }, puppy: { x: 1010, y: 660, scale: .7 } } } },
+      { text: 'Бип посидел, посмотрел на мышку, мышка посмотрела на Бипа. Пончик положил голову ему на колесо. А потом Бип сказал: — Всё. Теперь можно обратно. И они пошли кататься на карусели ещё раз.',
+        tip: 'Нажми на карусель — покатаемся ещё',
+        scene: { ...CH15, sky: 'night', balloons: [[200, 380, '#ff8fa8'], [1010, 330, '#8fd0ff']],
+          cast: { bip: { x: 300, face: 'happy', beams: true }, fara: { x: 540, face: 'happy', scale: .9 }, puppy: { x: 160, y: 650, scale: .7 } } } },
+    ],
   },
+
   16: {
-    "title": "Чужой гараж",
-    "feelQuestion": "Какое лицо было у Бипа, когда мама сказала «как дома»?",
-    "pages": [
-      {
-        "text": "На ночь друзья остановились в чужом гараже. Там пахло по-другому. Лампа гудела по-другому. А тень от вешалки на стене была похожа на жирафа.",
-        "find": {
-          "id": "walllamp",
-          "text": "Найди лампу"
-        },
-        "scene": {
-          "set": "room",
-          "roadKind": "none",
-          "stars": false,
-          "giraffe": true,
-          "cast": {
-            "fara": {
-              "x": 960,
-              "face": "sleepy",
-              "flip": true
-            },
-            "bip": {
-              "x": 300,
-              "face": "scared"
-            }
-          },
-          "seed": 160
-        }
-      },
-      {
-        "text": "Бип ворочался с колеса на колесо и не мог уснуть. — Хочу домой, — прошептал он. — В наш гараж.",
-        "tip": "Нажми на лампу",
-        "scene": {
-          "set": "room",
-          "roadKind": "none",
-          "stars": false,
-          "giraffe": true,
-          "cast": {
-            "bip": {
-              "x": 300,
-              "face": "sad"
-            }
-          },
-          "seed": 161
-        }
-      },
-      {
-        "text": "Бип взял рацию. Щёлк-щёлк. — Бип, это ты? — раздался скрипучий голос Светика. — А у нас тоже снег идёт. Ваш гараж стоит, ждёт. Тебе привет от фонаря у ворот.",
-        "scene": {
-          "set": "room",
-          "roadKind": "none",
-          "stars": false,
-          "giraffe": true,
-          "cast": {
-            "bip": {
-              "x": 300,
-              "face": "surprised"
-            },
-            "puppy": {
-              "x": 500,
-              "y": 640,
-              "scale": 0.8
-            }
-          },
-          "seed": 162
-        }
-      },
-      {
-        "text": "Мама подъехала поближе, бампер к бамперу, и тихонько сказала, как дома: — Фары гаснут… Мотор тише… Колёса спят… Бип повторял за ней шёпотом. А жираф на стене опять стал просто вешалкой.",
-        "ask": "На что похожа тень на стене?",
-        "scene": {
-          "set": "room",
-          "roadKind": "none",
-          "stars": false,
-          "giraffe": false,
-          "cast": {
-            "fara": {
-              "x": 560,
-              "face": "sleepy",
-              "flip": true
-            },
-            "bip": {
-              "x": 300,
-              "face": "sleepy"
-            }
-          },
-          "seed": 163
-        }
-      }
-    ]
+    title: 'Чужой гараж',
+    feelQuestion: 'Какое лицо было у Бипа, когда мама сказала «как дома»?',
+    pages: [
+      { text: 'На ночь друзья остановились в чужом гараже. Там пахло по-другому. Лампа гудела по-другому. А тень от вешалки на стене была похожа на жирафа.',
+        find: { id: 'walllamp', text: 'Найди лампу на стене' },
+        scene: { ...CH16, giraffe: true,
+          cast: { fara: { x: 960, face: 'sleepy', flip: true }, bip: { x: 300, face: 'scared' } } } },
+      { text: 'Бип ворочался с колеса на колесо и не мог уснуть. — Хочу домой, — прошептал он. — В наш гараж.',
+        tip: 'Нажми на лампу',
+        scene: { ...CH16, giraffe: true,
+          cast: { fara: { x: 960, face: 'sleepy', flip: true }, bip: { x: 300, face: 'sad' } } } },
+      { text: 'Бип взял рацию. Щёлк-щёлк. — Бип, это ты? — раздался скрипучий голос Светика. — А у нас тоже снег идёт. Ваш гараж стоит, ждёт. Тебе привет от фонаря у ворот.',
+        tip: 'Нажми на Пончика', find: { id: 'puppy', text: 'Кто пришёл к Бипу?' },
+        scene: { ...CH16, giraffe: true, lines: { bip: 'Привет, Светик!' },
+          cast: { fara: { x: 960, face: 'sleepy', flip: true }, bip: { x: 300, face: 'surprised' }, puppy: { x: 520, y: 650, scale: .8 } } } },
+      { text: 'Мама подъехала поближе, бампер к бамперу, и тихонько сказала, как дома: — Фары гаснут… Мотор тише… Колёса спят… Бип повторял за ней шёпотом. А жираф на стене опять стал просто вешалкой.',
+        tip: 'Выключи лампу — пора спать', ask: 'На что похожа тень на стене?',
+        scene: { ...CH16, giraffe: false,
+          cast: { fara: { x: 560, face: 'sleepy', flip: true }, bip: { x: 300, face: 'sleepy' }, puppy: { x: 760, y: 660, scale: .75 } } } },
+    ],
   },
+
   17: {
-    "title": "Северное сияние",
-    "feelQuestion": "Какое лицо было у Бипа, когда он смотрел на небо?",
-    "pages": [
-      {
-        "text": "Ночью Сияна разбудила всех: — Смотрите! Скорее! По небу текли зелёные, розовые, фиолетовые ленты. Они переливались и танцевали.",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "night",
-          "aurora": true,
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 450,
-              "face": "surprised"
-            },
-            "iskorka": {
-              "x": 465,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.8
-            }
-          },
-          "seed": 170
-        }
-      },
-      {
-        "text": "— Северное сияние, — шёпотом сказал папа. Бип смотрел и не мог насмотреться. Он даже забыл бибикнуть. А с ним такое бывает очень редко.",
-        "ask": "Какие цвета ты видишь в небе?",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "night",
-          "aurora": true,
-          "cast": {
-            "papa": {
-              "x": 180,
-              "face": "surprised",
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 470,
-              "face": "surprised"
-            },
-            "fara": {
-              "x": 760,
-              "face": "happy",
-              "scale": 0.9
-            }
-          },
-          "seed": 171
-        }
-      },
-      {
-        "text": "— Это небо нам подмигивает, — тихо сказала Сияна. — Значит, мы правильно едем. Огоньково уже недалеко.",
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "night",
-          "aurora": true,
-          "cast": {
-            "bip": {
-              "x": 450,
-              "face": "calm"
-            },
-            "iskorka": {
-              "x": 700,
-              "y": 380,
-              "face": "happy",
-              "glow": 1
-            }
-          },
-          "seed": 172
-        }
-      },
-      {
-        "text": "Все долго-долго смотрели на небо. А Пончик смотрел на всех и вилял хвостом. Ему хватало того, что все рядом.",
-        "find": {
-          "id": "puppy",
-          "text": "Где Пончик?"
-        },
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "night",
-          "aurora": true,
-          "snow": "light",
-          "cast": {
-            "papa": {
-              "x": 160,
-              "face": "calm",
-              "scale": 0.8
-            },
-            "fara": {
-              "x": 380,
-              "face": "calm",
-              "scale": 0.9
-            },
-            "bip": {
-              "x": 620,
-              "face": "calm"
-            },
-            "puppy": {
-              "x": 860,
-              "y": 630,
-              "scale": 0.85
-            }
-          },
-          "seed": 173
-        }
-      }
-    ]
+    title: 'Северное сияние',
+    feelQuestion: 'Какое лицо было у Бипа, когда он смотрел на небо?',
+    pages: [
+      { text: 'Ночью Сияна разбудила всех: — Смотрите! Скорее! По небу текли зелёные, розовые, фиолетовые ленты. Они переливались и танцевали.',
+        tip: 'Нажми на Сияну — пусть всех разбудит',
+        scene: { ...CH17, snow: 'light',
+          cast: { papa: { x: 160, face: 'sleepy', scale: .8 }, fara: { x: 380, face: 'sleepy', scale: .85 }, bip: { x: 620, face: 'surprised' }, iskorka: { x: 635, y: 470, face: 'happy', glow: .8 }, puppy: { x: 880, y: 640, scale: .8 } } } },
+      { text: '— Северное сияние, — шёпотом сказал папа. Бип смотрел и не мог насмотреться. Он даже забыл бибикнуть. А с ним такое бывает очень редко.',
+        tip: 'Нажми на небо — оно заискрится', ask: 'Какие цвета ты видишь в небе?',
+        scene: { ...CH17,
+          cast: { papa: { x: 160, face: 'surprised', scale: .8 }, fara: { x: 380, face: 'happy', scale: .85 }, bip: { x: 620, face: 'surprised' }, iskorka: { x: 635, y: 470, face: 'happy', glow: .9 }, puppy: { x: 880, y: 640, scale: .8 } } } },
+      { text: '— Это небо нам подмигивает, — тихо сказала Сияна. — Значит, мы правильно едем. Огоньково уже недалеко.',
+        tip: 'Нажми на Сияну',
+        scene: { ...CH17,
+          cast: { papa: { x: 160, face: 'calm', scale: .8 }, fara: { x: 380, face: 'calm', scale: .85 }, bip: { x: 620, face: 'calm' }, iskorka: { x: 760, y: 380, face: 'happy', glow: 1 }, puppy: { x: 880, y: 640, scale: .8 } } } },
+      { text: 'Все долго-долго смотрели на небо. А Пончик смотрел на всех и вилял хвостом. Ему хватало того, что все рядом.',
+        find: { id: 'puppy', text: 'Найди Пончика' },
+        scene: { ...CH17, snow: 'light',
+          cast: { papa: { x: 160, face: 'calm', scale: .8 }, fara: { x: 380, face: 'calm', scale: .85 }, bip: { x: 620, face: 'calm' }, iskorka: { x: 635, y: 470, face: 'happy', glow: .9 }, puppy: { x: 880, y: 640, scale: .8 } } } },
+    ],
   },
+
   18: {
-    "title": "Сани Деда Мороза",
-    "feelQuestion": "Какое лицо было у Бипа, когда Дед Мороз его похвалил?",
-    "pages": [
-      {
-        "text": "На лесной дороге стояли большие красные сани. Они глубоко застряли в снегу, а рядом топтались олени и сам Дед Мороз. — Ох, беда, — гудел он в бороду. — Подарки ждут, а сани ни с места.",
-        "tip": "Нажми на Деда Мороза",
-        "scene": {
-          "set": "forest",
-          "roadKind": "path",
-          "sky": "blue",
-          "snow": "light",
-          "bigdrift": 940,
-          "cast": {
-            "santa": {
-              "x": 940
-            },
-            "bip": {
-              "x": 160,
-              "face": "surprised"
-            }
-          },
-          "seed": 180
-        }
-      },
-      {
-        "text": "— Мы поможем! — сказал Бип. Пыхтик откопал полозья. Динь-Дон подставил лестницу. Папа Буран прицепил трос. А Бип встал впереди всех, рядом с оленями.",
-        "scene": {
-          "set": "forest",
-          "sky": "blue",
-          "snow": "light",
-          "bigdrift": 940,
-          "cast": {
-            "santa": {
-              "x": 940
-            },
-            "kovshik": {
-              "x": 250,
-              "face": "happy",
-              "scale": 0.75
-            },
-            "bip": {
-              "x": 520,
-              "face": "brave"
-            }
-          },
-          "seed": 181
-        }
-      },
-      {
-        "text": "— Раз, два — тяни! Моторы загудели, олени упёрлись копытами. И сани — у-у-ух! — выехали на дорогу.",
-        "tip": "Нажми на всех — тяни!",
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "heavy",
-          "cast": {
-            "santa": {
-              "x": 960
-            },
-            "papa": {
-              "x": 200,
-              "face": "brave",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 480,
-              "face": "brave"
-            }
-          },
-          "seed": 182
-        }
-      },
-      {
-        "text": "Дед Мороз засмеялся и постучал Бипа по крыше, как по барабану. — Какой маленький и какой сильный! Бип так выпрямился, что стал чуточку выше. Если смотреть очень внимательно.",
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "santa": {
-              "x": 960
-            },
-            "bip": {
-              "x": 470,
-              "face": "happy"
-            }
-          },
-          "seed": 183
-        }
-      },
-      {
-        "text": "— Увидимся в Огонькове! — подмигнул Дед Мороз. И сани улетели в небо, звеня бубенцами.",
-        "tip": "Нажми на сани в небе",
-        "scene": {
-          "set": "forest",
-          "sky": "night",
-          "moon": [
-            300,
-            235
-          ],
-          "cast": {
-            "santa": {
-              "x": 860,
-              "y": 330
-            },
-            "bip": {
-              "x": 400,
-              "face": "happy",
-              "beams": true
-            }
-          },
-          "seed": 184
-        }
-      }
-    ]
+    title: 'Сани Деда Мороза',
+    feelQuestion: 'Какое лицо было у Бипа, когда Дед Мороз его похвалил?',
+    pages: [
+      { text: 'На лесной дороге стояли большие красные сани. Они глубоко застряли в снегу, а рядом топтались олени и сам Дед Мороз. — Ох, беда, — гудел он в бороду. — Подарки ждут, а сани ни с места.',
+        tip: 'Нажми на Деда Мороза',
+        scene: { ...CH18, sky: 'blue', snow: 'light', bigdrift: 940,
+          cast: { santa: { x: 940 }, papa: { x: 90, face: 'calm', scale: .75 }, kovshik: { x: 270, face: 'calm', scale: .7 }, bip: { x: 480, face: 'surprised' }, iskorka: { x: 495, y: 470, face: 'happy', glow: .6 } } } },
+      { text: '— Мы поможем! — сказал Бип. Пыхтик откопал полозья. Динь-Дон подставил лестницу. Папа Буран прицепил трос. А Бип встал впереди всех, рядом с оленями.',
+        tip: 'Нажми на Пыхтика — пусть откапывает',
+        scene: { ...CH18, sky: 'blue', snow: 'light', bigdrift: 940, lines: { kovshik: 'Пых-пых! Откапываю!' },
+          cast: { santa: { x: 940 }, papa: { x: 120, face: 'happy', scale: .75 }, kovshik: { x: 700, face: 'happy', scale: .7 }, bip: { x: 420, face: 'brave' }, iskorka: { x: 435, y: 470, face: 'happy', glow: .6 } } } },
+      { text: '— Раз, два — тяни! Моторы загудели, олени упёрлись копытами. И сани — у-у-ух! — выехали на дорогу.',
+        tip: 'Нажми на всех — тяни!',
+        scene: { ...CH18, sky: 'sunset', snow: 'heavy', rope: [300, 560, 760, 560],
+          cast: { santa: { x: 960 }, papa: { x: 200, face: 'brave', scale: .75 }, kovshik: { x: 60, face: 'brave', scale: .7 }, bip: { x: 450, face: 'brave' }, iskorka: { x: 465, y: 470, face: 'happy', glow: .6 } } } },
+      { text: 'Дед Мороз засмеялся и постучал Бипа по крыше, как по барабану. — Какой маленький и какой сильный! Бип так выпрямился, что стал чуточку выше. Если смотреть очень внимательно.',
+        tip: 'Нажми на Деда Мороза',
+        scene: { ...CH18, sky: 'sunset', snow: 'light',
+          cast: { santa: { x: 960 }, papa: { x: 120, face: 'happy', scale: .75 }, kovshik: { x: 300, face: 'happy', scale: .7 }, bip: { x: 640, face: 'happy' }, iskorka: { x: 655, y: 470, face: 'happy', glow: .6 } } } },
+      { text: '— Увидимся в Огонькове! — подмигнул Дед Мороз. И сани улетели в небо, звеня бубенцами.',
+        tip: 'Нажми на сани в небе',
+        scene: { ...CH18, sky: 'night', moon: [300, 200], snow: 'light',
+          cast: { santa: { x: 860, y: 330 }, papa: { x: 120, face: 'happy', scale: .75 }, kovshik: { x: 300, face: 'happy', scale: .7 }, bip: { x: 560, face: 'happy', beams: true }, iskorka: { x: 575, y: 470, face: 'happy', glow: .6 } } } },
+    ],
   },
+
   19: {
-    "title": "Потерянная машинка",
-    "feelQuestion": "Какое лицо было у маленькой машинки?",
-    "pages": [
-      {
-        "text": "У обочины Бип увидел крошечную игрушечную машинку, красную, с жёлтыми колёсиками. Она сидела в снегу и плакала.",
-        "find": {
-          "id": "toycar",
-          "text": "Найди маленькую машинку"
-        },
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "toycar": {
-              "x": 820,
-              "face": "sad",
-              "scale": 0.42
-            },
-            "bip": {
-              "x": 380,
-              "face": "surprised"
-            }
-          },
-          "seed": 190
-        }
-      },
-      {
-        "text": "— Я выпала из мешка с подарками, — всхлипывала машинка. Бип подъехал поближе и тихонько мигнул: миг-миг.",
-        "tip": "Нажми на Бипа — миг-миг",
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "light",
-          "tapAction": {
-            "bip": "blink"
-          },
-          "cast": {
-            "toycar": {
-              "x": 760,
-              "face": "sad",
-              "scale": 0.42
-            },
-            "bip": {
-              "x": 470,
-              "face": "calm"
-            }
-          },
-          "seed": 191
-        }
-      },
-      {
-        "text": "Машинка перестала плакать и мигнула в ответ — совсем маленькой фарой: миг. Пончик обнюхал её и чихнул: машинка пахла мандаринами, совсем как мешок Деда Мороза. — Это из его мешка! — догадался Бип. — Он же сказал: увидимся в Огонькове. Мы отвезём тебя к нему.",
-        "find": {
-          "id": "puppy",
-          "text": "Кто учуял мандарины?"
-        },
-        "scene": {
-          "set": "forest",
-          "roadKind": "field",
-          "sky": "blue",
-          "snow": "light",
-          "cast": {
-            "toycar": {
-              "x": 760,
-              "face": "happy",
-              "scale": 0.42
-            },
-            "bip": {
-              "x": 420,
-              "face": "happy"
-            },
-            "iskorka": {
-              "x": 435,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.9
-            },
-            "puppy": {
-              "x": 900,
-              "y": 630,
-              "scale": 0.8
-            }
-          },
-          "seed": 192
-        }
-      },
-      {
-        "text": "Бип посадил малышку к себе в багажник. Всю дорогу она подпевала: би-би, би-би — тоненько, как комарик. — Слышишь? — сказала Сияна. — Она уже бибикает, как ты.",
-        "scene": {
-          "set": "forest",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 520,
-              "face": "happy"
-            },
-            "toycar": {
-              "x": 280,
-              "face": "happy",
-              "scale": 0.42
-            },
-            "iskorka": {
-              "x": 535,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.6
-            }
-          },
-          "seed": 193
-        }
-      }
-    ]
+    title: 'Потерянная машинка',
+    feelQuestion: 'Какое лицо было у маленькой машинки?',
+    pages: [
+      { text: 'У обочины Бип увидел крошечную игрушечную машинку, красную, с жёлтыми колёсиками. Она сидела в снегу и плакала.',
+        find: { id: 'toycar', text: 'Найди маленькую машинку' },
+        scene: { ...CH19, sky: 'sunset',
+          cast: { toycar: { x: 860, face: 'sad', scale: .42 }, bip: { x: 360, face: 'surprised' }, iskorka: { x: 375, y: 470, face: 'happy', glow: .6 } } } },
+      { text: '— Я выпала из мешка с подарками, — всхлипывала машинка. Бип подъехал поближе и тихонько мигнул: миг-миг.',
+        tip: 'Нажми на Бипа — миг-миг',
+        scene: { ...CH19, sky: 'sunset', tapAction: { bip: 'blink' },
+          cast: { toycar: { x: 860, face: 'sad', scale: .42 }, bip: { x: 600, face: 'calm' }, iskorka: { x: 615, y: 470, face: 'happy', glow: .6 } } } },
+      { text: 'Машинка перестала плакать и мигнула в ответ — совсем маленькой фарой: миг. Пончик обнюхал её и чихнул: машинка пахла мандаринами, совсем как мешок Деда Мороза. — Это из его мешка! — догадался Бип. — Он же сказал: увидимся в Огонькове. Мы отвезём тебя к нему.',
+        tip: 'Нажми на Пончика — он чихнёт', find: { id: 'puppy', text: 'Кто учуял мандарины?' },
+        scene: { ...CH19, sky: 'sunset', lines: { puppy: 'Апчхи! Мандарины!', toycar: 'миг!' }, tapAction: { toycar: 'blink' },
+          cast: { toycar: { x: 860, face: 'happy', scale: .42 }, bip: { x: 600, face: 'happy' }, iskorka: { x: 615, y: 470, face: 'happy', glow: .9 }, puppy: { x: 1010, y: 640, scale: .75 } } } },
+      { text: 'Бип посадил малышку к себе в багажник. Всю дорогу она подпевала: би-би, би-би — тоненько, как комарик. — Слышишь? — сказала Сияна. — Она уже бибикает, как ты.',
+        tip: 'Нажми на малышку — она бибикает',
+        scene: { ...CH19, sky: 'night', moon: [1000, 160], tapAction: { toycar: 'wiggle' }, lines: { toycar: 'би-би, би-би!' },
+          cast: { toycar: { x: 470, y: 600, face: 'happy', scale: .36 }, bip: { x: 600, face: 'happy', beams: true }, iskorka: { x: 615, y: 470, face: 'happy', glow: .6 }, puppy: { x: 1010, y: 640, scale: .75 } } } },
+    ],
   },
+
   20: {
-    "title": "Каток",
-    "feelQuestion": "Какое лицо было у Бипа, когда он проехал круг?",
-    "pages": [
-      {
-        "text": "Перед Огоньковом было замёрзшее озеро — настоящий каток. — Покатаемся? — спросила Тыковка. Бип выехал на лёд. Колёса заскользили, закрутились — и Бип шлёпнулся на бок. Бум!",
-        "tip": "Нажми на Бипа",
-        "scene": {
-          "set": "lake",
-          "roadKind": "ice",
-          "sky": "blue",
-          "snow": "light",
-          "cast": {
-            "ryzhik": {
-              "x": 250,
-              "face": "happy",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 620,
-              "face": "surprised"
-            }
-          },
-          "seed": 200
-        }
-      },
-      {
-        "text": "Бип уже собрался обидеться. Но тут он увидел, что Пыхтик лежит кверху гусеницами, а Динь-Дон крутится на месте, как волчок. И Бип засмеялся. И все засмеялись.",
-        "scene": {
-          "set": "lake",
-          "roadKind": "ice",
-          "sky": "blue",
-          "snow": "light",
-          "cast": {
-            "kovshik": {
-              "x": 240,
-              "face": "surprised",
-              "scale": 0.75
-            },
-            "mayak": {
-              "x": 880,
-              "face": "happy",
-              "scale": 0.75
-            },
-            "bip": {
-              "x": 560,
-              "face": "happy"
-            }
-          },
-          "seed": 201
-        }
-      },
-      {
-        "text": "— Ещё раз! — сказал Бип. Он упал второй раз. И третий. А на четвёртый проехал целый круг! — Ура-а! — загудели все.",
-        "tip": "Нажми на Бипа — он проедет круг",
-        "scene": {
-          "set": "lake",
-          "roadKind": "ice",
-          "tracks": "loops",
-          "sky": "sunset",
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 600,
-              "face": "brave"
-            }
-          },
-          "seed": 202
-        }
-      },
-      {
-        "text": "А папа Буран выехал на лёд, сделал красивый поворот… и сел прямо в сугроб. — Это я специально, — сказал он. Мама смеялась так, что у неё запотели фары. Никто папе не поверил.",
-        "scene": {
-          "set": "lake",
-          "roadKind": "ice",
-          "sky": "sunset",
-          "snow": "light",
-          "bigdrift": 1000,
-          "cast": {
-            "papa": {
-              "x": 1000,
-              "face": "happy",
-              "y": 680,
-              "scale": 0.85
-            },
-            "fara": {
-              "x": 420,
-              "face": "happy"
-            },
-            "bip": {
-              "x": 700,
-              "face": "happy"
-            }
-          },
-          "seed": 203
-        }
-      }
-    ]
+    title: 'Каток',
+    feelQuestion: 'Какое лицо было у Бипа, когда он проехал круг?',
+    pages: [
+      { text: 'Перед Огоньковом было замёрзшее озеро — настоящий каток. — Покатаемся? — спросила Тыковка. Бип выехал на лёд. Колёса заскользили, закрутились — и Бип шлёпнулся на бок. Бум!',
+        tip: 'Нажми на Бипа',
+        scene: { ...CH20, sky: 'blue', lines: { bip: 'Ой! Бум!' }, tapAction: { bip: 'wiggle' },
+          cast: { ryzhik: { x: 230, face: 'happy', scale: .75 }, bip: { x: 600, face: 'surprised', tilt: 22 } } } },
+      { text: 'Бип уже собрался обидеться. Но тут он увидел, что Пыхтик лежит кверху гусеницами, а Динь-Дон крутится на месте, как волчок. И Бип засмеялся. И все засмеялись.',
+        find: { id: 'kovshik', text: 'Кто лежит кверху гусеницами?' },
+        scene: { ...CH20, sky: 'blue',
+          cast: { ryzhik: { x: 230, face: 'happy', scale: .75 }, bip: { x: 600, face: 'happy', tilt: 22 }, kovshik: { x: 380, y: 560, face: 'surprised', scale: .7, tilt: 160 }, mayak: { x: 920, face: 'happy', scale: .72 } } } },
+      { text: '— Ещё раз! — сказал Бип. Он упал второй раз. И третий. А на четвёртый проехал целый круг! — Ура-а! — загудели все.',
+        tip: 'Нажми на Бипа — он проедет круг',
+        scene: { ...CH20, sky: 'sunset', tracks: 'loops', tapAction: { bip: 'eight' },
+          cast: { ryzhik: { x: 230, face: 'happy', scale: .75 }, bip: { x: 600, face: 'brave' }, kovshik: { x: 380, face: 'happy', scale: .7 }, mayak: { x: 920, face: 'happy', scale: .72 } } } },
+      { text: 'А папа Буран выехал на лёд, сделал красивый поворот… и сел прямо в сугроб. — Это я специально, — сказал он. Мама смеялась так, что у неё запотели фары. Никто папе не поверил.',
+        find: { id: 'papa', text: 'Кто сел в сугроб?' },
+        scene: { ...CH20, sky: 'sunset', tracks: 'loops', bigdrift: 1060,
+          cast: { ryzhik: { x: 230, face: 'happy', scale: .75 }, fara: { x: 420, face: 'happy', scale: .85 }, bip: { x: 680, face: 'happy' }, papa: { x: 1040, y: 680, face: 'happy', scale: .85 } } } },
+    ],
   },
+
   21: {
-    "title": "Огоньково без огней",
-    "feelQuestion": "Какое лицо было у Бипа, когда он увидел тёмный город?",
-    "pages": [
-      {
-        "text": "И вот наконец — Огоньково! Но город стоял тёмный. Ни одного окошка. Ни одного фонаря. Большая ёлка на площади была тёмная, без огней.",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": false,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "cast": {
-            "bip": {
-              "x": 300,
-              "face": "surprised",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 315,
-              "y": 470,
-              "face": "surprised",
-              "glow": 0.4
-            }
-          },
-          "seed": 210
-        }
-      },
-      {
-        "text": "— Почему так темно? — прошептал Бип. Старый почтовый фургон вздохнул: — Каждую зиму к нам прилетает звёздочка. А в этом году не прилетела. Без неё огни не горят. Мы уже и не ждём.",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": false,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "cast": {
-            "ryzhik": {
-              "x": 950,
-              "face": "sad",
-              "flip": true,
-              "scale": 0.8,
-              "grad": "url(#gSemyon)"
-            },
-            "bip": {
-              "x": 300,
-              "face": "sad"
-            },
-            "iskorka": {
-              "x": 315,
-              "y": 470,
-              "face": "sad",
-              "glow": 0.3
-            }
-          },
-          "seed": 211
-        }
-      },
-      {
-        "text": "— Это меня ждали, — тихо сказала Сияна. — Только я так устала в дороге… Одной мне на макушку света не хватит. Бип опустил фары. Даже Пончик перестал вилять хвостом.",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": false,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "cast": {
-            "bip": {
-              "x": 320,
-              "face": "sad"
-            },
-            "iskorka": {
-              "x": 335,
-              "y": 470,
-              "face": "sad",
-              "glow": 0.15
-            },
-            "puppy": {
-              "x": 500,
-              "y": 640,
-              "scale": 0.8
-            }
-          },
-          "seed": 212
-        }
-      },
-      {
-        "text": "Бип долго молчал. А потом мигнул фарой. — Значит, зажжём огни сами. Свет поможет тебе подняться. До Сочельника три ночи. Мы успеем.",
-        "tip": "Нажми на Бипа",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": false,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "tapAction": {
-            "bip": "blink"
-          },
-          "cast": {
-            "bip": {
-              "x": 320,
-              "face": "brave"
-            },
-            "iskorka": {
-              "x": 335,
-              "y": 470,
-              "face": "calm",
-              "glow": 0.4
-            }
-          },
-          "seed": 213
-        }
-      }
-    ]
+    title: 'Огоньково без огней',
+    feelQuestion: 'Какое лицо было у Бипа, когда он увидел тёмный город?',
+    pages: [
+      { text: 'И вот наконец — Огоньково! Но город стоял тёмный. Ни одного окошка. Ни одного фонаря. Большая ёлка на площади была тёмная, без огней.',
+        find: { id: 'tree', text: 'Найди Большую ёлку' },
+        scene: { ...CH21, windows: false,
+          cast: { bip: { x: 300, face: 'surprised', beams: true }, iskorka: { x: 315, y: 470, face: 'surprised', glow: .4 } } } },
+      { text: '— Почему так темно? — прошептал Бип. Старый почтовый фургон вздохнул: — Каждую зиму к нам прилетает звёздочка. А в этом году не прилетела. Без неё огни не горят. Мы уже и не ждём.',
+        tip: 'Нажми на почтовый фургон',
+        scene: { ...CH21, windows: false, lines: { ryzhik: 'Мы уже и не ждём…' },
+          cast: { bip: { x: 300, face: 'sad', beams: true }, iskorka: { x: 315, y: 470, face: 'sad', glow: .3 }, ryzhik: { x: 950, face: 'sad', flip: true, scale: .8, grad: 'url(#gSemyon)' } } } },
+      { text: '— Это меня ждали, — тихо сказала Сияна. — Только я так устала в дороге… Одной мне на макушку света не хватит. Бип опустил фары. Даже Пончик перестал вилять хвостом.',
+        find: { id: 'puppy', text: 'Найди Пончика' },
+        scene: { ...CH21, windows: false,
+          cast: { bip: { x: 300, face: 'sad' }, iskorka: { x: 315, y: 470, face: 'sad', glow: .15 }, ryzhik: { x: 950, face: 'sad', flip: true, scale: .8, grad: 'url(#gSemyon)' }, puppy: { x: 480, y: 650, scale: .8 } } } },
+      { text: 'Бип долго молчал. А потом мигнул фарой. — Значит, зажжём огни сами. Свет поможет тебе подняться. До Сочельника три ночи. Мы успеем.',
+        tip: 'Нажми на Бипа',
+        scene: { ...CH21, windows: false, tapAction: { bip: 'blink' },
+          cast: { bip: { x: 300, face: 'brave', beams: true }, iskorka: { x: 315, y: 470, face: 'calm', glow: .4 }, ryzhik: { x: 950, face: 'surprised', flip: true, scale: .8, grad: 'url(#gSemyon)' }, puppy: { x: 480, y: 650, scale: .8 } } } },
+    ],
   },
+
   22: {
-    "title": "Все фары города",
-    "feelQuestion": "Какое лицо было у Бипа, когда приехала колонна друзей?",
-    "pages": [
-      {
-        "text": "Бип объехал весь город. Он стучался в гаражи: — Включите, пожалуйста, фары! Хоть ненадолго! Но машинки отвечали: — А зачем? Наш свет такой маленький.",
-        "tip": "Нажми на окна — может, кто-то проснётся?",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": false,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "cast": {
-            "bip": {
-              "x": 300,
-              "face": "calm",
-              "beams": true
-            }
-          },
-          "seed": 220
-        }
-      },
-      {
-        "text": "Тогда Бип взял рацию. Щёлк-щёлк. — Светик, нам нужен свет. Много света. Светик мигнул соседнему светофору, тот — следующему, и так по всей дороге до самого Огонькова. А утром к площади подъехала длинная колонна: все, кого они встретили в пути! Впереди расчищал дорогу Хрум, а за ним катили автобус с бабушками, грузовик с ёлками и машинки с ярмарки.",
-        "tip": "Нажми на Хрума",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": false,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "snow": "light",
-          "cast": {
-            "hrum": {
-              "x": 1000,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.8
-            },
-            "semyon": {
-              "x": 820,
-              "light": "green",
-              "face": "happy"
-            },
-            "bip": {
-              "x": 300,
-              "face": "happy",
-              "beams": true
-            }
-          },
-          "seed": 221
-        }
-      },
-      {
-        "text": "Мама Капелька выехала им навстречу и замигала от радости. Все встали вокруг площади и включили фары. Машинки Огонькова выглянули из гаражей. — Ой, а мы тоже можем! Одна фара, вторая, третья… Окна зажигались одно за другим.",
-        "tip": "Зажги окна и фонари",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "cast": {
-            "papa": {
-              "x": 130,
-              "face": "happy",
-              "beams": true,
-              "scale": 0.8
-            },
-            "fara": {
-              "x": 380,
-              "face": "happy",
-              "beams": true
-            },
-            "bip": {
-              "x": 640,
-              "face": "happy",
-              "beams": true
-            },
-            "bus": {
-              "x": 1000,
-              "face": "happy",
-              "beams": true,
-              "flip": true,
-              "scale": 0.8
-            }
-          },
-          "seed": 222
-        }
-      },
-      {
-        "text": "Скоро весь город сиял, как огромный фонарь. Тёмной осталась только Большая ёлка. Она ждала свою звезду.",
-        "ask": "Чего ещё не хватает на ёлке?",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "cast": {
-            "bip": {
-              "x": 330,
-              "face": "happy",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 345,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.7
-            }
-          },
-          "seed": 223
-        }
-      }
-    ]
+    title: 'Все фары города',
+    feelQuestion: 'Какое лицо было у Бипа, когда приехала колонна друзей?',
+    pages: [
+      { text: 'Бип объехал весь город. Он стучался в гаражи: — Включите, пожалуйста, фары! Хоть ненадолго! Но машинки отвечали: — А зачем? Наш свет такой маленький.',
+        tip: 'Нажми на окна — может, кто-то проснётся?',
+        scene: { ...CH22, windows: false,
+          cast: { bip: { x: 300, face: 'calm', beams: true }, iskorka: { x: 315, y: 470, face: 'happy', glow: .5 } } } },
+      { text: 'Тогда Бип взял рацию. Щёлк-щёлк. — Светик, нам нужен свет. Много света. Светик мигнул соседнему светофору, тот — следующему, и так по всей дороге до самого Огонькова. А утром к площади подъехала длинная колонна: все, кого они встретили в пути! Впереди расчищал дорогу Хрум, а за ним катили автобус с бабушками, грузовик с ёлками и машинки с ярмарки.',
+        tip: 'Нажми на Хрума', find: { id: 'semyon', text: 'Найди светофор' },
+        scene: { ...CH22, windows: false, snow: 'light',
+          cast: { bip: { x: 300, face: 'happy', beams: true }, iskorka: { x: 315, y: 470, face: 'happy', glow: .5 }, semyon: { x: 820, light: 'green', face: 'happy' }, hrum: { x: 1040, face: 'happy', flip: true, scale: .78 } } } },
+      { text: 'Мама Капелька выехала им навстречу и замигала от радости. Все встали вокруг площади и включили фары. Машинки Огонькова выглянули из гаражей. — Ой, а мы тоже можем! Одна фара, вторая, третья… Окна зажигались одно за другим.',
+        tip: 'Зажги окна и фонари',
+        scene: { ...CH22, windows: false, lamps: [200, 1000], lampsOn: false,
+          cast: { papa: { x: 120, face: 'happy', beams: true, scale: .75 }, fara: { x: 330, face: 'happy', beams: true, scale: .8 }, bip: { x: 560, face: 'happy', beams: true, scale: .9 }, iskorka: { x: 573.5, y: 486, face: 'happy', glow: .6 }, semyon: { x: 820, light: 'green', face: 'happy' }, hrum: { x: 1040, face: 'happy', flip: true, scale: .78 } } } },
+      { text: 'Скоро весь город сиял, как огромный фонарь. Тёмной осталась только Большая ёлка. Она ждала свою звезду.',
+        tip: 'Нажми на гирлянду', ask: 'Чего ещё не хватает на ёлке?',
+        scene: { ...CH22, windows: true, lamps: [200, 1000], lampsOn: true, garland: 300,
+          cast: { papa: { x: 120, face: 'happy', beams: true, scale: .75 }, fara: { x: 330, face: 'happy', beams: true, scale: .8 }, bip: { x: 560, face: 'happy', beams: true, scale: .9 }, iskorka: { x: 573.5, y: 486, face: 'happy', glow: .8 }, semyon: { x: 820, light: 'green', face: 'happy' }, hrum: { x: 1040, face: 'happy', flip: true, scale: .78 } } } },
+    ],
   },
+
   23: {
-    "title": "Канун",
-    "feelQuestion": "Какое лицо было у Сияны?",
-    "pages": [
-      {
-        "text": "Вечером перед Сочельником Бип и Сияна стояли у ёлки. Сияна была тихая. — Завтра я поднимусь на макушку, — сказала она. — Я так этого ждала. А потом ты уедешь домой — далеко-далеко, за лес и за горы.",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 330,
-              "face": "calm",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 345,
-              "y": 470,
-              "face": "calm",
-              "glow": 0.7
-            }
-          },
-          "seed": 230
-        }
-      },
-      {
-        "text": "— Уеду, — сказал Бип. — Я очень хочу, чтобы ты зажгла ёлку. И совсем не хочу уезжать.",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "snow": "light",
-          "cast": {
-            "bip": {
-              "x": 330,
-              "face": "calm"
-            },
-            "iskorka": {
-              "x": 520,
-              "y": 430,
-              "face": "calm",
-              "glow": 0.7
-            }
-          },
-          "seed": 231
-        }
-      },
-      {
-        "text": "— А ты ко мне приедешь? — Приеду. Ты будешь мигать мне с макушки: миг-миг. А я тебе фарой. — А когда? — Каждую зиму.",
-        "tip": "Мигни вместе с Бипом",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "snow": "light",
-          "tapAction": {
-            "bip": "blink"
-          },
-          "cast": {
-            "bip": {
-              "x": 330,
-              "face": "happy"
-            },
-            "iskorka": {
-              "x": 520,
-              "y": 400,
-              "face": "happy",
-              "glow": 0.9
-            }
-          },
-          "seed": 232
-        }
-      },
-      {
-        "text": "Мама Капелька подъехала и встала рядом. Они стояли втроём, грелись фарами и смотрели, как с неба падает снег. Самый обычный снег. Как в тот самый первый вечер.",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "snow": "heavy",
-          "cast": {
-            "fara": {
-              "x": 820,
-              "face": "happy",
-              "flip": true
-            },
-            "bip": {
-              "x": 330,
-              "face": "calm",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 345,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.8
-            }
-          },
-          "seed": 233
-        }
-      }
-    ]
+    title: 'Канун',
+    feelQuestion: 'Какое лицо было у Сияны?',
+    pages: [
+      { text: 'Вечером перед Сочельником Бип и Сияна стояли у ёлки. Сияна была тихая. — Завтра я поднимусь на макушку, — сказала она. — Я так этого ждала. А потом ты уедешь домой — далеко-далеко, за лес и за горы.',
+        tip: 'Нажми на ёлку',
+        scene: { ...CH23,
+          cast: { bip: { x: 330, face: 'calm', beams: true }, iskorka: { x: 345, y: 470, face: 'calm', glow: .7 } } } },
+      { text: '— Уеду, — сказал Бип. — Я очень хочу, чтобы ты зажгла ёлку. И совсем не хочу уезжать.',
+        tip: 'Нажми на Сияну',
+        scene: { ...CH23,
+          cast: { bip: { x: 330, face: 'calm' }, iskorka: { x: 520, y: 430, face: 'calm', glow: .7 } } } },
+      { text: '— А ты ко мне приедешь? — Приеду. Ты будешь мигать мне с макушки: миг-миг. А я тебе фарой. — А когда? — Каждую зиму.',
+        tip: 'Мигни вместе с Бипом',
+        scene: { ...CH23, tapAction: { bip: 'blink' },
+          cast: { bip: { x: 330, face: 'happy' }, iskorka: { x: 520, y: 400, face: 'happy', glow: .9 } } } },
+      { text: 'Мама Капелька подъехала и встала рядом. Они стояли втроём, грелись фарами и смотрели, как с неба падает снег. Самый обычный снег. Как в тот самый первый вечер.',
+        find: { id: 'fara', text: 'Кто приехал к Бипу?' },
+        scene: { ...CH23, snow: 'heavy',
+          cast: { fara: { x: 820, face: 'happy', flip: true }, bip: { x: 330, face: 'calm', beams: true }, iskorka: { x: 345, y: 470, face: 'happy', glow: .8 } } } },
+    ],
   },
+
   24: {
-    "title": "Сочельник",
-    "feelQuestion": "Какое лицо было у Бипа, когда он загудел на всю площадь?",
-    "pages": [
-      {
-        "text": "Наступил Сочельник. Площадь была полна машинок. Приехал и Дед Мороз с оленями. Бип отдал ему маленькую красную машинку, и она радостно нырнула обратно в мешок.",
-        "tip": "Нажми на Деда Мороза",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "cast": {
-            "santa": {
-              "x": 1050
-            },
-            "bip": {
-              "x": 300,
-              "face": "happy",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 315,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.8
-            },
-            "toycar": {
-              "x": 520,
-              "face": "happy",
-              "scale": 0.42
-            }
-          },
-          "seed": 240
-        }
-      },
-      {
-        "text": "Динь-Дон приставил к ёлке свою лестницу — длинную-длинную и широкую, как горка. Так высоко Сияне самой не подняться. — Повезёшь её ты, — сказал папа Бипу. Бип посмотрел вверх. Высоко! Но он вспомнил ледяной мост: до первого фонарика, до второго…",
-        "ask": "Сколько ступенек у лестницы?",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": true,
-          "ladder": [
-            880,
-            520,
-            650,
-            340
-          ],
-          "cast": {
-            "mayak": {
-              "x": 940,
-              "face": "brave",
-              "flip": true,
-              "scale": 0.85
-            },
-            "papa": {
-              "x": 150,
-              "face": "calm",
-              "scale": 0.8
-            },
-            "bip": {
-              "x": 400,
-              "face": "brave"
-            },
-            "iskorka": {
-              "x": 415,
-              "y": 470,
-              "face": "happy",
-              "glow": 0.8
-            }
-          },
-          "seed": 241
-        }
-      },
-      {
-        "text": "Ступенька. Ещё ступенька. Ещё. Внизу все затаили дыхание. И вот — макушка! Сияна поднялась на самый верх… и вспыхнула! Ёлка засверкала тысячей огней, и весь город засиял разом.",
-        "tip": "Нажми на ёлку — пусть мигает",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": false,
-          "ladder": [
-            880,
-            520,
-            650,
-            340
-          ],
-          "cast": {
-            "mayak": {
-              "x": 940,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.85
-            },
-            "bip": {
-              "x": 690,
-              "face": "surprised",
-              "y": 380,
-              "scale": 0.42
-            },
-            "iskorka": {
-              "x": 600,
-              "y": 300,
-              "face": "happy",
-              "glow": 1
-            }
-          },
-          "seed": 242
-        }
-      },
-      {
-        "text": "— Спасибо, Бип! — сказала Сияна с самой макушки. — Я долетела! Ну… доехала. А Бип загудел. Громко. На всю площадь. — БИ-БИ-И-И-И! Так громко он не гудел ещё никогда.",
-        "tip": "Нажми на Бипа — пусть загудит!",
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": false,
-          "cast": {
-            "bip": {
-              "x": 330,
-              "face": "brave",
-              "beams": true
-            },
-            "iskorka": {
-              "x": 600,
-              "y": 300,
-              "face": "happy",
-              "glow": 1
-            }
-          },
-          "seed": 243
-        }
-      },
-      {
-        "text": "Ему в ответ загудели все машинки Огонькова. А на макушке Большой ёлки одна звёздочка мигала ярче всех: миг-миг. С Рождеством!",
-        "find": {
-          "id": "iskorka",
-          "text": "Найди Сияну на ёлке"
-        },
-        "scene": {
-          "set": "square",
-          "sky": "night",
-          "windows": true,
-          "lamps": [
-            200,
-            1000
-          ],
-          "lampsOn": true,
-          "garland": 300,
-          "tree": [
-            600,
-            560,
-            1.25,
-            false
-          ],
-          "treeDark": false,
-          "snow": "light",
-          "cast": {
-            "papa": {
-              "x": 130,
-              "face": "happy",
-              "beams": true,
-              "scale": 0.8
-            },
-            "fara": {
-              "x": 370,
-              "face": "happy",
-              "beams": true
-            },
-            "bip": {
-              "x": 830,
-              "face": "happy",
-              "beams": true
-            },
-            "mayak": {
-              "x": 1070,
-              "face": "happy",
-              "flip": true,
-              "scale": 0.7
-            },
-            "iskorka": {
-              "x": 600,
-              "y": 300,
-              "face": "happy",
-              "glow": 1
-            }
-          },
-          "seed": 244
-        }
-      }
-    ]
+    title: 'Сочельник',
+    feelQuestion: 'Какое лицо было у Бипа, когда он загудел на всю площадь?',
+    pages: [
+      { text: 'Наступил Сочельник. Площадь была полна машинок. Приехал и Дед Мороз с оленями. Бип отдал ему маленькую красную машинку, и она радостно нырнула обратно в мешок.',
+        tip: 'Нажми на ёлку',
+        scene: { ...CH24,
+          cast: { bip: { x: 300, face: 'happy', beams: true }, iskorka: { x: 315, y: 470, face: 'happy', glow: .8 } } } },
+      { text: 'Динь-Дон приставил к ёлке свою лестницу — длинную-длинную и широкую, как горка. Так высоко Сияне самой не подняться. — Повезёшь её ты, — сказал папа Бипу. Бип посмотрел вверх. Высоко! Но он вспомнил ледяной мост: до первого фонарика, до второго…',
+        tip: 'Нажми на ёлку', ask: 'Сколько ступенек у лестницы?',
+        scene: { ...CH24,
+          cast: { bip: { x: 400, face: 'brave' }, iskorka: { x: 415, y: 470, face: 'happy', glow: .8 } } } },
+      { text: 'Ступенька. Ещё ступенька. Ещё. Внизу все затаили дыхание. И вот — макушка! Сияна поднялась на самый верх… и вспыхнула! Ёлка засверкала тысячей огней, и весь город засиял разом.',
+        tip: 'Нажми на ёлку — пусть мигает',
+        scene: { ...CH24, treeDark: false,
+          cast: { bip: { x: 400, face: 'surprised' }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
+      { text: '— Спасибо, Бип! — сказала Сияна с самой макушки. — Я долетела! Ну… доехала. А Бип загудел. Громко. На всю площадь. — БИ-БИ-И-И-И! Так громко он не гудел ещё никогда.',
+        tip: 'Нажми на Бипа — пусть загудит!',
+        scene: { ...CH24, treeDark: false,
+          cast: { bip: { x: 330, face: 'brave', beams: true }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
+      { text: 'Ему в ответ загудели все машинки Огонькова. А на макушке Большой ёлки одна звёздочка мигала ярче всех: миг-миг. С Рождеством!',
+        tip: 'Нажми на ёлку',
+        scene: { ...CH24, treeDark: false, snow: 'light',
+          cast: { bip: { x: 330, face: 'happy', beams: true }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
+    ],
   },
-  // КОНЕЦ ГЛАВ 4–24
+
   25: {
     title: 'Рождественское утро',
     party: 'xmas',
     pages: [
-      {
-        text: 'Рождественское утро! Над Огоньковом встало розовое солнышко, и снег заблестел, как сахар. Бип проснулся раньше всех и тихонько выкатился на площадь.',
-        tip: 'Нажми на ёлку',
-        ask: 'Что видно на площади?',
-        scene: { set: 'town', sky: 'sunset', seed: 30, snow: 'light', garland: 300, tree: [600, 560, 1.25, false], windows: true, birds: [[360, 300]],
-          cast: { iskorka: { x: 600, y: 300, face: 'sleepy', glow: .6 }, bip: { x: 300, face: 'happy', beams: true }, puppy: { x: 1080, y: 520, peek: true, scale: .85 } } },
-      },
-      {
-        text: 'Под Большой ёлкой стояли подарки — большие и маленькие, в полоску и в горошек. А на каждом блестела крошечная звёздочка. Кто же их принёс?',
-        tip: 'Открой подарки',
-        ask: 'Как ты думаешь, кто принёс подарки?',
-        scene: { set: 'town', sky: 'sunset', seed: 31, snow: 'light', garland: 300, tree: [600, 560, 1.25, false], windows: true, gifts: [[470, 606], [520, 612], [690, 610], [740, 604], [600, 624]],
-          cast: { iskorka: { x: 600, y: 300, face: 'happy', glow: .7 }, bip: { x: 260, face: 'surprised' } } },
-      },
-      {
-        text: 'Проснулись мама Капелька и папа Буран, примчались Тыковка, Пыхтик, Динь-Дон и Пончик. — С Рождеством! — загудели все сразу. Би-би! Бу-у! Пых-пых! Динь-дон! Гав!',
-        tip: 'Нажми на всех по очереди',
-        find: { id: 'puppy', text: 'Где Пончик?' },
-        scene: { set: 'town', sky: 'blue', seed: 32, snow: 'light', garland: 300, tree: [600, 540, 1.1, false], windows: true, gifts: [[520, 600], [690, 602]], balloons: [[430, 380, '#ff8fa8'], [780, 360, '#8fd0ff']],
-          cast: { iskorka: { x: 600, y: 318, face: 'happy', glow: .7 }, papa: { x: 1080, face: 'happy', flip: true, scale: .85 }, fara: { x: 860, face: 'happy', flip: true }, ryzhik: { x: 150, face: 'happy', scale: .75 }, bip: { x: 360, face: 'happy' }, puppy: { x: 610, y: 640, scale: .8 } } },
-      },
-      {
-        text: 'А на самой макушке Большой ёлки сияла Сияна. Она мигнула: миг-миг. Бип улыбнулся и мигнул в ответ.',
-        tip: 'Нажми на Сияну на ёлке',
-        find: { id: 'iskorka', text: 'Найди Сияну' },
-        scene: { set: 'town', sky: 'blue', seed: 33, snow: 'light', garland: 300, tree: [600, 560, 1.2, false], windows: true, gifts: [[520, 604], [690, 606]], tapAction: { bip: 'blink' },
-          cast: { bip: { x: 360, face: 'happy', beams: true }, fara: { x: 900, face: 'happy', flip: true }, iskorka: { x: 600, y: 306, face: 'happy', glow: .9 }, puppy: { x: 1100, y: 520, peek: true, scale: .8 } } },
-      },
+      { text: 'Рождественское утро! Над Огоньковом встало розовое солнышко, и снег заблестел, как сахар. Бип проснулся раньше всех и тихонько выкатился на площадь.',
+        tip: 'Нажми на ёлку', find: { id: 'puppy', text: 'Кто спрятался за домиком?' }, ask: 'Что видно на площади?',
+        scene: { ...CH25, sky: 'sunset', birds: [[360, 300]],
+          cast: { iskorka: { x: 600, y: 300, face: 'sleepy', glow: .6 }, bip: { x: 300, face: 'happy', beams: true }, puppy: { x: 1080, y: 520, peek: true, scale: .85 } } } },
+      { text: 'Под Большой ёлкой стояли подарки — большие и маленькие, в полоску и в горошек. А на каждом блестела крошечная звёздочка. Кто же их принёс?',
+        tip: 'Открой подарки', ask: 'Как ты думаешь, кто принёс подарки?',
+        scene: { ...CH25, sky: 'sunset', birds: [[360, 300]], gifts: [[470, 606], [520, 612], [690, 610], [740, 604], [600, 624]],
+          cast: { iskorka: { x: 600, y: 300, face: 'happy', glow: .7 }, bip: { x: 300, face: 'surprised' }, puppy: { x: 1080, y: 520, peek: true, scale: .85 } } } },
+      { text: 'Проснулись мама Капелька и папа Буран, примчались Тыковка, Пыхтик, Динь-Дон и Пончик. — С Рождеством! — загудели все сразу. Би-би! Бу-у! Пых-пых! Динь-дон! Гав!',
+        tip: 'Нажми на всех по очереди', find: { id: 'puppy', text: 'Где Пончик?' },
+        scene: { ...CH25, sky: 'blue', birds: [[360, 300]], gifts: [[470, 606], [520, 612], [690, 610], [740, 604], [600, 624]], balloons: [[430, 380, '#ff8fa8'], [780, 360, '#8fd0ff']],
+          cast: { iskorka: { x: 600, y: 300, face: 'happy', glow: .7 }, ryzhik: { x: 120, face: 'happy', scale: .7 }, bip: { x: 300, face: 'happy' }, fara: { x: 860, face: 'happy', flip: true, scale: .85 }, papa: { x: 1080, face: 'happy', flip: true, scale: .8 }, puppy: { x: 610, y: 660, scale: .8 } } } },
+      { text: 'А на самой макушке Большой ёлки сияла Сияна. Она мигнула: миг-миг. Бип улыбнулся и мигнул в ответ.',
+        tip: 'Нажми на Сияну на ёлке', find: { id: 'iskorka', text: 'Найди Сияну' },
+        scene: { ...CH25, sky: 'blue', birds: [[360, 300]], gifts: [[470, 606], [520, 612], [690, 610], [740, 604], [600, 624]], balloons: [[430, 380, '#ff8fa8'], [780, 360, '#8fd0ff']], tapAction: { bip: 'blink' },
+          cast: { iskorka: { x: 600, y: 300, face: 'happy', glow: .9 }, ryzhik: { x: 120, face: 'happy', scale: .7 }, bip: { x: 300, face: 'happy', beams: true }, fara: { x: 860, face: 'happy', flip: true, scale: .85 }, papa: { x: 1080, face: 'happy', flip: true, scale: .8 }, puppy: { x: 610, y: 660, scale: .8 } } } },
     ],
   },
 };

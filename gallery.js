@@ -288,14 +288,14 @@ save('24-treetop','Сияна на макушке Большой ёлки, Би�
   line('M-20 528Q189 444 340 502T687 520Q817 515 979 491','#a7c0d6',28)+
   [[52,466,.85],[239,458,.88],[329,455,.71],[706,480,.72],[759,447,.73],[913,492,.98]].map(a=>lamp(...a)).join('')+
   [[86,426,.39],[256,417,.28],[335,432,.43],[816,451,.50],[931,460,.70]].map(a=>fir(...a,'dark')).join('')+
-  glow(561,414,248,115)+touch('tree',tree(562,471,.99),562,330)+
+  (state.part>=2 ? glow(561,414,248,115)+touch('tree',tree(562,471,.99),562,330) : touch('tree','<g style="filter:brightness(.55) saturate(.55)">'+tree(562,471,.99)+'</g>',562,330))+
   [[443,469,.8],[488,482,1.1],[536,476,.5],[625,482,.8],[680,470,.62]].map(([x,y,s],i)=>
     el(x,y,21*s,3.2*s,['#f4ce9b73','#a7dcc7a6','#f0bd97a8','#eaa6a27a','#bdd5f48d'][i])
   ).join('')+
   (state.part===2 ? line('M341 456L516 130M360 464L535 137','#77655b',6)+
   Array.from({length:19},(_,i)=>line(`M${344+i*9.1} ${451-i*17}l18 8`,i%4===0?'#f0ca8e':'#bf9e86',4)).join('')+
   car(466,249,.73,'bip',{angle:-57,beam:state.face!=='sleepy',number:state.age,face:state.face}) : car(410+state.part*18,510,1.05,'bip',{beam:state.face!=='sleepy',number:state.age,face:state.face}))+
-  star(562,88,1.91)+dust(580,87,1.6,120)+
+  (state.part>=2 ? star(562,88,1.91)+dust(580,87,1.6,120) : '')+
   [[562,75,81],[513,41,28],[621,67,24],[568,143,17],[430,167,9],[646,120,12],[486,119,14],[704,225,16],[384,99,12],[273,152,16]].map(([x,y,s])=>glow(x,y,s,s)+glint(x,y,.23+s/80)).join('')+
   [[303,499,.96,'fire'],[449,525,.77,'mom'],[533,532,.63,'dad'],[629,530,.71,'van'],[731,494,.65,'truck'],[787,521,.73,'bus'],[170,509,.69,'gold'],[100,523,.56,'van'],[877,531,.64,'mom']].map(a=>car(...a,{beam:true})).join('')+
   pup(663,526,.49)+gifts(606,489,.61)+gifts(575,498,.50,'#a996c3')+gifts(533,484,.52,'#c4936f')+touch('wimmel',gifts(616,502,.41,'#8dada1'),616,491,15)+birds([[129,310,.65]])+sparkleField
@@ -341,15 +341,11 @@ function shot(name, state = {}) {
 
 function page(chapter, part, cfg) {
   let name, find;
-  if (chapter === 2 && (part === 1 || part === 2)) {
-    name = '02-first-blink';
-    find = part === 2 ? { id:'wimmel', text:'Найди заячьи уши за сугробом' } : null;
-  } else if (chapter === 5) {
+  // Одна картинка на главу (её просьба 2026-11-29): картина берётся только если покрывает главу целиком.
+  if (chapter === 5) {
     name = '05-traffic';
     find = { id:'wimmel', text:'Найди варежку в снегу' };
-  } else if (chapter === 15 && cfg.set === 'barn') {
-    name = '15-barn';
-  } else if (chapter === 24 && part >= 2) {
+  } else if (chapter === 24) {
     name = '24-treetop';
     find = { id:'wimmel', text:'Найди подарок с зелёной лентой' };
   } else if (chapter === 'bday') {

@@ -1013,8 +1013,22 @@
     const arm = a => `<g transform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="-15" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-4,-9 L0,-6 L4,-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
     return `<g class="tap minif" data-id="minif" transform="translate(${x},${y})"><circle r="30" fill="#000" opacity="0"/><g class="minib" style="animation-delay:${-i * .7}s">${[0, 60, 120, 180, 240, 300].map(arm).join('')}<circle r="3.5" fill="#fff"/></g></g>`;
   }
+  // Сарайчик с сеном у ярмарки (глава 15): та же картинка, тихий угол сбоку.
+  function shed([x, b]) {
+    const planks = [-60, -20, 20, 60].map(dx => `<rect x="${dx - 2}" y="-116" width="4" height="116" fill="#6e4636" opacity=".45"/>`).join('');
+    const hay = Array.from({ length: 14 }, (_, i) => `<path d="M${-34 + i * 5},${-6 - (i % 4) * 7} l${8 - (i % 3) * 5},-12" stroke="${['#ffd38d', '#c08a4e', '#f2c46f'][i % 3]}" stroke-width="2.4" stroke-linecap="round"/>`).join('');
+    return `<g class="shed" transform="translate(${x},${b})">
+      <ellipse cx="0" cy="4" rx="118" ry="14" fill="#334b6d" opacity=".25"/>
+      <path d="M-95,0 L-95,-118 L0,-172 L95,-118 L95,0 Z" fill="#a06f58"/>${planks}
+      <path d="M-112,-114 L0,-184 L112,-114 L100,-104 L0,-166 L-100,-104 Z" fill="#f6f8ff"/>
+      <rect x="-46" y="-96" width="92" height="96" rx="8" fill="#3b2a35"/>
+      <path d="M-44,0 Q-34,-52 0,-58 Q34,-52 44,0 Z" fill="#e3ae66"/>${hay}
+      <rect x="-56" y="-100" width="10" height="100" fill="#7d5443"/><rect x="46" y="-100" width="10" height="100" fill="#7d5443"/>
+      <circle cx="0" cy="-138" r="15" fill="#ffe9a8" opacity=".9"/></g>`;
+  }
   function props(cfg) {
     let s = '';
+    if (cfg.shed) s += shed(cfg.shed);
     if (cfg.sideStreet) s += sideStreet(cfg.sideStreet);
     (cfg.shops || []).forEach(sh => { s += shopFront(sh); });
     if (cfg.branchTree) s += branchTree(cfg.branchTree);
