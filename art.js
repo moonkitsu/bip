@@ -1,0 +1,380 @@
+// Декорации для глав. Координаты рисунка — 960 × 560.
+(() => {
+const grad = (id, a, b, x2 = '0', y2 = '1') => `<linearGradient id="${id}" x2="${x2}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const radial = (id, color) => `<radialGradient id="${id}"><stop stop-color="${color}" stop-opacity=".8"/><stop offset=".5" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+const g = (x, y, s, body, angle = 0) => `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${s})">${body}</g>`;
+const el = (x,y,rx,ry,fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+const c = (x,y,r,fill) => el(x,y,r,r,fill);
+const r = (x,y,w,h,fill,rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+const p = (d, fill, stroke, width = 1, extra = '') => `<path d="${d}" fill="${fill}" ${stroke && fill === 'none' ? `stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${extra}/>`;
+const line = (d, stroke, width = 2, extra) => p(d, 'none', stroke, width, extra);
+
+const glow = (x,y,rx,ry) => el(x,y,rx,ry,'url(#amber)');
+const bulbs = (x,y,n,dx,dy,colors = ['#ffcf7b','#a2e4d9','#fa939f','#b9b8f7']) => Array.from({length:n},(_,i)=>{
+  const py=y+Math.sin(i*Math.PI/(n-1))*dy;
+  return glow(x+i*dx,py,17,14)+c(x+i*dx,py,2.8,colors[i%colors.length]);
+}).join('');
+const fir = (x,y,s,mode='blue') => {
+  const soft=mode==='dark'?'#537398':mode==='warm'?'#b4d6cb':'#c1d8e8';
+  const deep=mode==='dark'?'#163a59':mode==='warm'?'#205950':'#265879';
+  const mid=mode==='dark'?'#325d83':mode==='warm'?'#488775':'#5b8ea8';
+  return g(x,y,s,el(1,-1,64,16,'url(#shade)')+
+    p('M-4 -43H8L11 1L-8 2Z','#5d5051')+
+    p('M1 -132Q11 -102 37 -84Q38 -80 26 -77Q37 -58 52 -48Q54 -44 42 -42Q48 -26 62 -17Q68 -11 52 -8Q4 10 -58 -10Q-64 -12 -56 -21Q-42 -31 -40 -43Q-55 -45 -53 -51Q-35 -65 -29 -79Q-41 -81 -37 -88Q-12 -102 1 -132Z',deep)+
+    p('M1 -132Q-1 -104 -12 -82Q-9 -80 -6 -82Q-14 -62 -20 -52Q-13 -51 -12 -53Q-17 -28 -28 -14Q-11 -7 8 -8Q-9 -22 3 -40Q1 -45 3 -48Q11 -72 9 -80Q14 -100 1 -132Z',mid)+
+    p('M1 -132Q13 -107 28 -94Q35 -89 36 -85Q18 -78 7 -84Q-4 -84 -12 -83Q-28 -78 -38 -83Q-35 -88 -28 -93Q-9 -111 1 -132Z',soft)+
+    p('M-23 -72Q-9 -63 6 -68Q23 -72 37 -66Q46 -58 51 -51Q43 -44 29 -46Q15 -47 4 -42Q-13 -37 -24 -45Q-42 -42 -51 -49Q-37 -58 -23 -72Z',soft)+
+    p('M-43 -34Q-23 -27 -15 -29Q-4 -34 11 -33Q31 -36 43 -30Q52 -21 61 -17Q56 -9 40 -13Q27 -12 17 -10Q3 -6 -12 -12Q-25 -8 -36 -12Q-46 -9 -55 -15Q-57 -18 -43 -34Z',soft));
+};
+
+const tracks = (d,color='#91abc955',w=3) => line(d,color,w,'stroke-dasharray="4 6"');
+const bird = (x,y,s) => g(x,y,s,line('M-2 7L-3 11M3 7L5 11','#413852')+p('M-7 1L-16 -2L-12 6L-5 6Z','#4b4573')+el(0,2,8,6,'#fa8275')+c(5,-2,5,'#3a466c')+c(7,-3,1,'#fff5da')+p('M9 -2L14 0L9 1Z','#fbd28e'));
+const snowman = (x,y,s)=>g(x,y,s,el(0,1,23,5,'#8292b46c')+c(0,-14,16,'#e9e5f2')+c(1,-35,11,'#f4eff2')+
+  p('M-10 -29Q5 -26 13 -32L11 -25Q4 -21 -9 -25Z','#c16e87')+p('M-8 -28L-16 -22L-9 -18L-4 -27Z','#d190a0')+
+  c(-3,-38,1.4,'#4c456e')+c(5,-38,1.4,'#4c456e')+p('M1 -35L13 -33L3 -32Z','#e7905e')+
+  c(0,-19,1.6,'#70688a')+c(0,-13,1.6,'#70688a')+line('M-13 -19l-14 -10m6 5l-2 -7m36 13l15 -10m-8 5l3 -8','#706075',2));
+const postbox = (x,y,s)=>g(x,y,s,el(0,1,12,4,'#7a82a95a')+line('M0 -2v-18','#665275',4)+p('M-11 -17v-16q11 -8 22 0v16Z','#ac5f81')+p('M-8 -33q10 -4 17 0v5H-8Z','#da8798')+line('M-6 -26H7','#684760',1.5)+p('M-12 -33q11 -8 23 0q-9 1 -17 0Z','#e2e2f1'));
+const mitten = (x,y,s,angle=0)=>g(x,y,s,p('M-8 4q-4 -7 1 -11q3 -3 6 0l1 5l4 -4q4 -2 5 3l-4 9q-7 2 -13 -2Z','#d387a0','#936381',.9)+line('M-7 6L4 7','#f5d0b2',2),angle);
+
+const windowPanes = (x,y,w,h,lit=true) => `<g class="art-windowframe">
+  <g class="art-window-splash">${glow(x+w*.45,y+h*.47,w*1.6,h*1.28)}</g>
+  <rect class="art-window win ${lit?'on':''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="1"/>
+  ${r(x+w*.48,y,w*.105,h,'#815f5c',.4)+r(x,y+h*.49,w,h*.085,'#815f5c',.4)+r(x-2,y+h,w+4,2.15,'#697984',.5)}
+</g>`;
+const house = (x,y,s,wall,roof,kind=0,lit=true) => {
+  const tall=kind===2;
+  const facade=tall?'M-36 -71L37 -69V0L-36 0Z':'M-40 -65L39 -65V0L-40 0Z';
+  const side=tall?'M37 -69L60 -83V-16L37 0Z':'M39 -65L63 -78V-15L39 0Z';
+  const roofSilhouettes = [
+    ['M-47 -61L-5 -113L47 -63Z','M-5 -113L19 -126L72 -78L47 -63Z','M-48 -60L-6 -114L19 -127Q30 -116 37 -107L72 -78L64 -76L47 -83L18 -118L-5 -104L-24 -80L-42 -61Z'],
+    ['M-47 -66L-35 -98L34 -98L47 -66Z','M34 -98L57 -113L70 -80L47 -66Z','M-38 -100L55 -115L60 -107L32 -94Q2 -90 -40 -92Z'],
+    ['M-45 -70Q-10 -87 0 -126Q10 -87 44 -70Z','M0 -126L19 -131Q31 -95 66 -84L44 -70Q10 -87 0 -126Z','M0 -126L19 -132Q25 -114 33 -105L20 -109L12 -121L7 -117L-5 -105Q-4 -119 0 -126Z'],
+  ];
+  const [frontRoof,sideRoof,snowRoof]=roofSilhouettes[kind];
+  return g(x,y,s,el(8,-2,75,18,'url(#shade)')+
+    (lit?glow(-21,-4,29,11)+glow(31,-4,32,10):'')+
+    p(side,'#294657')+p(facade,wall)+p(facade,'url(#wallShade)')+
+    p('M24 -92L35 -98L44 -96L44 -77L27 -74Z','#665d68')+p('M24 -92L35 -98L44 -96L35 -91Z','#d9e5ef')+
+    p(sideRoof,roof)+p(sideRoof,'url(#roofShade)')+p(frontRoof,roof)+p(snowRoof,'url(#snowRoof)')+
+    (kind===0?windowPanes(-10,-79,13,14,lit):tall?c(0,-53,8.7,'#667c83')+c(0,-53,5.7,lit?'#e5c491':'#3e596a')+p('M-1 -57L0 -53L4 -51L1 -52Z','#66524e'):'')+
+    windowPanes(-29,-48,13,17,lit)+windowPanes(16,-47,13,17,lit)+
+    p('M44 -53L55 -59V-44L44 -38Z',lit?'#dca66f':'#365267')+p('M44 -47L55 -53V-51L44 -45Z',lit?'#9e785f':'#244457')+
+    p('M-11 0V-20Q-1 -27 10 -19V0Z','#304d60')+r(2,-12,1.5,1.8,lit?'#dcb88b':'#8393a1')+
+    (kind===1?p('M-36 -28H36L43 -17H-43Z','#9d6670')+p('M-27 -28H-19L-21 -17H-32ZM-8 -28H0V-17H-10ZM11 -28H20L24 -17H14ZM30 -28H36L43 -17H34Z','#d8af99'):windowPanes(-28,-24,11,11,lit))+
+    p('M-45 -1Q-31 -6 -19 -3L-5 0H-42ZM14 0Q30 -7 41 -2L62 -15L61 -11L46 1Q30 5 14 0Z','#d6e6f1'));
+};
+
+const gifts=(x,y,s,a='#d28f7b',b='#ebc996')=>g(x,y,s,
+  el(7,-1,42,12,'url(#shade)')+
+  p('M-24 -31L12 -24V1L-24 -7Z',a)+p('M12 -24L31 -34V-9L12 1Z',a)+p('M12 -24L31 -34V-9L12 1Z','#533c5055')+
+  p('M-24 -31L-4 -41L31 -34L12 -24Z',a)+p('M-24 -31L-4 -41L31 -34L12 -24Z','#f6d7a95c')+
+  p('M-9 -28L-3 -27V-3L-9 -4ZM22 -29L27 -32V-7L22 -4ZM-9 -28L10 -38L16 -37L-3 -27ZM-14 -36L22 -29L27 -32L-9 -38Z',b)+
+  p('M5 -32C-10 -36 -9 -50 -1 -45Q8 -43 7 -32C12 -44 25 -46 23 -39Q22 -32 7 -31Q18 -27 18 -22Q11 -30 6 -30L-1 -23L0 -29Z','#ba7465')+
+  p('M6 -34Q-2 -47 -4 -42Q-3 -35 6 -34ZM9 -34Q20 -40 19 -42Q14 -43 9 -34Z','#e9a385')
+);
+
+const night = '#26476e';
+const snow = '#e4eff6';
+const teal = '#538c82';
+const lilac = '#a192ba';
+const pink = '#cb92a1';
+const amber = '#e9b775';
+const darkRoof = '#4c6286';
+const ceil = (x,y,rx,ry) => el(x,y,rx,ry,'url(#artShade)');
+const sprite = (id, body, className = '') => `<g class="tap ${className}" data-id="${id}">${body}</g>`;
+const houseTap = (x,y,s,wall,roof,kind,lit) => sprite('house', house(x,y,s,wall,roof,kind,lit));
+const backdrop = body => `<g transform="scale(1.25)">${body}</g>`;
+const windows = (cfg)=> cfg.windows !== false;
+const houses = (list,lit=true)=>list.map(args=>houseTap(...args,lit)).join('');
+const trees = (list)=>list.map(args=>fir(...args)).join('');
+
+function defs() {
+  return `
+    ${grad('gold','#fff1af','#dfa359','1','.94')}${grad('window','#ffe4a3','#e0a265','1','1')}
+    ${grad('snowRoof','#edf1f4','#a5c1df','1','1')}${grad('wallShade','#6b5e6500','#243a4655','1','1')}
+    ${grad('roofShade','#263e4355','#183241bb','1','1')}
+    ${grad('chapterSnow','#b7d0e6','#f2f7fb')}${grad('woodFloor','#a27667','#654a56','1','1')}
+    ${grad('roomWall','#3a425c','#806161','.8','1')}${grad('tunnel','#16243e','#3d5c87','1','0')}
+    ${grad('chapterFir','#19584d','#5a9c83')}
+    ${grad('summerGrass','#a3caa8','#6baf97')}${grad('roomWindow','#2f577e','#799bc0','0','1')}
+    ${radial('amber','#ffd17d')}
+    <radialGradient id="shade"><stop stop-color="#1b3048" stop-opacity=".43"/><stop offset="1" stop-color="#20374e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="artShade"><stop stop-color="#253954" stop-opacity=".39"/><stop offset="1" stop-color="#253954" stop-opacity="0"/></radialGradient>
+    <pattern id="storybookTexture" x="0" y="0" width="133" height="109" patternUnits="userSpaceOnUse">
+      ${Array.from({length:390},(_,i)=>c((i*51.388)%133,(i*31.79313 + i*i*.021)%109,.28+(i%4)*.12,i%3?'#fff1d1':'#274265')).join('')}
+    </pattern>`;
+}
+function snowField({ridge=337, hue='#93b0cc', path=false, near=416} = {}) {
+  const hills = p(`M-45 ${ridge+50}Q59 ${ridge-50} 189 ${ridge+5}T414 ${ridge-5}Q589 ${ridge-57} 730 ${ridge+3}T1006 ${ridge-42}V562H-45Z`,hue);
+  const field = p(`M-45 ${near}Q169 ${near-71} 330 ${near-22}T650 ${near-29}Q813 ${near-78} 1002 ${near-32}V590H-45Z`,'url(#chapterSnow)');
+  const track = line('M-55 495Q195 410 374 477T698 459Q812 423 1018 459','#aec6dd',26)
+    + line('M-55 495Q195 410 374 477T698 459Q812 423 1018 459','#d7e5f1',17);
+  return hills + field + (path?track:'');
+}
+function forest(seed, {base=373, scale=1, n=14, left=36, right=925, dark=false}={}) {
+  const list = Array.from({length:n},(_,i)=>{
+    const x=left+(right-left)*i/(n-1);
+    const mix=((i*17+seed*7)%21)/21;
+    return [x,base+Math.sin(i*.79+seed)*21+mix*16,(.30+mix*.50)*scale,dark?'dark':'blue'];
+  });
+  return trees(list);
+}
+function hillLine(seed, depth) {
+  return Array.from({length:7},(_,i)=>{
+    const x=i*145+35,y=314+Math.sin(i+seed)*25;
+    return p(`M${x-152} 385Q${x-80} ${y-39} ${x} ${y}Q${x+60} ${y+26} ${x+157} 363L${x+155} 417H${x-152}Z`,depth);
+  }).join('');
+}
+function door(x,y,s,lit=true) {
+  return g(x,y,s,houseTap(0,0,1.55,'#8aabc0','#526c8d',0,lit)
+    + (lit?glow(-3,-26,69,45):'')
+    + sprite('house',p('M-45 0V-55Q-43 -62 -35 -62H30Q40 -62 42 -54V0Z','#385873')
+    + p('M-36 0V-52Q-35 -54 -31 -54H28Q33 -54 33 -50V0Z',lit?'url(#window)':'#51718d')
+    + (lit?p('M-35 1H33L76 22Q0 47 -84 26Z','#ffe3a668'):'')
+    + r(-43,-63,85,7,'#cbdce9',2)));
+}
+function cup(x,y,s,fill=amber) {
+  return g(x,y,s,ceil(0,0,20,5)+r(-12,-17,22,19,fill,5)+el(-1,-17,11,4,'#f7e3b9')+
+    el(-1,-17,8,2.8,'#765552')+p('M9 -14C25 -17 24 0 8 -3V-7C17 -5 18 -14 9 -11Z',fill));
+}
+function bootTracks(d) { return tracks(d,'#829ab488',2.5); }
+function lantern(x,y,s,lit) {
+  return g(x,y,s,sprite('lamp',
+    el(3,1,12,3,'#49698b59')+r(-2,-52,4,54,'#4d6082',2)
+    + `<circle class="lampglow" cx="0" cy="-57" r="35" fill="url(#amber)"/>`
+    + p('M-10 -63H10L7 -50H-7Z','#d0b38d')+p('M-7 -61H7L5 -52H-5Z','#ffe0a7')
+    + p('M-12 -63L0 -73L12 -63Z','#435978'),`lamp ${lit?'on':''}`));
+}
+function sign(x,y,text,fill='#547e92',w=83) {
+  return g(x,y,1,r(-2,-7,4,55,'#6a5a63',2)+r(-w/2,-24,w,23,fill,5)
+    + `<text y="-8" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#fff4de">${text}</text>`);
+}
+function fence(x,y,n,s=1) {
+  return g(x,y,s,r(0,-20,(n-1)*18,4,'#768da8',2)+r(0,-10,(n-1)*18,3,'#768da8',1)+
+    Array.from({length:n},(_,i)=>p(`M${i*18-2} 0V-27L${i*18+2} -31L${i*18+5} -27V0Z`,'#a7b9ce')).join(''));
+}
+function mountains(day) {
+  return p('M-70 380L106 223L167 263L244 171L364 271L502 157L669 294L750 188L873 286L987 221V500H-70Z','#52759a')
+    + p('M179 228L244 171L312 226L268 217L249 206L227 218ZM438 208L502 157L575 220L532 210L511 193L480 214ZM700 237L750 188L817 247L771 230L750 220L731 231Z','#9dbdd7')
+    + (day?p('M235 333Q497 272 691 322T998 326V445H234Z','#a9c5d9'):'');
+}
+function doorway(x,y,w,h) {
+  return r(x-10,y-11,w+24,h+20,'#353447',3)+r(x,y,w,h,'url(#roomWindow)',2)+
+    p(`M${x} ${y}l${w*.35} 12v${h-25}l${-w*.35} 13Z`,'#826459')+
+    r(x+w*.27,y+h*.52,5,4,'#dbc089',2);
+}
+function lighting(x,y) {
+  return sprite('walllamp', `<g class="lampglow">${glow(x,y+30,114,118)}</g>`
+    + r(x-1,0,2,y-7,'#5a4853')+p(`M${x-23} ${y}Q${x} ${y-29} ${x+23} ${y}Z`,'#816352')+el(x,y,22,3,'#ffe5a7'),'walllamp');
+}
+function interior(kind,conf) {
+  const barn=kind==='barn';
+  const doorX=barn?655:742;
+  let out = r(-50,-200,1060,820,'url(#roomWall)')
+    + p('M-50 381L1010 348V574H-50Z','url(#woodFloor)')
+    + Array.from({length:8},(_,i)=>p(`M-50 ${405+i*25}L1010 ${370+i*24}v2L-50 ${408+i*25}Z`,'#5c4b5659')).join('')
+    + Array.from({length:11},(_,i)=>p(`M${i*92} -170L${i*92+5} -170L${i*88+20} 380L${i*88+17} 380Z`,'#34445c44')).join('')
+    + doorway(doorX,barn?103:141,barn?207:148,barn?277:161)
+    + (barn?p('M722 301Q784 277 852 304V377H722Z','#dbe9f1')+p('M729 242L792 191L850 241Z','#df8d93')+p('M735 242L792 195L802 243Z','#ffe1ae')+
+      line('M791 242V316','#f8d8b6',3)+bulbs(733,242,9,14,10):windowPanes(doorX+61,169,64,71,true))
+    + lighting(235,139)+r(294,276,144,8,'#563f4e',3);
+  if (kind==='garage') out += cup(361,273,.78,teal)+cup(395,276,.56,amber)+r(302,237,25,39,'#8cb9b5',7)+r(307,232,15,8,'#cbd3cb',3)+fence(80,429,5,1);
+  if (kind==='bak') out += cup(315,275,.72,pink)+cup(354,275,.81,teal)+cup(402,275,.8,amber)+r(469,323,69,84,'#aa7e68',15)+p('M471 343H537V351H471ZM470 380H537V388H470Z','#cfac82');
+  if (kind==='strange') {
+    const giraffe = p('M409 371V324Q408 275 429 246L441 219L454 211L469 219L470 226L454 234L447 250Q432 290 438 326L469 330L466 371H458L456 343H429L424 371Z','#3b3b5d80');
+    const hanger = r(443,236,3,127,'#42435b',2)+p('M422 260Q445 233 468 259L463 264Q443 244 426 264Z','#42435b');
+    out += conf.giraffe===false ? hanger : giraffe+p('M447 216L445 205L447 200L450 213ZM456 213L457 202L460 200L460 214Z','#3b3b5d80');
+  }
+  if (barn) {
+    out += p('M-50 492Q88 413 201 446Q280 409 388 511Q279 558 -50 550Z','#c9955e');
+    out += Array.from({length:47},(_,i)=>line(`M${(i*31)%356-22} ${464+(i*29)%72}l15 -8`,['#edc17d','#a7744f','#e5ac6b'][i%3],1.4)).join('');
+  }
+  return out;
+}
+const tree = (x,y,s,lit)=>g(x,y,s,
+  el(0,5,155,21,'#3139524d')+r(-11,-45,22,55,'#685173',3)+
+  p('M0 -384Q13 -332 68 -296L45 -294Q61 -266 99 -244L75 -241Q101 -195 124 -187L95 -183Q109 -144 141 -131L113 -125Q130 -89 159 -76L132 -69Q149 -39 175 -20Q84 11 0 -5Q-89 8 -164 -22Q-138 -42 -122 -77L-143 -85Q-119 -107 -108 -137L-127 -145Q-91 -169 -83 -201L-105 -204Q-73 -224 -64 -253L-84 -257Q-47 -283 -38 -308L-60 -309Q-15 -344 0 -384Z','url(#chapterFir)')+
+  p('M0 -383Q-3 -334 -26 -314L-9 -314Q-23 -285 -45 -269L-20 -269Q-37 -242 -59 -226L-32 -226Q-48 -199 -77 -181L-54 -179Q-72 -151 -95 -134L-68 -134Q-81 -111 -108 -94L-81 -88Q-91 -60 -124 -49L-89 -42L-116 -17L-56 -11L-24 -22Q-31 -42 -7 -56Q-24 -56 -29 -62Q-15 -88 -3 -96Q-15 -104 -13 -115Q6 -141 3 -154Q-13 -159 -3 -172Q13 -205 7 -215Q4 -229 15 -260Q6 -291 11 -318Z','#58a184')+
+  p('M-5 -362Q7 -344 26 -327Q-2 -335 -41 -314Q-16 -338 -5 -362ZM-31 -293Q10 -293 40 -292L55 -281Q18 -276 1 -282Q-18 -273 -67 -263ZM-63 -233Q-15 -224 10 -235Q35 -238 75 -229L89 -216Q41 -214 9 -220Q-15 -207 -44 -215L-90 -206ZM-78 -175Q-38 -172 -7 -183Q33 -176 94 -171L112 -154Q78 -151 62 -158Q11 -149 -9 -158Q-44 -149 -65 -156L-109 -146ZM-109 -110Q-77 -103 -55 -113Q-20 -118 1 -107Q44 -111 65 -119Q94 -114 116 -102L143 -83Q110 -86 91 -91Q56 -78 33 -89Q9 -82 -15 -92Q-68 -92 -79 -85L-135 -85ZM-123 -61Q-99 -58 -76 -66Q-41 -62 -14 -58Q18 -68 55 -60Q100 -62 128 -59L154 -36Q127 -44 105 -41Q69 -30 41 -40Q11 -35 -10 -45Q-55 -38 -75 -47Q-107 -35 -146 -38Z','#badbd6')+
+  (lit ? [[-38,-308,8,12,13],[-61,-247,9,15,16],[-86,-186,12,16,17],[-108,-126,14,17,19],[-139,-66,18,16,22]].map(
+    ([x0,y0,n,dx,dy],r)=>Array.from({length:n},(_,i)=>{
+      const xx=x0+i*dx, yy=y0+Math.sin(i*Math.PI/(n-1))*dy;
+      return `<circle cx="${xx}" cy="${yy}" class="tl" r="${3.7-r*.07}" fill="${['#ffcc72','#98dfcf','#f9989b','#b9c3f2'][(r+i)%4]}"/>`;
+    }).join('')).join('') : '')
+);
+
+function plaza(cfg,variant) {
+  const lit=windows(cfg);
+  const setting=variant==='xmas'?'#9fb9d5':'#8ca9c7';
+  const positions = [[13,399,1.13,pink,darkRoof,1],[131,387,.98,'#7f9fbd','#51638a',0],[260,385,1.02,lilac,'#475b81',2],[362,370,.66,'#cbaa9c','#6580a0',0],[711,382,.84,teal,'#4e6686',2],[798,395,1.10,'#bf8f9f','#52678e',0],[906,411,1.22,'#a786ad','#4c638b',1]];
+  return mountains(variant==='xmas')+snowField({hue:setting,near:417})+houses(positions,lit)
+    + p('M-30 473Q239 390 424 427Q614 458 987 437V601H-30Z','url(#chapterSnow)')
+    + (lit?glow(212,437,121,30)+glow(814,429,185,30):'')
+    + trees([[29,421,.75,'dark'],[302,414,.55,'dark'],[827,414,.64,'dark'],[923,451,.93,'dark']])
+    + postbox(292,407,.82)+sign(266,363,'Почта','#655e80',47)
+    + (variant==='arrival'?sprite('house',p('M-20 415V331Q44 222 126 330V380L100 378V336Q41 270 5 342V412Z','#6c839f')):'')
+    + bootTracks('M34 492q42 -33 137 -53m602 12q68 -21 106 -17');
+}
+function winterStreet(lit) {
+  return snowField({path:true})+forest(5,{base:352,n:12})+
+    houses([[75,361,1.25,'#ca9ca2','#566d92',0],[221,374,1.03,'#acc2d4','#536c91',1],
+      [784,366,1.04,pink,darkRoof,1],[907,388,1.19,'#b0a6c5','#556796',2]],lit)
+    + postbox(287,382,.91)+trees([[340,401,.5,'blue'],[690,394,.59,'blue'],[22,450,.89,'dark']])
+    + fence(806,418,6,.92);
+}
+function tunnel(cfg) {
+  const lit=cfg.tunnelLit;
+  return p('M-20 491V309Q126 112 353 205Q508 99 725 185Q865 119 980 220V526H-20Z','#6588ac')
+    + p('M-20 314Q126 112 353 205Q486 106 716 184Q646 185 592 211Q483 151 344 229Q201 185 -20 345Z','#bdd5e6')
+    + p('M397 469V340C397 210 688 198 702 338V473Z','#bccde0')
+    + p('M421 473V343C424 242 667 225 675 345V476Z','url(#tunnel)')
+    + (lit?dustLights(467,309)+dustLights(552,293)+dustLights(610,363):'')
+    + p('M-20 471Q211 423 394 464L421 475Q523 461 678 475Q808 441 985 472V590H-20Z','url(#chapterSnow)')
+    + trees([[51,487,1.45,'dark'],[162,458,.89,'blue'],[915,467,1.34,'dark']])
+    + lantern(383,453,.75,lit)+sign(737,448,'Туннель','#52728e',73);
+}
+function dustLights(x,y) {
+  return `<g class="spot">${el(x,y,23,12,'#dba5e370')}${el(x+12,y+8,16,8,'#b7e8ff70')}${el(x-14,y-13,18,9,'#ffe1a484')}</g>`;
+}
+function station(cfg) {
+  return snowField({path:true})+forest(8,{base:369})
+    + trees([[49,420,1.12,'dark'],[921,431,1.13,'dark']])
+    + g(678,420,2.1,houseTap(0,0,1,'#91bab7','#4d7892',1,windows(cfg)))
+    + sign(682,298,'Тёплый бак','#4f7286',114)
+    + r(164,336,199,12,'#d18082',6)+r(176,348,5,67,'#6e889e',2)+r(343,348,5,67,'#6e889e',2)
+    + [209,279].map(x=>r(x,366,31,53,'#bb7882',5)+r(x+5,372,21,12,'#ebecd9',2)+line(`M${x+25} 389q23 0 18 25`,'#6d7289',2)).join('')
+    + lantern(506,420,.83,true);
+}
+function carousel() {
+  const x=515;
+  return sprite('carousel',`<g class="spinner">${el(x,411,148,32,'#839ab9')}${el(x,403,145,25,'#d8a7a0')}
+    ${r(x-5,275,10,126,'#e9cba0',3)}
+    ${[-97,-53,53,97].map((dx,i)=>r(x+dx-1,279,3,102,'#f4d4a4',1)+el(x+dx,387+(i%2)*12,26,12,[teal,pink,lilac,amber][i])+c(x+dx+16,378+(i%2)*12,9,[teal,pink,lilac,amber][i])).join('')}
+    ${p('M362 287Q481 249 514 202Q553 254 672 287Q514 321 362 287Z','#d7868d')}
+    ${p('M365 287Q466 255 514 202Q494 251 457 293ZM514 202Q538 252 589 294H550Q527 255 514 202Z','#f8d297')}
+    ${bulbs(374,290,14,21,13)}${c(x,204,6,'#fff1be')}</g>`,'carousel');
+}
+function fair() {
+  return winterStreet(true) + carousel() +
+    g(283,418,.73,houseTap(0,0,1,'#c99a83','#607993',1,true))+g(746,426,.73,houseTap(0,0,1,'#90aba0','#607993',1,true))+
+    sign(252,365,'Пряники','#9b6d73',68)+sign(738,376,'Какао','#63878a',55)+
+    [0,1,2].map(i=>cup(718+i*17,415,.39,i%2?pink:amber)).join('')+lantern(802,445,.72,true);
+}
+function party() {
+  return p('M-50 318Q88 299 228 322Q345 249 466 312Q631 340 791 275Q882 277 1010 302V555H-50Z','url(#summerGrass)')
+    + p('M-20 410Q234 392 496 413Q723 403 989 389V570H-20Z','#d6c7ad')
+    + p('M-24 423L989 403V574H-24Z','#8094af')
+    + [65,219,389,588,777,918].map((x,i)=>line(`M${x} 430l${(i-2)*14} 140`,'#eddfc7',3)).join('')
+    + line('M-30 124Q466 284 989 78','#62718f',2)
+    + Array.from({length:20},(_,i)=>{const x=12+i*51,t=x/975,y=124*(1-t)**2+2*284*(1-t)*t+78*t*t;
+      return g(x,y,.98,p('M0 0H20L11 24Z',['#ef9da7','#ffd18a','#8ad4c4','#bbace4'][i%4]),(8-i)*2);
+    }).join('')
+    + [110,197,782,877,933].map((x,i)=>g(x,377-(i%3)*12,.95,ceil(0,0,35,8)+r(-3,-57,7,62,'#8b6b62',3)+c(-11,-58,21,'#70aa9b')+c(12,-60,25,'#88bca4')+c(1,-82,27,'#9bc6a3'))).join('')
+    + gifts(867,462,.53,pink)+gifts(80,486,.55,teal);
+}
+const route = [
+  null,
+  cfg => cfg.set==='room' ? interior('garage',cfg) : winterStreet(windows(cfg))+door(194,435,1.25,windows(cfg))+bootTracks('M148 498q50 -19 157 -16'),
+  cfg => snowField({ridge:338,near:453,path:cfg.set==='forest'})+forest(2,{dark:true,base:389,scale:1.23})+
+    trees([[110,540,2.25,'dark'],[933,501,1.82,'dark']])+bootTracks('M755 487q-23 -31 -6 -58'),
+  cfg => cfg.set==='mountains'?mountains(true)+snowField({path:true,near:454})+
+    houses([[632,352,.45,pink,darkRoof,0],[681,355,.54,lilac,darkRoof,2],[730,358,.44,teal,darkRoof,1]])+
+    trees([[878,444,1.04,'dark'],[89,488,.96,'blue']]):winterStreet(windows(cfg))+sign(177,345,'Пекарня','#a47180',74),
+  cfg => winterStreet(windows(cfg))+door(190,427,1.10,windows(cfg))+fence(704,398,6)+
+    cup(135,439,.8,teal)+postbox(366,418,.8),
+  cfg => snowField({ridge:336,near:410,path:true})+forest(5,{base:370,n:17})+
+    houses([[840,391,.97,pink,darkRoof,1],[942,405,.76,lilac,darkRoof,2]],true)+
+    snowman(750,438,.75)+mitten(662,438,.6,-16)+trees([[76,505,1.30,'dark'],[922,520,1.40,'dark']]),
+  cfg => cfg.set==='forest'?snowField({path:true,near:442})+forest(6,{base:403,dark:true})+trees([[98,488,1.67,'dark'],[876,484,1.57,'blue']]):tunnel(cfg),
+  () => mountains(false)+snowField({ridge:365,near:407,path:true})+forest(7,{base:372,scale:1.22})+
+    trees([[75,514,1.55,'dark'],[918,523,1.29,'dark']])+sign(863,405,'Перевал','#617697',72)+
+    p('M-20 485Q120 419 241 485Q146 503 -20 516Z','#edf6fb'),
+  cfg => cfg.set==='room'?interior('bak',cfg):station(cfg),
+  () => snowField({ridge:354,near:407})+forest(9,{base:380,n:16})+
+    trees([[16,528,2.05,'dark'],[947,526,1.76,'blue']])+bootTracks('M87 482q98 -17 205 23'),
+  () => snowField({ridge:352,near:407})+forest(10,{dark:false,base:372,n:16})+
+    trees([[159,449,1.2,'warm'],[871,446,1.28,'blue']])+mitten(256,452,.8,13)+bootTracks('M611 488q139 -10 221 -77'),
+  () => mountains(false)+snowField({ridge:359,near:417})+forest(11,{base:392,n:11})+
+    trees([[37,477,.94,'dark'],[924,482,1.37,'dark']])+p('M-22 451Q113 418 373 441L423 448L12 465Z','#759ac0'),
+  () => snowField({ridge:344,near:413,path:true})+forest(12,{base:383})+
+    trees([[185,474,1.35,'dark'],[855,470,1.18,'blue']])+lantern(736,427,.88,true)+
+    houseTap(867,389,.86,'#94a4c2','#4f6284',0,true),
+  cfg => winterStreet(windows(cfg))+sign(756,345,'Пекарня','#986776',69)+bootTracks('M210 470q42 -17 133 -15'),
+  cfg => snowField({ridge:355,near:404,hue:'#a1b8ce'})+forest(14,{base:382,dark:true})+
+    (cfg.snow==='heavy'?'':houses([[716,369,.43,pink,darkRoof,1],[759,370,.48,teal,darkRoof,0],[800,379,.50,lilac,darkRoof,2]],true))+
+    trees([[20,491,1.5,'blue'],[956,488,1.39,'blue']]),
+  cfg => cfg.set==='barn'?interior('barn',cfg):fair(),
+  cfg => interior('strange',cfg),
+  () => snowField({ridge:359,near:461,hue:'#7096b4'})+forest(17,{dark:true,base:435,scale:.72,n:9})+
+    trees([[86,503,1.22,'dark'],[958,508,1.48,'dark']]),
+  () => mountains(false)+snowField({ridge:349,near:434,path:true})+forest(18,{base:402,dark:true})+
+    trees([[45,492,1.42,'dark'],[935,509,1.64,'dark']])+gifts(905,459,.47,pink),
+  () => snowField({ridge:365,near:431,path:true})+forest(19,{base:409,n:15})+
+    trees([[70,494,1.62,'dark'],[931,515,1.69,'dark']])+bootTracks('M26 502Q139 505 255 454T410 438'),
+  () => mountains(true)+snowField({ridge:342,near:419})+forest(20,{base:399,n:13})+
+    trees([[35,488,1.29,'dark'],[942,503,1.42,'blue']])+sign(226,431,'Каток','#6885a6',57),
+  cfg => plaza(cfg,'arrival'),
+  cfg => plaza(cfg,'arrival'),
+  cfg => plaza(cfg,'square'),
+  cfg => plaza(cfg,'square'),
+  cfg => plaza(cfg,'xmas'),
+];
+
+function art(chapter,cfg) {
+  const inside = ['room','barn'].includes(cfg.set);
+  const render = chapter==='bday' ? party : route[chapter];
+  if (!render) return null;
+  const texture = r(0,0,960,560,'url(#storybookTexture)');
+  return backdrop(render(cfg)+`<g opacity="${inside?.20:.12}" pointer-events="none">${texture}</g>`);
+}
+const envelope = () => r(-15,-12,30,23,'#f4dfb7',3)+p('M-15 -10L0 2L15 -10L13 -11L0 -1L-13 -11Z','#c79687')+c(1,2,4,'#bd787c');
+const cookie = () => c(0,0,12,'#d49c68')+c(0,0,9,'#e5b77e')+[-5,0,5].map((x,i)=>c(x,i%2?4:-2,1.6,'#996959')).join('');
+const pocketLamp = () => r(-7,-12,14,24,'#55758f',4)+r(-9,-15,18,6,'#7392a7',2)+r(-7,-11,14,4,'#ffe6b3',2);
+const cone = () => el(0,4,6,9,'#976e5f')+[-4,0,3].map((x,i)=>el(x,-5+i*4,4.1,2.2,'#c19776')).join('');
+const bell = () => p('M-10 5Q-4 1 -5 -7Q0 -13 5 -7Q4 1 10 5Z','#f2c985')+
+  el(0,6,11,2.5,'#d59e66')+c(0,8,2.5,'#cb9b69');
+const bookmark = () => p('M-11 -14H11V12L0 7L-11 12Z','#bd829c')+
+  p('M-8 -4H8V-1H-8ZM-8 1H8V4H-8Z','#f0c69d');
+const hiddenObjects = {
+  1: ['Найди печенье', cookie, 466, 394],
+  2: ['Найди шишку', cone, 746, 472],
+  3: ['Найди письмо у пекарни', envelope, 126, 454],
+  4: ['Найди полосатую варежку', () => mitten(0,0,1), 774, 457],
+  5: ['Найди варежку у дороги', () => mitten(0,0,1), 678, 429],
+  6: ['Найди фонарик перед туннелем', pocketLamp, 422, 467],
+  7: ['Найди красную варежку в снегу', () => mitten(0,0,1), 819, 468],
+  8: ['Найди кружку с какао', () => cup(0,0,.83,pink), 314, 418],
+  9: ['Найди шишку после снежного вихря', cone, 799, 481],
+  10: ['Найди полосатую варежку', () => mitten(0,0,1,13), 271, 455],
+  11: ['Найди птичку у берега', () => bird(0,0,.98), 799, 394],
+  12: ['Найди птичку, которая услышала сирену', () => bird(0,0,.98), 727, 387],
+  13: ['Найди печенье у пекарни', cookie, 814, 426],
+  14: ['Найди варежку, которую присыпало снегом', () => mitten(0,0,1,20), 239, 474],
+  15: ['Найди пряник на ярмарке', cookie, 268, 404],
+  16: ['Найди знакомую кружку', () => cup(0,0,.76,teal), 370, 272],
+  17: ['Найди птичку под северным сиянием', () => bird(0,0,.9), 785, 435],
+  18: ['Найди колокольчик с саней', bell, 818, 476],
+  19: ['Найди ленту от мешка', bookmark, 784, 424],
+  20: ['Найди варежку у катка', () => mitten(0,0,1,-20), 272, 434],
+  21: ['Найди письмо у почты', envelope, 311, 421],
+  22: ['Найди, у какого домика оставили письмо', envelope, 818, 425],
+  23: ['Найди колокольчик под ёлкой', bell, 564, 447],
+  24: ['Найди колокольчик у подарков', bell, 393, 513],
+  25: ['Найди подарок с красным бантом', () => gifts(0,0,.75,'#90b2c2'), 679, 521],
+  bday: ['Найди приглашение на праздник', envelope, 355, 499],
+};
+function search(chapter,cfg) {
+  const entry=hiddenObjects[chapter];
+  if (!entry || (chapter===15 && cfg.set==='barn') || (chapter===8 && cfg.set==='room')) return null;
+  const [text,draw,x,y]=entry;
+  return { id: 'wimmel', text, svg: backdrop(g(x,y,1,sprite('wimmel',
+    c(0,0,21,'transparent')+draw(),'wimmel-find'))) };
+}
+function mainTree(lit) {
+  return sprite('tree', (lit?glow(600,359,246,231):'')+tree(600,568,1.03,lit),'bigtree');
+}
+function forestTree(glimmer) {
+  return sprite('bigfir', glow(821,550,102+glimmer*43,122)+fir(879,664,2.2,'dark'));
+}
+window.StoryArt = { backdrop: art, defs, mainTree, forestTree, search };
+})();

@@ -18,12 +18,12 @@
   const childName = () => ((profile() || {}).name || '').trim();
   const KEY = 'bip-advent-' + YEAR + (testMode ? '-test' : '');
   const PALETTE = [
-    ['#ffd7a8', '#ff9fb4', '#8f8cf0', '#ffb3c6'],
-    ['#b8e6ff', '#8fb0ff', '#b49cff', '#9fd0ff'],
-    ['#ffe9b0', '#ffb98a', '#f07fa0', '#ffc59a'],
-    ['#c8f5e4', '#8fd8e8', '#7f9cf0', '#9fe8e0'],
-    ['#ffd6ec', '#d9a8ff', '#7f86f0', '#e5b5ff'],
-    ['#fff0c2', '#ffd27a', '#ff9a8a', '#ffe08a'],
+    ['#ffe4b0', '#edac89', '#c97175', '#ffba92'],
+    ['#d0ebf5', '#9fc6e1', '#668fbf', '#b4daec'],
+    ['#ffedb4', '#f5c388', '#d38e74', '#ffd29a'],
+    ['#d6f0dd', '#a5d7c2', '#5b979a', '#a9e3d7'],
+    ['#f4ddeb', '#d4b8da', '#9489bf', '#e2caeb'],
+    ['#fff3c3', '#ffd583', '#e8a475', '#ffe29f'],
   ];
   const STAR_SVG = '<svg class="star" viewBox="-12 -12 24 24"><path d="M0,-11 L3,-3.5 L11,-3.4 L4.8,1.6 L7,9.6 L0,5 L-7,9.6 L-4.8,1.6 L-11,-3.4 L-3,-3.5 Z" fill="#ffe58a" stroke="#ffe58a" stroke-width="2" stroke-linejoin="round"/></svg>';
 
@@ -254,15 +254,22 @@
   addEventListener('resize', () => { if (!$('calendar').classList.contains('hidden')) render(); });
 
   // ---------- книга ----------
-  let ch = null, chNum = 0, page = 0, scene = null;
+  let ch = null, chNum = 0, page = 0, scene = null, currentPage = null;
+  let bedtimeTimer = null;
+  let readerOrigin = null;
+  let extraFound = false;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reader = $('reader'), stage = $('stage');
   stage.innerHTML = '<div class="scenebox" style="position:absolute;inset:0"></div><div class="chips" id="chips"></div>';
   const box = stage.querySelector('.scenebox');
   const chipsEl = $('chips');
-  chipsEl.style.cssText = 'top:calc(env(safe-area-inset-top) + 84px);bottom:auto';
+  chipsEl.setAttribute('aria-live', 'polite');
 
   function openChapter(n) {
+    if (scene) closeChapter();
+    readerOrigin = document.activeElement?.getAttribute('aria-label');
     chNum = n;
+    extraFound = false;
     ch = n === 'bday' ? birthdayStory() : window.STORY[n] || {
       title: 'Глава пишется',
       feelQuestion: 'Что чувствует Бип, когда ждёт?',
@@ -274,29 +281,61 @@
     document.getElementById('calendar').inert = true;
     $('gnome').classList.remove('show');
     showPage();
+    $('close').focus({ preventScroll: true });
   }
   function closeChapter() {
+    if (!scene) return;
+    clearTimeout(bedtimeTimer);
+    bedtimeTimer = null;
+    stage.querySelector('.nightfall')?.remove();
+    $('panel').classList.remove('fadeout');
     reader.classList.remove('show');
-    document.getElementById('calendar').inert = false;
-    box.innerHTML = '';
+    $('calendar').inert = false;
+    scene.destroy();
+    scene = null;
+    currentPage = null;
     render();
+    const target = [...$('calendar').querySelectorAll('button')].find(b => b.getAttribute('aria-label') === readerOrigin);
+    if (target) target.focus({ preventScroll: true });
   }
   const total = () => ch.pages.length + 1; // последняя — «спокойной ночи»
 
+  function chapterScene(pg, index, bedtime) {
+    const props = pg.scene;
+    const cast = Object.fromEntries(Object.entries(props.cast).map(([id, actor]) => [
+      id, bedtime ? { ...actor, face: 'sleepy', beams: false } : { ...actor },
+    ]));
+    const cfg = { ...props, cast };
+    if (bedtime) Object.assign(cfg, { sky: 'night', snow: 'light', falling: false, moon: props.moon || [1010, 110] });
+    if (chNum === 24) {
+      if (props.ladder) cfg.ladder = [875, 542, 625, 184];
+      if (index === 2) {
+        Object.assign(cast.bip, { x: 690, y: 289, flip: true, tilt: 52 });
+        cfg.tapAction = { ...cfg.tapAction, bip: 'blink' };
+      }
+    }
+    if ((chNum === 24 && index >= 2) || chNum === 25) {
+      Object.assign(cast.iskorka, { x: 600, y: 171, atTop: true, ...(bedtime ? { face: 'calm' } : {}) });
+    }
+    return cfg;
+  }
+
   function showPage() {
     const last = page === ch.pages.length;
-    const pg = last ? ch.pages[ch.pages.length - 1] : ch.pages[page];
-    const cfg = last && ch.party ? pg.scene : last
-      ? { ...pg.scene, sky: 'night', snow: 'light', falling: false, moon: pg.scene.moon || [1010, 110], cast: Object.fromEntries(Object.entries(pg.scene.cast).map(([k, v]) => [k, { ...v, face: 'sleepy', beams: false }])) }
-      : pg.scene;
-    scene = Scene.mount(box, cfg, { onTap: id => onTap(id, pg) });
-    scene.svg.classList.add('fade');
+    const index = Math.min(page, ch.pages.length - 1);
+    const pg = ch.pages[index];
+    const cfg = chapterScene(pg, index, last && !ch.party);
+    if (!last) cfg.search = window.StoryArt.search(chNum, cfg);
+    const find = last ? null : (pg.find || cfg.search);
+    currentPage = find ? { find } : null;
+    if (scene) scene.setScene(cfg, { step: page, night: last && !ch.party });
+    else scene = Scene.mount(box, cfg, { chapter: chNum, onTap: id => onTap(id, currentPage) });
 
     // подсказки над картинкой
     chipsEl.innerHTML = '';
     if (!last) {
       if (pg.tip) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip tip pulse">${pg.tip}</div>`);
-      if (pg.find) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip find" id="findChip">${pg.find.text}</div>`);
+      if (find) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip find${find.id === 'wimmel' && extraFound ? ' found' : ''}" id="findChip">${esc(find.text)}</div>`);
     }
     stage.querySelector('.breathe-ring')?.remove();
     if (!last && pg.breathe) stage.insertAdjacentHTML('beforeend', '<div class="breathe-ring"></div>');
@@ -310,8 +349,15 @@
       const title = ch.party === 'xmas' ? `С Рождеством${n ? ', ' + n : ''}!` : `С днём рождения${n ? ', ' + n : ''}!`;
       text.innerHTML = `<div class="party"><p class="partytitle">${esc(title)}</p><button class="goodnight" id="hooray">🎉 Ура!</button></div>`;
       $('hooray').addEventListener('click', () => {
-        Scene.sound.sparkle(); setTimeout(() => Scene.sound.sparkle(), 250);
-        for (let i = 0; i < 7; i++) setTimeout(() => scene && scene.sparkleAt(150 + Math.random() * 900, 120 + Math.random() * 380, 14, ['#ffe0a8', '#ffb3c6', '#a6e3ff', '#c9b8ff'][i % 4]), i * 160);
+        const active = scene;
+        Scene.sound.sparkle();
+        for (let i = 0; i < (reducedMotion.matches ? 3 : 7); i++) {
+          setTimeout(() => {
+            if (scene === active && page === ch.pages.length) {
+              active.sparkleAt(150 + Math.random() * 900, 120 + Math.random() * 380, 14, ['#ffe0a8', '#ffb3c6', '#a6e3ff', '#c9b8ff'][i % 4]);
+            }
+          }, i * 160);
+        }
         if (typeof chNum === 'number') set('read:' + chNum, true);
       });
     } else {
@@ -336,6 +382,7 @@
         }[e];
       }));
       $('goodnight').addEventListener('click', () => {
+        if (bedtimeTimer !== null) return;
         set('read:' + chNum, true);
         const nf = document.createElement('div');
         nf.className = 'nightfall';
@@ -343,23 +390,33 @@
         stage.appendChild(nf);
         $('panel').classList.add('fadeout');
         Scene.sound.tone(523, .2, .6, 'sine', .08); Scene.sound.tone(392, .8, .8, 'sine', .07); Scene.sound.tone(330, 1.5, 1.2, 'sine', .06);
-        setTimeout(() => { closeChapter(); nf.remove(); $('panel').classList.remove('fadeout'); }, 3600);
+        bedtimeTimer = setTimeout(closeChapter, reducedMotion.matches ? 850 : 3600);
       });
     }
     text.scrollTop = 0;
     $('prev').disabled = page === 0;
-    $('next').style.visibility = last ? 'hidden' : 'visible';
+    const next = $('next');
+    next.disabled = last;
+    next.style.visibility = last ? 'hidden' : 'visible';
+    if (last) (text.querySelector('button') || $('prev')).focus({ preventScroll: true });
+    else if (document.activeElement === $('prev') && !page) next.focus({ preventScroll: true });
+    $('chapter-progress').textContent = last ? 'Конец главы' : `Продолжение ${page + 1} из ${ch.pages.length}`;
     $('dots').innerHTML = Array.from({ length: total() }, (_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('');
   }
   function onTap(id, pg) {
     if (pg && pg.find && pg.find.id === id) {
       const chip = $('findChip');
-      if (chip && !chip.classList.contains('found')) { chip.classList.add('found'); Scene.sound.sparkle(); }
+      if (chip && !chip.classList.contains('found')) {
+        if (id === 'wimmel') extraFound = true;
+        chip.classList.add('found');
+        Scene.sound.sparkle();
+      }
     }
   }
   function fill(s) { return String(s).replace(/\{N\}/g, window.BIP_NUM).replace(/\{NAME\}/g, childName() || 'малыш'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function go(d) {
+    if (!scene || bedtimeTimer !== null) return;
     const np = page + d;
     if (np < 0 || np >= total()) return;
     page = np; showPage();
@@ -368,9 +425,18 @@
   $('prev').addEventListener('click', () => go(-1));
   $('close').addEventListener('click', closeChapter);
   // свайп по тексту
-  let sx = null;
-  $('panel').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-  $('panel').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); sx = null; });
+  let swipeStart = null;
+  $('panel').addEventListener('touchstart', e => {
+    const touch = e.touches[0];
+    swipeStart = e.touches.length === 1 ? [touch.clientX, touch.clientY] : null;
+  }, { passive: true });
+  $('panel').addEventListener('touchend', e => {
+    if (!swipeStart) return;
+    const touch = e.changedTouches[0], dx = touch.clientX - swipeStart[0], dy = touch.clientY - swipeStart[1];
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) go(dx < 0 ? 1 : -1);
+    swipeStart = null;
+  }, { passive: true });
+  $('panel').addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
   addEventListener('keydown', e => {
     if (!reader.classList.contains('show')) return;
     if (e.key === 'ArrowRight') go(1);

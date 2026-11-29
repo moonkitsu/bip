@@ -1,5 +1,5 @@
-const CACHE = 'bip-v5';
-const FILES = ['./', './index.html', './app.js', './scene.js', './story.js', './city.js', './manifest.webmanifest',
+const CACHE = 'bip-v6';
+const FILES = ['./', './index.html', './app.js', './scene.js', './art.js', './story.js', './city.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const urls = new Set(FILES.map(file => new URL(file, self.registration.scope).href));
 self.addEventListener('install', e => {
