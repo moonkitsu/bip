@@ -273,7 +273,6 @@ button { font: inherit; color: inherit; }
 @keyframes tree-bloom { from { opacity: .1; } 65% { opacity: 1; } to { opacity: .92; } }
 @media (prefers-reduced-motion: reduce) {
   #reader .pulse, .scene .tree-lighting .tl { animation: none !important; }
-  #reader .nightfall *, #reader .nightfall { animation-duration: .5s !important; animation-delay: 0s !important; }
 }
 /* конец главы */
 .endgrid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center; }
@@ -390,15 +389,31 @@ button { font: inherit; color: inherit; }
 .flakeb { animation: bulb 2s ease-in-out infinite; }
 .giraffe { animation: sway 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes sway { 50% { transform: skewX(-3deg); } }
-.nightfall { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
-.nightfall .nf-dark { position: absolute; inset: 0; background: radial-gradient(120% 90% at 70% 20%, #1d2a66 0%, #0b1236 70%); opacity: 0; animation: nfdark 1.6s ease forwards; }
-@keyframes nfdark { to { opacity: 1; } }
-.nightfall .nf-moon { position: absolute; right: 16%; top: 70%; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fffaf0, #ffe6c2 70%, #ffd9b0); box-shadow: 0 0 60px 20px rgba(255, 236, 200, .45); opacity: 0; animation: nfmoon 2s cubic-bezier(.2,.8,.3,1) 1s forwards; }
-@keyframes nfmoon { to { top: 14%; opacity: 1; } }
-.nightfall i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; opacity: 0; animation: nfstar 1s ease forwards; }
-@keyframes nfstar { to { opacity: .9; } }
-#panel.fadeout { animation: panelout 1.2s ease forwards; }
-@keyframes panelout { to { opacity: 0; } }
+.nightfall { position: fixed; inset: 0; z-index: 21; overflow: hidden; pointer-events: none; }
+#reader.bedtime :is(#stage, #panel) { pointer-events: none; }
+.nf-dark { position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(165deg, #141b3c, #252145 75%, #383053); }
+.nf-moon { position: absolute; top: 15%; right: 18%; width: clamp(62px, 12vmin, 116px); aspect-ratio: 1;
+  border-radius: 50%; opacity: 0; background: radial-gradient(circle at 36% 30%, #fff2d5, #efc7a3 78%);
+  box-shadow: 0 0 0 10px #f4cdad0d, 0 0 42px 14px #f9d8ac38; }
+.nf-moon span { position: absolute; inset: 51% 26% 28%; border-radius: 0 0 50% 50%;
+  background: radial-gradient(ellipse at 11% 70%, #db899964, transparent 33%),
+    radial-gradient(ellipse at 89% 70%, #db899964, transparent 33%); }
+.nf-moon span::before, .nf-moon span::after { content: ""; position: absolute; top: 0; width: 22%; height: 30%;
+  border: solid #815b70; border-width: 0 0 2px; border-radius: 50%; }
+.nf-moon span::before { left: 17%; }
+.nf-moon span::after { right: 17%; }
+.nf-cloud { position: absolute; top: calc(15% + clamp(48px, 9.5vmin, 91px)); right: 17%;
+  width: clamp(75px, 16vmin, 145px); height: clamp(19px, 4vmin, 38px); opacity: 0;
+  border-radius: 60% 55% 52% 38%; background: linear-gradient(180deg, #9693b9, #736e9e 64%, #5b587f00); }
+.nf-star { position: absolute; top: 0; left: 0; min-height: 0; opacity: 0; pointer-events: none; }
+.nf-star .star-icon { flex: none; width: 100%; height: 100%; }
+.nf-star .nf-light { fill: #ffedc9; opacity: var(--night-light, 1); }
+.nf-star .n, .nf-star .star-read { opacity: var(--night-label, 0); }
+#calendar.bedtime .stardoor:not(#birthday-star) .star-icon { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  #calendar.bedtime .stardoor:not(#birthday-star) .star-icon { visibility: visible; }
+}
 @media (prefers-reduced-motion: reduce) { .flake, .twinkle, .bob, .bulbs, .tl, .breathe-ring, .char .body { animation: none !important; } }
 </style>
 </head>
@@ -511,6 +526,6 @@ button { font: inherit; color: inherit; }
 <script src="gallery.js?v=22"></script>
 <script src="city.js?v=22"></script>
 <script src="tasks.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

@@ -257,7 +257,7 @@
 
   // ---------- книга ----------
   let ch = null, chNum = 0, page = 0, scene = null, currentPage = null;
-  let bedtimeTimer = null;
+  let finishBedtime = null;
   let readerOrigin = null;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reader = $('reader'), stage = $('stage');
@@ -286,21 +286,136 @@
   }
   // Режим проверки: открыть главу и страницу из консоли (только с ?test).
   if (testMode) window.__bip = { open: n => openChapter(n), page: i => { page = i; showPage(); } };
-  function closeChapter() {
-    if (!scene) return;
-    clearTimeout(bedtimeTimer);
-    bedtimeTimer = null;
-    stage.querySelector('.nightfall')?.remove();
-    $('panel').classList.remove('fadeout');
-    reader.classList.remove('show');
-    $('calendar').inert = false;
+  function dismissReader() {
+    reader.classList.remove('show', 'bedtime');
     scene.destroy();
     scene = null;
     currentPage = null;
-    render();
-    const target = [...$('calendar').querySelectorAll('button')].find(b => b.getAttribute('aria-label') === readerOrigin);
-    if (target) target.focus({ preventScroll: true });
   }
+
+  function focusCalendar() {
+    const calendar = $('calendar');
+    calendar.inert = false;
+    const target = [...calendar.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === readerOrigin);
+    (target || $('home')).focus({ preventScroll: true });
+  }
+
+  function closeChapter() {
+    if (finishBedtime) { finishBedtime(); return; }
+    if (!scene) return;
+    dismissReader();
+    render();
+    focusCalendar();
+  }
+
+  function playBedtime() {
+    if (finishBedtime) return;
+    set('read:' + chNum, true);
+    Scene.sound.goodnight();
+
+    const calendar = $('calendar');
+    show('calendar');
+    calendar.inert = true;
+    calendar.classList.add('bedtime');
+    reader.classList.add('bedtime');
+    const moving = !reducedMotion.matches;
+    const duration = moving ? 10000 : 850;
+    const calendarDay = today();
+    const handoff = moving ? 7000 : 350;
+    const sky = document.createElement('div');
+    sky.className = 'nightfall';
+    sky.setAttribute('aria-hidden', 'true');
+    sky.innerHTML = '<div class="nf-dark"></div>' +
+      (moving ? '<div class="nf-moon"><span></span></div><div class="nf-cloud"></div>' : '');
+    document.body.append(sky);
+    const dark = sky.firstElementChild;
+    const moon = sky.querySelector('.nf-moon');
+    const cloud = sky.querySelector('.nf-cloud');
+
+    const stars = moving ? [...$('grid').querySelectorAll('.stardoor:not(#birthday-star)')].map((button, i) => {
+      const target = button.querySelector('.star-icon');
+      const flight = document.createElement('div');
+      flight.className = button.className + ' nf-star';
+      flight.style.setProperty('--scale', button.style.getPropertyValue('--scale'));
+      flight.append(target.cloneNode(true));
+      const shape = flight.querySelector('.star-shape');
+      const light = shape.cloneNode(false);
+      light.setAttribute('class', 'nf-light');
+      shape.after(light);
+      sky.append(flight);
+      return { target, flight, angle: i * 2.39996, radius: .29 + (i * 17 % 25) / 25 * .73 };
+    }) : [];
+
+    const mix = (a, b, t) => a + (b - a) * t;
+    const ease = (time, from, to) => {
+      const t = Math.max(0, Math.min(1, (time - from) / (to - from)));
+      return t * t * (3 - 2 * t);
+    };
+    let frame, centerX, centerY, radiusX, radiusY, measure = true;
+    const resize = () => { measure = true; };
+    const onHidden = () => { if (document.hidden) finishBedtime?.(); };
+    const finish = () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onHidden);
+      if (scene) dismissReader();
+      sky.remove();
+      calendar.classList.remove('bedtime');
+      finishBedtime = null;
+      if (today() !== calendarDay) render();
+      focusCalendar();
+    };
+    finishBedtime = finish;
+    addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', onHidden);
+
+    const start = performance.now();
+    function draw(now) {
+      const time = now - start;
+      if (time >= duration) { finish(); return; }
+      if (time >= handoff && scene) dismissReader();
+      dark.style.opacity = ease(time, 0, moving ? 2600 : 350) *
+        (1 - ease(time, moving ? 7500 : 400, duration));
+      if (moving) {
+        const rise = ease(time, 1650, 4300);
+        const dawn = 1 - ease(time, 7600, 9600);
+        moon.style.opacity = rise * dawn;
+        moon.style.transform = `translateY(${(1 - rise) * 52}px)`;
+        cloud.style.opacity = .56 * rise * dawn;
+        cloud.style.transform = `translateX(${time / 160}px)`;
+        const turn = ease(time, 5100, 8550) * Math.PI * 1.66;
+        if (measure) {
+          centerX = sky.clientWidth / 2;
+          centerY = sky.clientHeight * .46;
+          radiusX = centerX * .89;
+          radiusY = sky.clientHeight * .39;
+          stars.forEach(star => { star.rect = star.target.getBoundingClientRect(); });
+          stars.forEach(star => {
+            star.flight.style.width = star.rect.width + 'px';
+            star.flight.style.height = star.rect.height + 'px';
+          });
+          measure = false;
+        }
+        sky.style.setProperty('--night-light', 1 - ease(time, 7700, 9550));
+        sky.style.setProperty('--night-label', ease(time, 8300, 9810));
+        for (let i = 0; i < stars.length; i++) {
+          const { angle, radius, flight, rect } = stars[i];
+          const a = angle + turn;
+          const arrival = ease(time, 7150 + (i % 6) * 85, duration - 70);
+          const x = mix(centerX + Math.cos(a) * radiusX * radius, rect.left + rect.width / 2, arrival);
+          const y = mix(centerY + Math.sin(a) * radiusY * radius, rect.top + rect.height / 2, arrival);
+          const appear = ease(time, 1050 + (i * 137 % 2100), 1800 + (i * 137 % 2100));
+          const twinkle = .83 + .17 * Math.sin(time / (390 + i % 7 * 27) + angle);
+          const size = mix((10 + i * 11 % 22) / (rect.width || 1), 1, arrival);
+          flight.style.opacity = appear * mix(twinkle, 1, arrival);
+          flight.style.transform = `translate3d(${x - rect.width / 2}px, ${y - rect.height / 2}px, 0) rotate(${Math.sin(a) * 18 * (1 - arrival)}deg) scale(${size})`;
+        }
+      }
+      frame = requestAnimationFrame(draw);
+    }
+    frame = requestAnimationFrame(draw);
+  }
+
   const total = () => ch.pages.length + 1; // последняя — «спокойной ночи»
 
   function progressText(task, result) {
@@ -418,17 +533,7 @@
           surprised: 'Ого! Глаза как фары!',
         }[e];
       }));
-      $('goodnight').addEventListener('click', () => {
-        if (bedtimeTimer !== null) return;
-        set('read:' + chNum, true);
-        const nf = document.createElement('div');
-        nf.className = 'nightfall';
-        nf.innerHTML = '<div class="nf-dark"></div><div class="nf-moon"></div>' + Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 23) % 60}%;animation-delay:${1.2 + (i % 9) * .12}s"></i>`).join('');
-        stage.appendChild(nf);
-        $('panel').classList.add('fadeout');
-        Scene.sound.goodnight();
-        bedtimeTimer = setTimeout(closeChapter, reducedMotion.matches ? 850 : 3600);
-      });
+      $('goodnight').addEventListener('click', playBedtime);
     }
     text.scrollTop = 0;
     $('prev').disabled = page === 0;
@@ -469,7 +574,7 @@
   function fill(s) { return String(s).replace(/\{N\}/g, window.BIP_NUM).replace(/\{NAME\}/g, childName() || 'малыш'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function go(d) {
-    if (!scene || bedtimeTimer !== null) return;
+    if (!scene || finishBedtime) return;
     const np = page + d;
     if (np < 0 || np >= total()) return;
     Scene.sound.page(d < 0);
@@ -492,6 +597,7 @@
   }, { passive: true });
   $('panel').addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
   addEventListener('keydown', e => {
+    if (finishBedtime && e.key === 'Escape') { finishBedtime(); return; }
     if (!reader.classList.contains('show')) return;
     if (e.key === 'ArrowRight') go(1);
     if (e.key === 'ArrowLeft') go(-1);
@@ -545,7 +651,7 @@
 
   let midnight;
   function refresh() {
-    if (!$('calendar').classList.contains('hidden')) render();
+    if (!finishBedtime && !$('calendar').classList.contains('hidden')) render();
     const now = new Date();
     clearTimeout(midnight);
     midnight = setTimeout(refresh, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 1000);
@@ -555,13 +661,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v20';
+    const reloadKey = 'bip-sw-v23';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=22', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=23', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }
