@@ -16,18 +16,24 @@ const bulbs = (x,y,n,dx,dy,colors = ['#ffcf7b','#a2e4d9','#fa939f','#b9b8f7']) =
   const py=y+Math.sin(i*Math.PI/(n-1))*dy;
   return glow(x+i*dx,py,17,14)+c(x+i*dx,py,2.8,colors[i%colors.length]);
 }).join('');
-const fir = (x,y,s,mode='blue') => {
-  const soft='url(#firSnow)';
-  const deep=`url(#${mode==='dark' ? 'forestNight' : mode==='warm' ? 'forestMint' : 'forestBlue'})`;
-  const mid=mode==='dark'?'#6189ae':mode==='warm'?'#74e6cb':'#86d1e8';
-  return g(x,y,s,el(1,-1,64,16,'url(#shade)')+
-    p('M-4 -43H8L11 1L-8 2Z','#5d5051')+
-    p('M1 -132Q11 -102 37 -84Q38 -80 26 -77Q37 -58 52 -48Q54 -44 42 -42Q48 -26 62 -17Q68 -11 52 -8Q4 10 -58 -10Q-64 -12 -56 -21Q-42 -31 -40 -43Q-55 -45 -53 -51Q-35 -65 -29 -79Q-41 -81 -37 -88Q-12 -102 1 -132Z',deep)+
-    p('M1 -132Q-1 -104 -12 -82Q-9 -80 -6 -82Q-14 -62 -20 -52Q-13 -51 -12 -53Q-17 -28 -28 -14Q-11 -7 8 -8Q-9 -22 3 -40Q1 -45 3 -48Q11 -72 9 -80Q14 -100 1 -132Z',mid)+
-    p('M1 -132Q13 -107 28 -94Q35 -89 36 -85Q18 -78 7 -84Q-4 -84 -12 -83Q-28 -78 -38 -83Q-35 -88 -28 -93Q-9 -111 1 -132Z',soft)+
-    p('M-23 -72Q-9 -63 6 -68Q23 -72 37 -66Q46 -58 51 -51Q43 -44 29 -46Q15 -47 4 -42Q-13 -37 -24 -45Q-42 -42 -51 -49Q-37 -58 -23 -72Z',soft)+
-    p('M-43 -34Q-23 -27 -15 -29Q-4 -34 11 -33Q31 -36 43 -30Q52 -21 61 -17Q56 -9 40 -13Q27 -12 17 -10Q3 -6 -12 -12Q-25 -8 -36 -12Q-46 -9 -55 -15Q-57 -18 -43 -34Z',soft));
-};
+function fir(x, y, scale, mode = 'blue', lean = 0) {
+  const color = mode === 'dark' ? 'forestNight' : mode === 'warm' ? 'forestMint' : 'forestBlue';
+  const branch = (tip, base, reach, i) => {
+    const r = reach, dip = 11 + i * 3;
+    return p(`M${lean} ${tip}C${lean - 7} ${tip + 24} ${-r * .53} ${base - 18} ${-r} ${base + 3}
+      Q${-r * .73} ${base + dip} ${-r * .44} ${base + 7}Q${-r * .18} ${base + dip + 7} ${r * .12} ${base + 8}
+      Q${r * .61} ${base + dip} ${r} ${base}Q${r * .48} ${base - 14} ${lean} ${tip}Z`, `url(#${color})`)
+      + p(`M${lean} ${tip + 2}Q${-r * .2} ${base - 15} ${-r * .83} ${base}
+      Q${-r * .63} ${base + 6} ${-r * .38} ${base + 2}Q${-r * .08} ${base + 12} ${r * .19} ${base + 4}
+      Q${r * .52} ${base + 8} ${r * .75} ${base + 1}Q${r * .46} ${base - 8} ${r * .11} ${base - 10}
+      Q${-r * .25} ${base - 5} ${lean} ${tip + 2}Z`, 'url(#firSnow)')
+      + line(`M${-r * .74} ${base + 4}q${r * .29} 4 ${r * .43} 1m${r * .24} 4q${r * .18} 3 ${r * .34} -1`,
+        '#edfaff', 1.3, 'opacity=".62"');
+  };
+  return g(x,y,scale,el(0,1,69,14,'url(#shade)')+
+    p('M-6 -62H5L9 4Q0 8 -9 4Z','url(#woodBark)')+
+    [[-85,-17,63],[-106,-46,50],[-123,-73,36],[-142,-99,24]].map((tier,i)=>branch(...tier,i)).join(''));
+}
 
 const tracks = (d,color='#91abc955',w=3) => line(d,color,w,'stroke-dasharray="4 6"');
 const bird = (x,y,s) => g(x,y,s,line('M-2 7L-3 11M3 7L5 11','#413852')+p('M-7 1L-16 -2L-12 6L-5 6Z','#4b4573')+el(0,2,8,6,'#fa8275')+c(5,-2,5,'#3a466c')+c(7,-3,1,'#fff5da')+p('M9 -2L14 0L9 1Z','#fbd28e'));
@@ -56,6 +62,8 @@ const house = (x,y,s,wall,roof,kind=0,lit=true) => {
   return g(x,y,s,el(8,-2,75,18,'url(#shade)')+
     (lit?glow(-21,-4,29,11)+glow(31,-4,32,10):'')+
     p(side,'#514e85')+p(facade,wall)+p(facade,'url(#wallShade)')+
+    line('M-34 -56L-34 -7M-33 -4L-15 -4','#fff3ea',1.4,'opacity=".54"')+
+    line('M21 -62l14 -1m-18 58h17','#5d4a80',1.3,'opacity=".22"')+
     p('M24 -92L35 -98L44 -96L44 -77L27 -74Z','#665d68')+p('M24 -92L35 -98L44 -96L35 -91Z','#d9e5ef')+
     p(sideRoof,roof)+p(sideRoof,'url(#roofShade)')+p(frontRoof,roof)+p(snowRoof,'url(#snowRoof)')+
     (kind===0?windowPanes(-10,-79,13,14,lit):tall?c(0,-53,8.7,'#667c83')+c(0,-53,5.7,lit?'#e5c491':'#3e596a')+p('M-1 -57L0 -53L4 -51L1 -52Z','#66524e'):'')+
@@ -93,10 +101,18 @@ function defs() {
     ${grad('gold','#fff4b7','#f28869','1','.94')}${grad('window','#fff0ad','#f4a15f','1','1')}
     ${grad('snowRoof','#fff8fb','#a8c5fc','1','1')}${grad('wallShade','#f7c9ee12','#513b914d','1','1')}
     ${grad('roofShade','#bd7acb33','#3d347aaa','1','1')}
-    ${grad('chapterSnow','#bacdff','#f7fcff')}${grad('woodFloor','#db8d8c','#87557e','1','1')}
+    ${bands('chapterSnow', [[0,'#a6b8ea'],[.32,'#d8e8fa'],[.65,'#fdf5f3'],[1,'#bbcff4']], '.48','1')}
+    ${grad('farBank','#acaee7','#d5dbf2','.65','1')}
+    ${bands('snowShadow', [[0,'#797fca',.45],[.5,'#a6a9e1',.21],[1,'#a7c4f2',0]],'1','.6')}
+    ${bands('trackLight', [[0,'#958ecb',.4],[.52,'#c5c8ec',.5],[1,'#f8fbff',.8]],'1','1')}
+    ${grad('woodBark','#b17970','#43335e','1','.8')}
+    ${bands('firCrown', [[0,'#9fe7be'],[.31,'#36ab96'],[.68,'#1c708e'],[1,'#322857']], '1','.7')}
+    ${bands('firFrost', [[0,'#fff6df',.92],[.35,'#bbf9e4',.97],[1,'#73a9db',.48]],'1','.9')}
+    ${radial('dawnPool','#ffb7b3')}${radial('coldPool','#aee5ff')}${radial('violetPool','#da9bee')}
+    ${bands('highCloud', [[0,'#e4dcff',.08],[.38,'#fff5e1',.75],[1,'#ffd1ca',0]],'1','.65')}
+    ${grad('woodFloor','#db8d8c','#87557e','1','1')}
     <linearGradient id="roomWall" gradientUnits="userSpaceOnUse" x1="0" y1="-640" x2="960" y2="420"><stop stop-color="#282056"/><stop offset=".64" stop-color="#655293"/><stop offset="1" stop-color="#c37d92"/></linearGradient>
     ${grad('tunnel','#27224f','#526bbd','1','0')}
-    ${grad('chapterFir','#136688','#58d3b5')}
     ${grad('summerGrass','#b7f6b0','#4bc8ad')}${grad('roomWindow','#4764aa','#8added','0','1')}
     <filter id="artSoft" x="-10%" y="-45%" width="120%" height="190%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="16"/></filter>
     ${bands('winterLight', [[0,'#c98ffe',.05],[.24,'#b98cfa',.66],[.5,'#6ce5ed',.76],[.71,'#ffe499',.85],[1,'#ff9aad',.04]],'1','.47')}
@@ -124,24 +140,34 @@ function defs() {
       ${Array.from({length:390},(_,i)=>c((i*51.388)%133,(i*31.79313 + i*i*.021)%109,.28+(i%4)*.12,i%3?'#fff1d1':'#274265')).join('')}
     </pattern>`;
 }
-function snowField({ridge=337, hue='#a0a4eb', path=false, near=416} = {}) {
-  const hills = p(`M-45 ${ridge+50}Q59 ${ridge-50} 189 ${ridge+5}T414 ${ridge-5}Q589 ${ridge-57} 730 ${ridge+3}T1006 ${ridge-42}V562H-45Z`,hue);
-  const field = p(`M-45 ${near}Q169 ${near-71} 330 ${near-22}T650 ${near-29}Q813 ${near-78} 1002 ${near-32}V590H-45Z`,'url(#chapterSnow)');
-  const track = line('M-55 495Q195 410 374 477T698 459Q812 423 1018 459','#aab5e2',26)
-    + line('M-55 495Q195 410 374 477T698 459Q812 423 1018 459','#d9e8fc',17);
-  const reflection = p(`M-45 ${near}Q169 ${near-71} 330 ${near-22}T650 ${near-29}Q813 ${near-78} 1002 ${near-32}V${near+69}Q781 ${near-2} 620 ${near+51}T281 ${near+22}Q116 ${near-1} -45 ${near+52}Z`, 'url(#snowTint)');
-  const banks = p('M-48 507Q132 465 327 513T694 493Q816 470 1005 502V575H-48Z', '#fff7fc', '', 0, 'opacity=".54"')
-    + p('M-35 528Q137 491 284 532T645 531Q833 488 1011 535V579H-35Z', 'url(#snowRoof)', '', 0, 'opacity=".34"');
-  return hills + field + reflection + (path?track:'') + banks;
+function snowField({ridge=337, hue='#a0a4eb', path=false, near=416, focus=535, direction=1} = {}) {
+  const land = `M-48 ${near+20}C128 ${near-31} ${focus-200} ${near+17} ${focus} ${near-10}S803 ${near-83} 1010 ${near-23}`;
+  const hills = p(`M-60 ${ridge+37}Q87 ${ridge-36} 194 ${ridge+5}T${focus} ${ridge+2}Q761 ${ridge-89} 1010 ${ridge-24}V575H-60Z`,hue);
+  const farBank = p(`M-60 ${ridge+71}Q164 ${ridge+19} 312 ${ridge+32}Q517 ${ridge+49} 667 ${ridge+19}Q830 ${ridge-5} 1010 ${ridge+25}V581H-60Z`,'url(#farBank)');
+  const field = p(land+'V591H-48Z','url(#chapterSnow)')+p(land+`V${near+70}Q814 ${near+7} ${focus} ${near+57}Q146 ${near+4} -48 ${near+83}Z`,'url(#snowTint)');
+  const bankShadows = p('M-46 490Q161 458 294 521Q161 496 -46 528ZM663 539Q831 467 1019 480L1019 540Q863 510 663 539Z', 'url(#snowShadow)');
+  const end = 490 + direction * 390;
+  const track = path ? p(`M${focus} ${near-8}C${focus-65*direction} ${near+22} ${end-172*direction} 508 ${end-97*direction} 580
+    L${end+155*direction} 580C${end+29*direction} 505 ${focus-16*direction} ${near+28} ${focus+17*direction} ${near-8}Z`,'url(#trackLight)')
+    + line(`M${focus+14*direction} ${near-4}Q${focus-42*direction} ${near+56} ${end+70*direction} 574`,'#8e9bc3',1.7,'opacity=".55"')
+    : '';
+  return hills+farBank+field+track+bankShadows;
 }
+
 function forest(seed, {base=373, scale=1, n=14, left=36, right=925, dark=false}={}) {
-  const list = Array.from({length:n},(_,i)=>{
-    const x=left+(right-left)*i/(n-1);
-    const mix=((i*17+seed*7)%21)/21;
-    return [x,base+Math.sin(i*.79+seed)*21+mix*16,(.30+mix*.50)*scale,dark?'dark':'blue'];
-  });
-  return trees(list);
+  const span = right-left;
+  const treesAtDepth = (count, distance) => Array.from({length:count},(_,i)=>{
+    const noise = ((i*17+seed*7)%23)/23;
+    const x = left+span*i/Math.max(1,count-1)+Math.sin(seed+i*1.63)*18;
+    const cluster = .8+Math.sin(i*1.7+seed)*.23;
+    return fir(x,base-24*distance+Math.sin(i*.79+seed)*19,
+      (.28+noise*.44)*cluster*scale*(distance ? .75 : 1),
+      dark ? 'dark' : noise>.84 ? 'warm' : 'blue', (noise-.5)*14);
+  }).join('');
+  return `<g opacity=".42">${treesAtDepth(Math.ceil(n*.62),1)}</g>`+
+    `<g opacity=".93">${treesAtDepth(n,0)}</g>`;
 }
+
 function hillLine(seed, depth) {
   return Array.from({length:7},(_,i)=>{
     const x=i*145+35,y=314+Math.sin(i+seed)*25;
@@ -178,10 +204,11 @@ function fence(x,y,n,s=1) {
     Array.from({length:n},(_,i)=>p(`M${i*18-2} 0V-27L${i*18+2} -31L${i*18+5} -27V0Z`,'#a7b9ce')).join(''));
 }
 function mountains(day) {
-  return p('M-70 398Q38 318 143 318Q258 275 337 302Q425 267 499 287Q631 310 694 251Q779 263 871 324L1000 282V442H-70Z', 'url(#snowTint)')
+  return p('M-80 379L47 310L94 278L171 309L233 251L302 303L373 254L440 289L530 223L639 287L708 250L816 284L905 242L1027 316V439H-80Z','url(#farBank)')
     + p('M-70 380L106 223L167 263L244 171L364 271L502 157L669 294L750 188L873 286L987 221V500H-70Z','url(#mountainColor)')
-    + p('M179 228L244 171L312 226L268 217L249 206L227 218ZM438 208L502 157L575 220L532 210L511 193L480 214ZM700 237L750 188L817 247L771 230L750 220L731 231Z','url(#mountainSnow)')
-    + (day?p('M235 333Q497 272 691 322T998 326V445H234Z','#a9c5d9'):'');
+    + p('M106 223L115 321L164 283L167 263ZM244 171L270 284L315 300L364 271ZM502 157L528 291L600 303L669 294ZM750 188L784 286L814 300L873 286Z','#4e5ca24e')
+    + p('M77 246L106 223L134 250L116 245L106 238L96 252ZM180 229L244 171L312 226L269 218L250 206L228 221L216 214ZM439 209L502 157L575 220L536 211L513 193L480 214L468 206ZM702 237L750 188L817 247L779 235L759 219L732 234Z','url(#mountainSnow)')
+    + (day?p('M229 341Q417 263 583 332Q739 357 1003 306V454H229Z','url(#snowTint)'):'');
 }
 function doorway(x,y,w,h) {
   return r(x-10,y-11,w+24,h+20,'#353447',3)+r(x,y,w,h,'url(#roomWindow)',2)+
@@ -204,7 +231,9 @@ function interior(kind,conf) {
     + doorway(doorX,barn?103:141,barn?207:148,barn?277:161)
     + (barn?p('M722 301Q784 277 852 304V377H722Z','#dbe9f1')+p('M729 242L792 191L850 241Z','#df8d93')+p('M735 242L792 195L802 243Z','#ffe1ae')+
       line('M791 242V316','#f8d8b6',3)+bulbs(733,242,9,14,10):windowPanes(doorX+61,169,64,71,true))
-    + lighting(235,139)+r(294,276,144,8,'#563f4e',3);
+    + lighting(235,139)+r(294,276,144,8,'url(#woodBark)',3)
+    + p('M-50 -427L615 -86L1010 -346V-295L615 -50L-50 -373Z','#2d245063')
+    + line('M-48 -382L614 -60L1010 -303','#f7b795',2,'opacity=".23"');
   if (kind==='garage') out += cup(361,273,.78,teal)+cup(395,276,.56,amber)+r(302,237,25,39,'#8cb9b5',7)+r(307,232,15,8,'#cbd3cb',3)+fence(80,429,5,1);
   if (kind==='bak') out += cup(315,275,.72,pink)+cup(354,275,.81,teal)+cup(402,275,.8,amber)+r(469,323,69,84,'#aa7e68',15)+p('M471 343H537V351H471ZM470 380H537V388H470Z','#cfac82');
   if (kind==='strange') {
@@ -218,29 +247,63 @@ function interior(kind,conf) {
   }
   return out;
 }
-const tree = (x,y,s,lit)=>g(x,y,s,
-  el(0,5,155,21,'#3139524d')+r(-11,-45,22,55,'#685173',3)+
-  p('M0 -384Q13 -332 68 -296L45 -294Q61 -266 99 -244L75 -241Q101 -195 124 -187L95 -183Q109 -144 141 -131L113 -125Q130 -89 159 -76L132 -69Q149 -39 175 -20Q84 11 0 -5Q-89 8 -164 -22Q-138 -42 -122 -77L-143 -85Q-119 -107 -108 -137L-127 -145Q-91 -169 -83 -201L-105 -204Q-73 -224 -64 -253L-84 -257Q-47 -283 -38 -308L-60 -309Q-15 -344 0 -384Z','url(#chapterFir)')+
-  p('M0 -383Q-3 -334 -26 -314L-9 -314Q-23 -285 -45 -269L-20 -269Q-37 -242 -59 -226L-32 -226Q-48 -199 -77 -181L-54 -179Q-72 -151 -95 -134L-68 -134Q-81 -111 -108 -94L-81 -88Q-91 -60 -124 -49L-89 -42L-116 -17L-56 -11L-24 -22Q-31 -42 -7 -56Q-24 -56 -29 -62Q-15 -88 -3 -96Q-15 -104 -13 -115Q6 -141 3 -154Q-13 -159 -3 -172Q13 -205 7 -215Q4 -229 15 -260Q6 -291 11 -318Z','#5bd5ab')+
-  p('M-5 -362Q7 -344 26 -327Q-2 -335 -41 -314Q-16 -338 -5 -362ZM-31 -293Q10 -293 40 -292L55 -281Q18 -276 1 -282Q-18 -273 -67 -263ZM-63 -233Q-15 -224 10 -235Q35 -238 75 -229L89 -216Q41 -214 9 -220Q-15 -207 -44 -215L-90 -206ZM-78 -175Q-38 -172 -7 -183Q33 -176 94 -171L112 -154Q78 -151 62 -158Q11 -149 -9 -158Q-44 -149 -65 -156L-109 -146ZM-109 -110Q-77 -103 -55 -113Q-20 -118 1 -107Q44 -111 65 -119Q94 -114 116 -102L143 -83Q110 -86 91 -91Q56 -78 33 -89Q9 -82 -15 -92Q-68 -92 -79 -85L-135 -85ZM-123 -61Q-99 -58 -76 -66Q-41 -62 -14 -58Q18 -68 55 -60Q100 -62 128 -59L154 -36Q127 -44 105 -41Q69 -30 41 -40Q11 -35 -10 -45Q-55 -38 -75 -47Q-107 -35 -146 -38Z','#a1efe3')+
-  (lit ? [[-38,-308,8,12,13],[-61,-247,9,15,16],[-86,-186,12,16,17],[-108,-126,14,17,19],[-139,-66,18,16,22]].map(
-    ([x0,y0,n,dx,dy],r)=>Array.from({length:n},(_,i)=>{
-      const xx=x0+i*dx, yy=y0+Math.sin(i*Math.PI/(n-1))*dy;
-      return `<circle cx="${xx}" cy="${yy}" class="tl" r="${3.7-r*.07}" fill="${['#ffcc72','#98dfcf','#f9989b','#b9c3f2'][(r+i)%4]}"/>`;
-    }).join('')).join('') : '')
-);
+function tree(x,y,scale,lit) {
+  const layers = [[-216,-34,165,18],[-262,-103,129,5],[-299,-164,103,-9],
+    [-332,-226,77,8],[-359,-289,53,-5],[-384,-330,31,0]];
+  const crown = layers.map(([top, base, width, tilt], tier) => {
+    const h = base-top;
+    const reach = width, left = -reach, right = reach+tilt;
+    const snow = `M${tilt} ${top+9}Q${left*.32} ${top+h*.63} ${left*.87} ${base-2}
+      Q${left*.57} ${base+8} ${left*.3} ${base+5}T${reach*.22} ${base+9}
+      Q${reach*.51} ${base+7} ${right*.9} ${base-2}
+      Q${right*.68} ${base-10} ${right*.27} ${base-13}Q${right*.16} ${top+h*.34} ${tilt} ${top+9}Z`;
+    const bough = p(`M${tilt} ${top}Q${left*.28} ${top+h*.59} ${left} ${base+3}
+      Q${left*.65} ${base+21} ${left*.32} ${base+17}T${right*.33} ${base+22}
+      Q${right*.74} ${base+22} ${right} ${base+3}Q${right*.33} ${top+h*.49} ${tilt} ${top}Z`,'url(#firCrown)')
+      + p(snow,'url(#firFrost)')
+      + line(`M${left*.68} ${base+10}q${reach*.2} 4 ${reach*.42} 3m${reach*.52} 1q${reach*.19} 1 ${reach*.33} -3`,'#e8ffef',2.2,'opacity=".56"');
+    if (!lit || tier === layers.length-1) return bough;
+    const count = 7-tier;
+    const garland = line(`M${left*.71} ${base+3}Q${tilt} ${base+36} ${right*.71} ${base+3}`,'#ffd8a5',1.35,'opacity=".62"');
+    const lights = Array.from({length:count},(_,i)=>{
+      const t=i/(count-1), lx=left*.68*(1-t)+right*.68*t, ly=base+5+69*t*(1-t);
+      const color=['#ffcf7b','#91f1d4','#ff92ba','#ceadff'][(tier+i)%4];
+      return glow(lx,ly,14,12)+`<circle cx="${lx}" cy="${ly}" class="tl" r="${tier<2?4.2:3.3}" fill="${color}"/>`;
+    }).join('');
+    return bough+garland+lights;
+  }).join('');
+  return g(x,y,scale,el(12,8,169,27,'url(#shade)')+r(-12,-62,24,70,'url(#woodBark)',5)+crown);
+}
 
-function plaza(cfg,variant) {
-  const lit=windows(cfg);
-  const setting=variant==='xmas'?'#9eb5f7':'#9498df';
-  const positions = [[13,399,1.13,pink,darkRoof,1],[131,387,.98,'#7f9fbd','#51638a',0],[260,385,1.02,lilac,'#475b81',2],[362,370,.66,'#cbaa9c','#6580a0',0],[711,382,.84,teal,'#4e6686',2],[798,395,1.10,'#bf8f9f','#52678e',0],[906,411,1.22,'#a786ad','#4c638b',1]];
-  return mountains(variant==='xmas')+snowField({hue:setting,near:417})+houses(positions,lit)
-    + p('M-30 473Q239 390 424 427Q614 458 987 437V601H-30Z','url(#chapterSnow)')
-    + (lit?glow(212,437,121,30)+glow(814,429,185,30):'')
-    + trees([[29,421,.75,'dark'],[302,414,.55,'dark'],[827,414,.64,'dark'],[923,451,.93,'dark']])
-    + postbox(292,407,.82)+sign(266,363,'Почта','#655e80',47)
-    + (variant==='arrival'?p('M-20 415V331Q44 222 126 330V380L100 378V336Q41 270 5 342V412Z','#6c839f'):'')
-    + bootTracks('M34 492q42 -33 137 -53m602 12q68 -21 106 -17');
+function plaza(cfg, variant) {
+  const lit = windows(cfg);
+  const morning = variant === 'morning';
+  const reveal = variant === 'lighting' && !cfg.treeDark;
+  const opening = variant === 'threshold';
+  const dusk = variant === 'eve';
+  const setting = morning ? '#b9b5eb' : reveal ? '#a9a2eb' : '#8f95cc';
+  const positions = [
+    [13,399,1.13,pink,darkRoof,1],[131,387,.98,'#7f9fbd','#51638a',0],
+    [260,385,1.02,lilac,'#475b81',2],[362,370,.66,'#cbaa9c','#6580a0',0],
+    [711,382,.84,teal,'#4e6686',2],[798,395,1.10,'#df8fa7','#52678e',0],[906,411,1.22,'#a786ad','#4c638b',1],
+  ];
+  const square = opening
+    ? p('M-40 479Q199 394 419 437Q650 476 1000 426V604H-40Z','url(#chapterSnow)')
+      + line('M-13 516Q221 465 345 449','#979ecf',2.5,'opacity=".54"')
+    : p('M-40 488C190 462 313 407 481 418C632 427 796 474 1000 423V604H-40Z','url(#chapterSnow)')
+      + p('M-40 523C181 472 366 474 499 488C656 504 846 462 1000 447V480Q873 512 768 526Q634 545 481 513Q293 497 -40 542Z','url(#snowTint)');
+  const reflectedWindows = lit ? glow(211,435,124,22)+glow(806,432,137,26) : '';
+  const clearing = reveal ? glow(483,409,198,141)+glow(500,497,204,45)
+    : morning ? el(532,424,271,96,'url(#dawnPool)')
+    : dusk ? el(494,441,163,83,'url(#violetPool)') : '';
+  const frame = opening
+    ? p('M-20 415V331Q43 217 129 330V386L109 380V336Q43 255 1 345V415Z','url(#forestNight)')
+    : '';
+  return mountains(morning)+snowField({hue:setting,near:417,focus:opening?312:497})+houses(positions,lit)+square
+    + `<g pointer-events="none">${reflectedWindows}${clearing}</g>`
+    + trees([[25,421,.79,'dark'],[300,414,.51,'dark'],[826,414,.63,'dark'],[933,453,.97,'dark']])
+    + postbox(292,407,.82)+sign(266,363,'Почта','#655e80',47)+frame
+    + bootTracks(opening ? 'M31 500q53 -38 147 -64' : 'M80 478q39 -24 82 -31m604-4q61 17 149 12');
 }
 function winterStreet(lit) {
   return snowField({path:true})+forest(5,{base:352,n:12})+
@@ -253,7 +316,9 @@ function tunnel(cfg) {
   const lit=cfg.tunnelLit;
   return p('M-20 491V309Q126 112 353 205Q508 99 725 185Q865 119 980 220V526H-20Z','#928cd5')
     + p('M-20 314Q126 112 353 205Q486 106 716 184Q646 185 592 211Q483 151 344 229Q201 185 -20 345Z','#d4d9fc')
-    + p('M397 469V340C397 210 688 198 702 338V473Z','#bdbcf7')
+    + p('M397 469V340C397 210 688 198 702 338V473Z','url(#mountainSnow)')
+    + line('M404 475V341C407 218 689 216 694 341V470','#fdf4e9',5,'opacity=".72"')
+    + line('M425 333C437 235 665 228 680 328','#5b517e',4,'opacity=".54"')
     + p('M421 473V343C424 242 667 225 675 345V476Z','url(#tunnel)')
     + (lit?dustLights(467,309)+dustLights(552,293)+dustLights(610,363):'')
     + p('M-20 471Q211 423 394 464L421 475Q523 461 678 475Q808 441 985 472V590H-20Z','url(#chapterSnow)')
@@ -302,61 +367,101 @@ function party() {
 const route = [
   null,
   cfg => cfg.set==='room' ? interior('garage',cfg) : winterStreet(windows(cfg))+door(194,435,1.25,windows(cfg),false)+bootTracks('M148 498q50 -19 157 -16'),
-  cfg => snowField({ridge:338,near:453,path:cfg.set==='forest'})+forest(2,{dark:true,base:389,scale:1.23})+
+  cfg => snowField({ridge:338,near:453,path:cfg.set==='forest',focus:591,direction:-1})+forest(2,{dark:true,base:389,scale:1.23})+
     trees([[110,540,2.25,'dark'],[933,501,1.82,'dark']])+bootTracks('M755 487q-23 -31 -6 -58'),
-  cfg => cfg.set==='mountains'?mountains(true)+snowField({path:true,near:454})+
+  cfg => cfg.set==='mountains'?mountains(true)+snowField({path:true,near:454,focus:653,direction:-1})+
     houses([[632,352,.45,pink,darkRoof,0],[681,355,.54,lilac,darkRoof,2],[730,358,.44,teal,darkRoof,1]])+
     trees([[878,444,1.04,'dark'],[89,488,.96,'blue']]):winterStreet(windows(cfg))+sign(177,345,'Пекарня','#a47180',74),
   cfg => winterStreet(windows(cfg))+door(190,427,1.10,windows(cfg))+fence(704,398,6)+
     cup(135,439,.8,teal)+postbox(366,418,.8),
-  cfg => snowField({ridge:336,near:410,path:true})+forest(5,{base:370,n:17})+
+  cfg => snowField({ridge:336,near:410,path:true,focus:447,direction:1})+forest(5,{base:370,n:17})+
     houses([[840,391,.97,pink,darkRoof,1],[942,405,.76,lilac,darkRoof,2]],true)+
     snowman(750,438,.75)+mitten(662,438,.6,-16)+trees([[76,505,1.30,'dark'],[922,520,1.40,'dark']]),
-  cfg => cfg.set==='forest'?snowField({path:true,near:442})+forest(6,{base:403,dark:true})+trees([[98,488,1.67,'dark'],[876,484,1.57,'blue']]):tunnel(cfg),
-  () => mountains(false)+snowField({ridge:365,near:407,path:true})+forest(7,{base:372,scale:1.22})+
+  cfg => cfg.set==='forest'?snowField({path:true,near:442,focus:554,direction:-1})+forest(6,{base:403,dark:true})+trees([[98,488,1.67,'dark'],[876,484,1.57,'blue']]):tunnel(cfg),
+  () => mountains(false)+snowField({ridge:365,near:407,path:true,focus:844,direction:-1})+forest(7,{base:372,scale:1.22})+
     trees([[75,514,1.55,'dark'],[918,523,1.29,'dark']])+sign(863,405,'Перевал','#617697',72)+
     p('M-20 485Q120 419 241 485Q146 503 -20 516Z','#fff4fa'),
   cfg => cfg.set==='room'?interior('bak',cfg):station(cfg),
-  () => snowField({ridge:354,near:407})+forest(9,{base:380,n:16})+
+  () => snowField({ridge:354,near:407,focus:387})+forest(9,{base:380,n:16})+
     trees([[16,528,2.05,'dark'],[947,526,1.76,'blue']])+bootTracks('M87 482q98 -17 205 23'),
-  () => snowField({ridge:352,near:407})+forest(10,{dark:false,base:372,n:16})+
+  () => snowField({ridge:352,near:407,focus:321})+forest(10,{dark:false,base:372,n:16})+
     trees([[159,449,1.2,'warm'],[871,446,1.28,'blue']])+mitten(256,452,.8,13)+bootTracks('M611 488q139 -10 221 -77'),
-  () => mountains(false)+snowField({ridge:359,near:417})+forest(11,{base:392,n:11})+
+  () => mountains(false)+snowField({ridge:359,near:417,focus:700})+forest(11,{base:392,n:11})+
     trees([[37,477,.94,'dark'],[924,482,1.37,'dark']])+p('M-22 451Q113 418 373 441L423 448L12 465Z','url(#lakeLight)'),
-  () => snowField({ridge:344,near:413,path:true})+forest(12,{base:383})+
+  () => snowField({ridge:344,near:413,path:true,focus:772,direction:-1})+forest(12,{base:383})+
     trees([[185,474,1.35,'dark'],[855,470,1.18,'blue']])+lantern(736,427,.88,true)+
     houseTap(867,389,.86,'#94a4c2','#4f6284',0,true),
   cfg => winterStreet(windows(cfg))+sign(756,345,'Пекарня','#986776',69)+bootTracks('M210 470q42 -17 133 -15'),
-  cfg => snowField({ridge:355,near:404,hue:'#b0b9ef'})+forest(14,{base:382,dark:true})+
+  cfg => snowField({ridge:355,near:404,hue:'#b0b9ef',focus:728})+forest(14,{base:382,dark:true})+
     (cfg.snow==='heavy'?'':sprite('city',[[716,369,.43,pink,darkRoof,1],[759,370,.48,teal,darkRoof,0],[800,379,.50,lilac,darkRoof,2]]
       .map(args => house(...args,true)).join('')))+
     trees([[20,491,1.5,'blue'],[956,488,1.39,'blue']]),
   cfg => cfg.set==='barn'?interior('barn',cfg):fair(),
   cfg => interior('strange',cfg),
-  () => snowField({ridge:359,near:461,hue:'#859fe2'})+forest(17,{dark:true,base:435,scale:.72,n:9})+
+  () => snowField({ridge:397,near:468,hue:'#8588c7',focus:555})+forest(17,{dark:true,base:435,scale:.72,n:9})+
     trees([[86,503,1.22,'dark'],[958,508,1.48,'dark']]),
-  () => mountains(false)+snowField({ridge:349,near:434,path:true})+forest(18,{base:402,dark:true})+
+  () => mountains(false)+snowField({ridge:349,near:434,path:true,focus:786,direction:-1})+forest(18,{base:402,dark:true})+
     trees([[45,492,1.42,'dark'],[935,509,1.64,'dark']])+gifts(905,459,.47,pink),
-  () => snowField({ridge:365,near:431,path:true})+forest(19,{base:409,n:15})+
+  () => snowField({ridge:365,near:431,path:true,focus:702,direction:1})+forest(19,{base:409,n:15})+
     trees([[70,494,1.62,'dark'],[931,515,1.69,'dark']])+bootTracks('M26 502Q139 505 255 454T410 438'),
-  () => mountains(true)+snowField({ridge:342,near:419})+forest(20,{base:399,n:13})+
+  () => mountains(true)+snowField({ridge:342,near:419,focus:376})+forest(20,{base:399,n:13})+
     trees([[35,488,1.29,'dark'],[942,503,1.42,'blue']])+sign(226,431,'Каток','#6885a6',57),
-  cfg => plaza(cfg,'arrival'),
-  cfg => plaza(cfg,'arrival'),
-  cfg => plaza(cfg,'square'),
-  cfg => plaza(cfg,'square'),
-  cfg => plaza(cfg,'xmas'),
+  cfg => plaza(cfg,'threshold'),
+  cfg => plaza(cfg,'headlights'),
+  cfg => plaza(cfg,'eve'),
+  cfg => plaza(cfg,'lighting'),
+  cfg => plaza(cfg,'morning'),
 ];
 
-// Broad translucent ribbons give the sky reflected colour without painting over the story objects.
-function skyRibbons(variant = 'blue') {
-  const intensity = variant === 'aurora' ? '.97' : variant === 'night' ? '.64' : variant === 'sunset' ? '.67' : '.4';
-  return `<g pointer-events="none" opacity="${intensity}" transform="${variant === 'night' ? 'translate(0 67) scale(1 .74)' : 'translate(0 -10)'}">
-    ${variant === 'aurora' ? p('M-80 142C103 202 242 8 394 45C571 69 639 240 804 181C892 150 956 77 1029 73','none','url(#winterLight)',40,'filter="url(#artSoft)"') : ''}
-    ${p('M-80 136C103 191 214 21 386 42C562 62 643 238 813 183C881 161 923 114 1032 62L1032 111C917 141 867 231 770 229C572 220 553 100 385 85C226 68 138 240 -80 179Z','url(#winterLight)')}
-    ${p('M-60 159C103 211 229 42 384 62C562 82 646 249 812 198C904 170 937 123 1020 101C946 148 895 190 797 213C616 254 534 102 386 77C222 53 111 220 -60 169Z','url(#ribbonLight)')}
-    ${p('M-29 242C186 290 242 156 414 175C554 192 612 271 749 263C849 257 904 211 991 185L991 218C882 248 847 288 750 289C585 289 564 222 421 205C249 183 183 307 -29 270Z','url(#snowTint)')}
+function aurora() {
+  const sweep = 'M-80 145C101 217 189 12 337 19C504 27 502 206 667 195C790 186 827 29 1050 -31';
+  return `<g pointer-events="none">
+    ${line(sweep,'url(#winterLight)',62,'filter="url(#artSoft)" opacity=".8"')}
+    ${p('M-80 137C101 209 187 7 337 19C505 28 501 207 667 194C792 184 823 26 1050 -32L1050 22C859 61 830 226 679 230C497 239 480 87 334 74C204 61 109 254 -80 176Z','url(#winterLight)')}
+    ${line(sweep,'url(#ribbonLight)',7,'opacity=".79"')}
+    ${p('M-65 270C142 316 256 147 399 167C548 188 595 279 733 265C851 253 903 182 1020 168L1020 197C882 225 842 291 742 295C565 301 533 218 406 203C248 182 174 341 -65 300Z','url(#ribbonLight)','',0,'opacity=".53"')}
   </g>`;
+}
+
+function skyArt(variant, focus = 550, hasAurora = false) {
+  if (hasAurora) return aurora();
+  const night = variant === 'night';
+  const snowing = variant === 'snowy';
+  const warm = variant === 'dawn' || variant === 'sunset' || variant === 'party';
+  const pool = night ? 'violetPool' : warm ? 'dawnPool' : 'coldPool';
+  const glow = el(focus,93,night?455:530,snowing?240:365,`url(#${pool})`);
+  const clouds = `M-40 223C93 289 118 156 237 177C312 191 332 118 437 140C540 162 594 83 707 96C811 109 873 186 1017 147
+    L1017 186C872 232 809 139 705 133C600 123 556 209 441 185C346 167 319 228 236 221C115 211 96 330 -40 262Z`;
+  const haze = p('M-60 301Q103 269 261 291Q423 315 572 261Q774 194 1030 261V370H-60Z','url(#snowTint)','',0,'opacity=".44"');
+  return `<g pointer-events="none">${glow}${night ? haze : p(clouds,'url(#highCloud)','',0,`opacity="${snowing ? '.38' : '.72'}"`)+haze}</g>`;
+}
+
+const moments = {
+  1: 199, 2: 612, 3: 727, 4: 291, 5: 496, 6: 537, 7: 813, 8: 673, 9: 422,
+  10: 380, 11: 684, 12: 235, 13: 739, 14: 772, 15: 510, 16: 742, 17: 526, 18: 780,
+  19: 679, 20: 330, 21: 500, 22: 611, 23: 500, 24: 500, 25: 488, bday: 490,
+};
+
+function crossingLight(chapter, cfg) {
+  if (cfg.set === 'room' || cfg.set === 'barn') return '';
+  const night = cfg.sky === 'night';
+  const x = moments[chapter] ?? 500;
+  const color = [1,3,4,8,13,15,21,22,23,24,25,'bday'].includes(chapter) && cfg.windows !== false
+    ? 'amber' : night ? 'violetPool' : 'coldPool';
+  const ground = el(x,464,238,51,`url(#${color})`);
+  return `<g pointer-events="none" opacity="${night ? '.47' : '.36'}">${ground}</g>`;
+}
+
+function nearSnow(chapter, cfg) {
+  if (cfg.set === 'room' || cfg.set === 'barn' || cfg.set === 'lake' || cfg.roadKind === 'bridge' || chapter === 'bday') return '';
+  const left = (Number(chapter) % 3 !== 0);
+  const profile = left
+    ? 'M-40 563V512Q-3 509 26 523Q59 521 94 554Q135 552 176 577Z'
+    : 'M1000 565V503Q946 508 913 532Q886 528 856 548Q826 544 787 579Z';
+  const loose = left
+    ? 'M8 532q19-8 38 0m11 9q18-4 26 1M97 555l14 1'
+    : 'M947 522q-18-7 -32 2m-17 16q-15-5 -24 2m-20 10-9 2';
+  return `<g pointer-events="none">${p(profile,'url(#chapterSnow)')}${line(loose,'#fffdf5',2.6,'opacity=".77"')}</g>`;
 }
 
 function art(chapter,cfg) {
@@ -364,8 +469,9 @@ function art(chapter,cfg) {
   const render = chapter==='bday' ? party : route[chapter];
   if (!render) return null;
   const texture = r(0,0,960,560,'url(#storybookTexture)');
-  const atmosphere = inside ? '' : skyRibbons(cfg.aurora ? 'aurora' : cfg.sky);
-  return backdrop(atmosphere+render(cfg)+`<g opacity="${inside?.16:.12}" pointer-events="none">${texture}</g>`);
+  const atmosphere = inside ? '' : skyArt(cfg.sky, moments[chapter], cfg.aurora);
+  return backdrop(atmosphere+render(cfg)+crossingLight(chapter,cfg)+nearSnow(chapter,cfg)+
+    `<g opacity="${inside?.12:.077}" pointer-events="none">${texture}</g>`);
 }
 const envelope = () => r(-15,-12,30,23,'url(#propPaper)',3)+p('M-15 -10L0 2L15 -10L13 -11L0 -1L-13 -11Z','#c79687')+c(1,2,4,'#bd787c');
 const pocketLamp = () => r(-7,-12,14,24,'url(#propAqua)',4)+r(-9,-15,18,6,'#7392a7',2)+r(-7,-11,14,4,'#ffe6b3',2);
@@ -513,12 +619,12 @@ function calendarBackdrop() {
   const sparkles=Array.from({length:24},(_,i)=>c((i*167.35+31)%948,(i*87.6+42)%414,i%5===0?1.64:.78,'#e3eefa')).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     ${namespaced(`<defs>${defs()}${grad('skywash','#21134e','#5f4fa6')}${grad('edgeShade','#2d2145','#36284e00')}</defs>
-    ${r(0,0,960,560,'url(#skywash)')}${skyRibbons('aurora')}${sparkles}${ridge}${distant}${band}${snowbank}${snowTrail}${firs}
+    ${r(0,0,960,560,'url(#skywash)')}${skyArt('night',465)}${sparkles}${ridge}${distant}${band}${snowbank}${snowTrail}${firs}
     ${postbox(234,553,.62)}${gifts(836,553,.47,'#cc8896')}${bird(111,528,.61)}
     ${r(0,0,960,480,'url(#edgeShade)')}<g opacity=".14">${r(0,0,960,560,'url(#storybookTexture)')}</g>`, 'calArt-')}
   </svg>`;
 }
 window.StoryArt = { backdrop: art, defs, mainTree, forestTree, search, calendarBackdrop, mapTree, mapFir,
   cityDefs: () => namespaced(defs(), 'cityArt-'),
-  cityRibbons: variant => namespaced(skyRibbons(variant), 'cityArt-') };
+  citySky: variant => namespaced(skyArt(variant, 460), 'cityArt-') };
 })();

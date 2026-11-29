@@ -460,12 +460,16 @@
       ${Scene.defs(Scene.SKIES.blue)}${sky}<defs>${StoryArt.cityDefs()}</defs>
       <rect x="-200" y="-1400" width="${VW + 400}" height="1600" fill="url(#cityDay)"/>
       <rect class="nightsky" x="-200" y="-1400" width="${VW + 400}" height="1600" fill="url(#cityNight)"/>
-      <g transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.cityRibbons('blue')}</g>
+      <g class="city-day-art" transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.citySky('blue')}</g>
+      <g class="city-night-art" transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.citySky('night')}</g>
       <g class="stars">${stars}</g>
       <g class="aurora" filter="url(#fBokeh)"><path d="M-100,40 C200,-40 420,90 700,10 C980,-60 1200,60 1600,-10" stroke="#8ff0c8" stroke-width="46" fill="none" opacity=".35"/><path d="M-100,80 C260,10 520,120 820,50 C1100,-10 1300,90 1600,40" stroke="#d9a8ff" stroke-width="30" fill="none" opacity=".3"/></g>
       <g class="clouds">${[[520, 60, 1], [980, 40, .8], [1260, 90, .7], [120, 120, .6]].map(([x, y, k], i) => `<g transform="translate(${x},${y}) scale(${k})"><g class="cloud" style="animation-delay:${-i * 9}s"><ellipse cx="0" cy="0" rx="70" ry="22" fill="#fff" opacity=".85"/><circle cx="-24" cy="-14" r="26" fill="#fff" opacity=".85"/><circle cx="18" cy="-20" r="30" fill="#fff" opacity=".85"/></g></g>`).join('')}</g>
+      <path ${paint('#c3caed', '#55588e')} d="M-200,189Q30,112 190,141Q390,67 575,123Q815,96 985,133Q1331,67 1700,152V206H-200Z"/>
       <path ${paint('#9fb8d5', '#34587b')} d="M-200,182 L40,120 L180,160 L330,96 L520,150 L700,110 L880,160 L1050,92 L1240,150 L1400,104 L1700,170 L1700,200 L-200,200 Z"/>
       <path d="M330,96 L360,122 L345,120 L330,132 L316,120 L300,124 Z M1050,92 L1082,120 L1066,118 L1050,130 L1036,118 L1018,122 Z" fill="#f4f7ff" opacity=".9"/>
+      <path d="M-200 164Q38 143 254 158Q461 133 712 151Q1108 132 1700 151L1700 181H-200Z"
+        fill="url(#cityArt-highCloud)" opacity=".64" pointer-events="none"/>
       <g class="tap sun" data-id="sun" transform="translate(415,108)">
         <circle r="52" fill="transparent"/>
         <g class="sunbody"><circle r="110" fill="url(#gWarm)" pointer-events="none"/><circle r="31" fill="#ffe8ad"/>
