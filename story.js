@@ -6,10 +6,10 @@
 // светофор Светик, щенок Пончик, фургончик Тыковка, экскаватор Пыхтик, пожарная машина Динь-Дон.
 
 // Глава 1 — одна сцена на всю главу (её просьба 2026-11-29): общие декорации и герои.
-const CH1 = { set: 'garage', seed: 4, lamps: [480, 1110], lampsOn: false, sideStreet: [580, 446, 560],
-  shops: [[790, 462, 'Пекарня', 'bakery', .9], [1000, 452, 'Игрушки', 'toys', .8]], branchTree: [405, 530, .95], birds: [[345, 331], [440, 307]] };
-const CH1_CAST = { semyon: { x: 712, y: 556, scale: .42, light: 'green' }, papa: { x: 950, face: 'happy', flip: true, scale: .92 }, fara: { x: 615, face: 'happy' },
-  bip: { x: 290, face: 'happy' }, puppy: { x: 1120, y: 615, peek: true, scale: .8 } };
+const CH1 = { set: 'garage', seed: 4, lamps: [120, 772], lampsOn: false, sideStreet: [580, 446, 560],
+  shops: [[905, 604, 'Пекарня', 'bakery', 1.22], [1110, 604, 'Игрушки', 'toys', 1.22]], branchTree: [372, 540, .95], birds: [[313, 341], [408, 317]] };
+const CH1_CAST = { semyon: { x: 528, y: 556, scale: .42, light: 'green' }, papa: { x: 650, face: 'happy', flip: true, scale: .8 }, fara: { x: 420, face: 'happy', scale: .8 },
+  bip: { x: 210, face: 'happy', scale: .8 }, puppy: { x: 790, y: 640, peek: true, scale: .75 } };
 
 window.STORY = {
   1: {
@@ -25,16 +25,16 @@ window.STORY = {
         scene: { ...CH1, sky: 'sunset', windows: true, tapAction: { fara: 'blink' }, cast: { ...CH1_CAST, bip: { ...CH1_CAST.bip, beams: true } } } },
       { text: 'Однажды вечером Бип посмотрел на небо и замер. С неба падали белые пушинки — на крышу, на фары, прямо на нос. — Ой, — шепнул Бип. — Оно щекотное! — Это снег, — засмеялась мама. — Первый в этом году.',
         find: { id: 'minifAll', text: 'Найди все снежинки' }, ask: 'А какой снег на ощупь?',
-        scene: { ...CH1, sky: 'snowy', windows: true, snow: 'heavy', miniFlakes: [[190, 300], [470, 250], [690, 340], [905, 255], [1060, 440]],
+        scene: { ...CH1, sky: 'snowy', windows: true, snow: 'heavy', miniFlakes: [[170, 300], [470, 250], [700, 330], [860, 250], [1150, 300]],
           cast: { ...CH1_CAST, bip: { ...CH1_CAST.bip, face: 'surprised' }, papa: { ...CH1_CAST.papa, face: 'surprised' } } } },
       { text: 'Бипу захотелось поездить по снегу. Вжух! — две ровные полоски. Вжух! — ещё две. Он нарисовал колёсами круг, потом восьмёрку, потом что-то совсем непонятное и бибикнул от удовольствия: би-би-би!',
         tip: 'Нажми на Бипа — пусть покатается. И зажги фонари', find: { id: 'snowman', text: 'Найди снеговика' }, ask: 'Что бы ты нарисовал колёсами на снегу?',
-        scene: { ...CH1, sky: 'snowy', windows: true, snow: 'light', tracks: 'eight', tracksAt: [290, 616], tapAction: { bip: 'eight' },
-          cast: { ...CH1_CAST, snowman: { x: 70, y: 600, face: 'happy', nose: true, scale: .62 }, puppy: { x: 1120, y: 650, scale: .8 } } } },
+        scene: { ...CH1, sky: 'snowy', windows: true, snow: 'light', tracks: 'eight', tracksAt: [210, 616], tapAction: { bip: 'eight' },
+          cast: { ...CH1_CAST, snowman: { x: 1010, y: 668, face: 'happy', nose: true, scale: .5 }, puppy: { x: 790, y: 660, scale: .75 } } } },
       { text: 'И вдруг высоко в небе что-то сверкнуло. Маленький огонёк полетел вниз, вниз, вниз… и упал в лес за городом. Дзынь! — Папа, что это было? — Завтра посмотрим, — зевнул папа Буран. — А сейчас пора спать.',
         tip: 'Нажми на огонёк вдалеке', find: { id: 'cookie', text: 'Найди печенье в витрине пекарни' }, ask: 'Как ты думаешь, что упало с неба?',
-        scene: { ...CH1, sky: 'night', windows: true, lampsOn: true, snow: 'light', tracks: 'eight', tracksAt: [290, 616], moon: [880, 150], falling: true, fallTo: [636, 400], fallen: [636, 400],
-          cast: { ...CH1_CAST, papa: { ...CH1_CAST.papa, face: 'sleepy' }, fara: { ...CH1_CAST.fara, face: 'sleepy' }, bip: { ...CH1_CAST.bip, face: 'surprised', beams: true }, snowman: { x: 70, y: 600, face: 'happy', nose: true, scale: .62 }, puppy: { x: 1120, y: 650, scale: .8 } } } },
+        scene: { ...CH1, sky: 'night', windows: true, lampsOn: true, snow: 'light', tracks: 'eight', tracksAt: [210, 616], moon: [880, 150], falling: true, fallTo: [592, 410], fallen: [592, 410, .72],
+          cast: { ...CH1_CAST, papa: { ...CH1_CAST.papa, face: 'sleepy' }, fara: { ...CH1_CAST.fara, face: 'sleepy' }, bip: { ...CH1_CAST.bip, face: 'surprised', beams: true }, snowman: { x: 1010, y: 668, face: 'happy', nose: true, scale: .5 }, puppy: { x: 790, y: 660, scale: .75 } } } },
     ],
   },
 

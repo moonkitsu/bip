@@ -428,7 +428,6 @@
     s += `<path d="${body}" fill="${grad}"/>${win}`;
     if (view === 'front') {
       s += Scene.face(face || 'happy', 0, wy, 0, -40, .85);
-      if (kind === 'papa') s += `<path d="M-2,-50 C-10,-58 -24,-54 -24,-46 C-16,-50 -8,-48 -2,-44 Z M2,-50 C10,-58 24,-54 24,-46 C16,-50 8,-48 2,-44 Z" fill="#4b3fa6"/>`;
       s += `<circle class="hl" cx="${-W + 18}" cy="-44" r="10" fill="#fff2b0"/><circle class="hl" cx="${W - 18}" cy="-44" r="10" fill="#fff2b0"/>`;
       s += `<circle class="hlg" cx="${-W + 18}" cy="-44" r="34" fill="url(#gWarm)"/><circle class="hlg" cx="${W - 18}" cy="-44" r="34" fill="url(#gWarm)"/>`;
     } else {

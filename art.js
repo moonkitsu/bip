@@ -125,7 +125,8 @@ function hillLine(seed, depth) {
     return p(`M${x-152} 385Q${x-80} ${y-39} ${x} ${y}Q${x+60} ${y+26} ${x+157} 363L${x+155} 417H${x-152}Z`,depth);
   }).join('');
 }
-function door(x,y,s,lit=true) {
+function door(x,y,s,lit=true,garage=true) {
+  if (!garage) return g(x,y,s,houseTap(0,0,1.55,'#8aabc0','#526c8d',0,lit));
   return g(x,y,s,houseTap(0,0,1.55,'#8aabc0','#526c8d',0,lit)
     + (lit?glow(-3,-26,69,45):'')
     + sprite('house',p('M-45 0V-55Q-43 -62 -35 -62H30Q40 -62 42 -54V0Z','#385873')
@@ -274,7 +275,7 @@ function party() {
 }
 const route = [
   null,
-  cfg => cfg.set==='room' ? interior('garage',cfg) : winterStreet(windows(cfg))+door(194,435,1.25,windows(cfg))+bootTracks('M148 498q50 -19 157 -16'),
+  cfg => cfg.set==='room' ? interior('garage',cfg) : winterStreet(windows(cfg))+door(194,435,1.25,windows(cfg),false)+bootTracks('M148 498q50 -19 157 -16'),
   cfg => snowField({ridge:338,near:453,path:cfg.set==='forest'})+forest(2,{dark:true,base:389,scale:1.23})+
     trees([[110,540,2.25,'dark'],[933,501,1.82,'dark']])+bootTracks('M755 487q-23 -31 -6 -58'),
   cfg => cfg.set==='mountains'?mountains(true)+snowField({path:true,near:454})+

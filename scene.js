@@ -508,7 +508,6 @@
       <path d="M-24,-136 V-34" stroke="#2f2c5e" stroke-width="3" opacity=".25"/>
       <circle cx="-156" cy="-84" r="27" fill="#2b2f45"/><circle cx="-156" cy="-84" r="15" fill="#8d8db2"/>
       ${face(o.face || 'happy', 36, -168, 140, -84, 1)}
-      <path d="M134,-96 C124,-106 110,-102 110,-92 C120,-97 127,-95 134,-90 Z M146,-96 C156,-106 170,-102 168,-92 C160,-97 153,-95 146,-90 Z" fill="#4b3fa6"/>
       <rect x="150" y="-58" width="18" height="12" rx="4" fill="#d7d2ea"/>
       <ellipse class="lamp-front" cx="157" cy="-76" rx="8" ry="12" fill="#fff2b0"/>
       ${tWheel(-90, -24, 34)}${tWheel(96, -24, 34)}`;
@@ -572,13 +571,12 @@
       const lt = (c, y, name) => `<g class="light ${name}${L === name ? ' on' : ''}"><circle class="lh" cx="0" cy="${y}" r="44" fill="${c}" opacity="0" filter="url(#fBokeh)"/><circle class="lc" cx="0" cy="${y}" r="21" fill="${c}"/><path d="M-26,${y - 16} Q0,${y - 36} 26,${y - 16}" fill="#2c3570"/></g>`;
       return `<g class="tap char semyon" data-id="semyon" data-light="${L}" transform="translate(${o.x},${o.y ?? ROAD - 2}) scale(${f(.82 * (o.scale || 1))})">
         ${shadow(30)}
-        <rect x="-6" y="-200" width="12" height="200" rx="6" fill="#3d4a86"/>
+        <rect x="-6" y="-236" width="12" height="236" rx="6" fill="#3d4a86"/>
         <g class="mover">
-          <rect x="-40" y="-410" width="80" height="234" rx="26" fill="url(#gSemyon)"/>
-          <path d="M-40,-388 Q-40,-414 -10,-414 L10,-414 Q40,-414 40,-388 Q0,-404 -40,-388 Z" fill="#eff5f9"/>
+          <rect x="-40" y="-470" width="80" height="234" rx="26" fill="url(#gSemyon)"/>
+          <path d="M-40,-448 Q-40,-474 -10,-474 L10,-474 Q40,-474 40,-448 Q0,-464 -40,-448 Z" fill="#eff5f9"/>
+          ${face(o.face || 'calm', 0, -432, 0, -410, .62)}
           ${lt('#ff6b7d', -372, 'red')}${lt('#ffd25e', -318, 'yellow')}${lt('#6fe3a0', -264, 'green')}
-          ${face(o.face || 'calm', 0, -222, 0, -200, .62)}
-          <path d="M-2,-206 C-10,-214 -26,-212 -28,-200 C-22,-205 -12,-202 -2,-198 Z M2,-206 C10,-214 26,-212 28,-200 C22,-205 12,-202 2,-198 Z" fill="#e9ecff"/>
         </g>
       </g>`;
     },
@@ -873,7 +871,8 @@
          <circle cx="20" cy="-58" r="11" fill="#c08b5e"/><circle cx="12" cy="-67" r="5" fill="#c08b5e"/><circle cx="28" cy="-67" r="5" fill="#c08b5e"/><circle cx="17" cy="-60" r="1.6" fill="#2e2a3a"/><circle cx="23" cy="-60" r="1.6" fill="#2e2a3a"/>
          <circle cx="40" cy="-34" r="9" fill="#ff8fa8"/><path d="M31,-34 h18" stroke="#fffdf8" stroke-width="3"/>`;
     return `<g transform="translate(${x},${base}) scale(${s})">
-      <ellipse cx="0" cy="4" rx="${w / 2 + 20}" ry="10" fill="#334b6d" opacity=".18"/>
+      <path d="M${-w / 2 - 26},-2 L${w / 2 + 26},-2 L${w / 2 + 40},22 L${-w / 2 - 40},22 Z" fill="#c9d4ea"/>
+      <path d="M${-w / 2 - 40},22 L${w / 2 + 40},22" stroke="#9fb0cf" stroke-width="4"/>
       <rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="${wall}"/>
       <rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="url(#gShopShade)"/>
       <path d="M${-w / 2 - 12},${-h} L0,${-h - 46} L${w / 2 + 12},${-h} Z" fill="${roof}"/>
@@ -885,6 +884,7 @@
       ${goods}
       ${stripes}
       <rect x="-64" y="-20" width="128" height="6" rx="3" fill="#fffdf8" opacity=".7"/>
+      <path d="M${-w / 2 - 6},0 Q${-w / 2 + 20},-14 ${-w / 2 + 44},0 Z M${w / 2 - 44},0 Q${w / 2 - 20},-12 ${w / 2 + 6},0 Z" fill="#f1f6fc"/>
     </g>`;
   }
   function branchTree([x, base, s = 1]) {
@@ -910,7 +910,7 @@
     (cfg.miniFlakes || []).forEach((fl, i) => { s += miniFlake(fl, i); });
     if (cfg.tracks) s += tracks(cfg.tracks, cfg.tracksAt);
     // упавший огонёк: появляется после падения звезды и остаётся светиться вдалеке
-    if (cfg.fallen) s += `<g class="tap fallen${cfg.falling ? ' late' : ''}" data-id="fallen" transform="translate(${cfg.fallen[0]},${cfg.fallen[1]})" pointer-events="all"><circle r="62" fill="#ffd76a" opacity=".3"/><circle r="32" fill="#ffe9a0" opacity=".55"/><g transform="translate(2,-12) rotate(18)"><g transform="scale(1.25)">${starPath(17, 7, '#e9a640')}</g>${starPath(17, 7, '#ffe27a')}<circle cx="-5" cy="-2" r="1.8" fill="#7a5a3a"/><circle cx="4" cy="-2" r="1.8" fill="#7a5a3a"/></g><path d="M-50,14 Q-34,-8 -8,-5 Q20,-14 52,14 Z" fill="#d9e4f4"/><path d="M-46,12 Q-30,-4 -8,-1 Q20,-10 48,12 Z" fill="#f1f6fc"/><path d="M-30,0 Q-10,-8 14,-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+    if (cfg.fallen) s += `<g class="tap fallen${cfg.falling ? ' late' : ''}" data-id="fallen" transform="translate(${cfg.fallen[0]},${cfg.fallen[1]}) scale(${cfg.fallen[2] || 1})" pointer-events="all"><circle r="62" fill="#ffd76a" opacity=".3"/><circle r="32" fill="#ffe9a0" opacity=".55"/><g transform="translate(2,-12) rotate(18)"><g transform="scale(1.25)">${starPath(17, 7, '#e9a640')}</g>${starPath(17, 7, '#ffe27a')}<circle cx="-5" cy="-2" r="1.8" fill="#7a5a3a"/><circle cx="4" cy="-2" r="1.8" fill="#7a5a3a"/></g><path d="M-50,14 Q-34,-8 -8,-5 Q20,-14 52,14 Z" fill="#d9e4f4"/><path d="M-46,12 Q-30,-4 -8,-1 Q20,-10 48,12 Z" fill="#f1f6fc"/><path d="M-30,0 Q-10,-8 14,-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
     if (cfg.ladder) s += ladder(...cfg.ladder);
     if (cfg.rope) { const [a, b, c2, d] = cfg.rope; s += `<path d="M${a},${b} Q${(a + c2) / 2},${(b + d) / 2 + 30} ${c2},${d}" stroke="#8a6a4a" stroke-width="5" fill="none"/>`; }
     if (cfg.snowflake) s += bigFlake(...cfg.snowflake);
