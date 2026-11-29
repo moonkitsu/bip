@@ -656,9 +656,9 @@
   function mouse(x, y) {
     return `<g class="tap mouse" data-id="mouse" transform="translate(${x},${y})"><g class="mouseb"><ellipse cx="0" cy="-10" rx="16" ry="11" fill="#b9b2cf"/><circle cx="14" cy="-16" r="8" fill="#b9b2cf"/><circle cx="12" cy="-25" r="6" fill="#d9d2ea"/><circle cx="18" cy="-17" r="1.8" fill="#22305f"/><circle cx="22" cy="-14" r="2" fill="#ff9fb4"/><path d="M-16,-8 q-18,4 -22,-8" stroke="#b9b2cf" stroke-width="3" fill="none"/></g></g>`;
   }
-  function tracks(kind) {
+  function tracks(kind, at) {
     const L = (d, w = 8) => `<path d="${d}" fill="none" stroke="#c9d3f5" stroke-width="${w}" stroke-linecap="round"/>`;
-    if (kind === 'eight') return `<g transform="translate(760,610)">${L('M0,0 C80,-50 160,-50 160,0 C160,50 80,50 0,0 C-80,-50 -160,-50 -160,0 C-160,50 -80,50 0,0 Z')}${L('M0,14 C80,-36 146,-36 146,14 C146,64 80,64 0,14 C-80,-36 -146,-36 -146,14 C-146,64 -80,64 0,14 Z', 6)}</g>`;
+    if (kind === 'eight') return `<g class="eighttracks" transform="translate(${(at || [760, 610]).join(',')})">${L('M0,0 C80,-50 160,-50 160,0 C160,50 80,50 0,0 C-80,-50 -160,-50 -160,0 C-160,50 -80,50 0,0 Z')}${L('M0,14 C80,-36 146,-36 146,14 C146,64 80,64 0,14 C-80,-36 -146,-36 -146,14 C-146,64 -80,64 0,14 Z', 6)}</g>`;
     if (kind === 'loops') return `<g>${L('M80,640 q120,-60 240,0 t240,0 t240,0 t240,0')}${L('M80,656 q120,-60 240,0 t240,0 t240,0 t240,0', 6)}</g>`;
     if (kind === 'sled') return `<g>${L('M1250,600 C900,610 700,640 300,620', 5)}${L('M1250,630 C900,640 700,670 300,650', 5)}${[0, 1, 2, 3, 4, 5, 6].map(i => `<ellipse cx="${1180 - i * 120}" cy="${618 + (i % 2) * 14}" rx="9" ry="5" fill="#c9d3f5"/>`).join('')}</g>`;
     return '';
@@ -671,7 +671,9 @@
   }
   function props(cfg) {
     let s = '';
-    if (cfg.tracks) s += tracks(cfg.tracks);
+    if (cfg.tracks) s += tracks(cfg.tracks, cfg.tracksAt);
+    // упавший огонёк: появляется после падения звезды и остаётся светиться вдалеке
+    if (cfg.fallen) s += `<g class="tap fallen${cfg.falling ? ' late' : ''}" data-id="fallen" transform="translate(${cfg.fallen[0]},${cfg.fallen[1]})" pointer-events="all"><circle r="48" fill="#ffe9a0" opacity=".22"/><circle r="26" fill="#fff0b8" opacity=".45"/>${starPath(12, 5, '#fff6c8')}</g>`;
     if (cfg.ladder) s += ladder(...cfg.ladder);
     if (cfg.rope) { const [a, b, c2, d] = cfg.rope; s += `<path d="M${a},${b} Q${(a + c2) / 2},${(b + d) / 2 + 30} ${c2},${d}" stroke="#8a6a4a" stroke-width="5" fill="none"/>`; }
     if (cfg.snowflake) s += bigFlake(...cfg.snowflake);
@@ -995,6 +997,7 @@
         bubble(cfg.cast.semyon.x, ROAD - 350, { red: 'Стоп!', yellow: 'Подумай…', green: 'Можно ехать!' }[next]);
         return;
       }
+      if (id === 'fallen') { sparkle(p.x, p.y, 10, '#fff3b0'); sound.ping(); bubble(p.x, p.y - 40, 'Дзынь!'); return; }
       if (id === 'wimmel') { sparkle(p.x, p.y, 10, '#ffe1a6'); sound.ping(); return; }
       if (id === 'bird') {
         sound.tone(1568, 0, .12, 'sine', .08); sound.tone(1976, .12, .14, 'sine', .08);
@@ -1029,6 +1032,22 @@
         const action = (cfg.tapAction && cfg.tapAction[id]) || 'drive';
         const rider = cfg.cast.iskorka && Math.abs(cfg.cast.iskorka.x - o.x) < 90 && (cfg.cast.iskorka.y ?? 560) < (o.y ?? BASE) - 100;
         const by = (o.y ?? BASE) - 150 * (o.scale || 1) - (rider ? 80 : 0);
+        if (action === 'eight') {
+          const mover = t.querySelector('.mover'), cur = driveAnimations.get(t);
+          if (cur?.playState === 'running') { cur.pause(); t.classList.remove('driving'); sound.click(); bubble(o.x, by, 'Стоп!'); return; }
+          sound.honk(); bubble(o.x, by, 'Вжух!');
+          if (cur?.playState === 'paused') { cur.play(); t.classList.add('driving'); return; }
+          const A = 135 / (o.scale || 1), B = 22 / (o.scale || 1), N = 24, frames = [];
+          for (let i = 0; i <= N; i++) {
+            const a = i / N * Math.PI * 2, x = A * Math.sin(a), y = B * Math.sin(2 * a);
+            const dir = Math.cos(a) >= 0 ? 1 : -1;
+            frames.push({ transform: `translate(${f(x)}px,${f(y)}px) scale(${dir},1)` });
+          }
+          t.classList.add('driving');
+          const anim = mover.animate(frames, { duration: reduce ? 10 : 4200, iterations: reduce ? 1 : Infinity, easing: 'linear' });
+          driveAnimations.set(t, anim);
+          return;
+        }
         if (action === 'blink') {
           t.classList.remove('blink'); void t.getBBox(); t.classList.add('blink');
           sound.ping(); bubble(o.x + 30, by, 'Миг-миг!');
