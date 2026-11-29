@@ -259,7 +259,6 @@
   let ch = null, chNum = 0, page = 0, scene = null, currentPage = null;
   let bedtimeTimer = null;
   let readerOrigin = null;
-  let extraFound = false;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reader = $('reader'), stage = $('stage');
   stage.innerHTML = '<div class="scenebox" style="position:absolute;inset:0"></div><div class="chips" id="chips"></div>';
@@ -272,7 +271,6 @@
     if (scene) closeChapter();
     readerOrigin = document.activeElement?.getAttribute('aria-label');
     chNum = n;
-    extraFound = false;
     ch = n === 'bday' ? birthdayStory() : window.STORY[n] || {
       title: 'Глава пишется',
       feelQuestion: 'Что чувствует Бип, когда ждёт?',
@@ -305,6 +303,20 @@
   }
   const total = () => ch.pages.length + 1; // последняя — «спокойной ночи»
 
+  function progressText(task, result) {
+    if (!task || !result || result.done || result.total <= 1) return task?.text || '';
+    return `${task.text}: ${result.completed} из ${result.total}`;
+  }
+  function updateTipChip(pg = currentPage) {
+    const chip = $('tipChip');
+    if (!chip || !pg?.tip) return;
+    const result = BipTasks.status(pg.tip, pg.tipState, pg.inventory);
+    chip.classList.toggle('found', result.done);
+    chip.classList.toggle('pulse', !result.done);
+    const label = chip.querySelector('.tip-label');
+    if (label) label.textContent = progressText(pg.tip, result);
+  }
+
   function chapterScene(pg, index, bedtime) {
     const props = pg.scene;
     const cast = Object.fromEntries(Object.entries(props.cast).map(([id, actor]) => [
@@ -334,20 +346,33 @@
     const cfg = chapterScene(pg, index, last && !ch.party);
     if (!last && !cfg.plate && !pg.find) cfg.search = window.StoryArt.search(chNum, cfg);
     const find = last ? null : (pg.find || cfg.plate?.find || cfg.search);
-    currentPage = find ? { find } : null;
+    const findKey = find ? `find:${chNum}:${page}:${find.id}` : null;
+    const tipKey = !last && pg.tip ? `task:${chNum}:${page}` : null;
+    const plannedTip = tipKey ? BipTasks.plan(pg.tip) : null;
+    currentPage = {
+      find, findKey, findDone: findKey ? get(findKey, false) : false,
+      tip: plannedTip, tipKey,
+      tipState: tipKey ? get(tipKey, { keys: [], counts: {}, totals: {} }) : null,
+      inventory: {},
+    };
     if (scene) scene.setScene(cfg, { step: page, night: last && !ch.party });
-    else scene = Scene.mount(box, cfg, { chapter: chNum, onTap: id => onTap(id, currentPage),
+    else scene = Scene.mount(box, cfg, { chapter: chNum, onTap: (id, meta) => onTap(id, meta, currentPage),
       onProgress: (got, all) => {
         const label = $('findChip')?.querySelector('.find-label');
         if (label && currentPage?.find?.id === 'minifAll') label.textContent = `${currentPage.find.text}: ${got} из ${all}`;
       },
     });
+    currentPage.inventory = scene.targetInventory();
+    if (currentPage.tip) currentPage.tip = BipTasks.resolve(currentPage.tip, currentPage.inventory);
 
     // подсказки над картинкой
     chipsEl.innerHTML = '';
     if (!last) {
-      if (pg.tip) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip tip pulse">${uiIcon('tap')} ${pg.tip}</div>`);
-      if (find) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip find${find.id === 'wimmel' && extraFound ? ' found' : ''}" id="findChip">${uiIcon('search')} <span class="find-label">${esc(find.text)}</span> ${uiIcon('check', 'find-check')}</div>`);
+      if (currentPage.tip?.items.length) {
+        const result = BipTasks.status(currentPage.tip, currentPage.tipState, currentPage.inventory);
+        chipsEl.insertAdjacentHTML('beforeend', `<div class="chip tip${result.done ? ' found' : ' pulse'}" id="tipChip">${uiIcon('tap')} <span class="tip-label">${esc(progressText(currentPage.tip, result))}</span> ${uiIcon('check', 'find-check')}</div>`);
+      }
+      if (find) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip find${currentPage.findDone ? ' found' : ''}" id="findChip">${uiIcon('search')} <span class="find-label">${esc(find.text)}</span> ${uiIcon('check', 'find-check')}</div>`);
     }
     stage.querySelector('.breathe-ring')?.remove();
     if (!last && pg.breathe) stage.insertAdjacentHTML('beforeend', '<div class="breathe-ring"></div>');
@@ -415,15 +440,31 @@
     $('chapter-progress').textContent = last ? 'Конец главы' : `Продолжение ${page + 1} из ${ch.pages.length}`;
     $('dots').innerHTML = Array.from({ length: total() }, (_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('');
   }
-  function onTap(id, pg) {
-    if (pg && pg.find && pg.find.id === id) {
-      const chip = $('findChip');
-      if (chip && !chip.classList.contains('found')) {
-        if (id === 'wimmel') extraFound = true;
-        chip.classList.add('found');
-        Scene.sound.found();
+  function onTap(id, meta, pg) {
+    let completedNow = false;
+    if (pg?.tip) {
+      const before = BipTasks.status(pg.tip, pg.tipState, pg.inventory);
+      if (!before.done) {
+        const result = BipTasks.tap(pg.tip, pg.tipState, id, meta);
+        if (result.changed) {
+          pg.tipState = result.state;
+          set(pg.tipKey, pg.tipState);
+          const after = BipTasks.status(pg.tip, pg.tipState, pg.inventory);
+          completedNow = after.done;
+          updateTipChip(pg);
+        }
       }
     }
+    if (pg?.find && pg.find.id === id && !pg.findDone) {
+      const chip = $('findChip');
+      if (chip) {
+        pg.findDone = true;
+        set(pg.findKey, true);
+        chip.classList.add('found');
+        completedNow = true;
+      }
+    }
+    if (completedNow) Scene.sound.found();
   }
   function fill(s) { return String(s).replace(/\{N\}/g, window.BIP_NUM).replace(/\{NAME\}/g, childName() || 'малыш'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -520,7 +561,7 @@
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=20', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=21', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }

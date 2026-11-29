@@ -1339,11 +1339,32 @@
       return (cfg.lines && cfg.lines[id]) || { bip: 'Би-би!', fara: 'Я рядом, сынок.', papa: 'Бу-у! Я папа!', hrum: 'Хр-рум!', toycar: 'би-би!', bus: 'Бип-бип, бабушки едут!', truck: 'Везу ёлки!', ryzhik: 'Привет! Я Тыковка!', kovshik: 'Пых-пых! Копаем!', mayak: 'Динь-дон!', iskorka: 'Миг-миг!', puppy: 'Гав!', snowman: 'Брр!' }[id];
     }
 
+    function interactiveNodes(id) {
+      return [...svg.querySelectorAll('[data-id], [data-gallery]')]
+        .filter(node => node.dataset.id === id || node.dataset.gallery === id);
+    }
+    function tapMeta(node, id) {
+      const peers = interactiveNodes(id);
+      return { key: `${id}:${Math.max(0, peers.indexOf(node))}`, total: peers.length };
+    }
+    function targetInventory() {
+      const inventory = {};
+      svg.querySelectorAll('[data-id], [data-gallery]').forEach(node => {
+        const id = node.dataset.id || node.dataset.gallery;
+        if (id) inventory[id] = (inventory[id] || 0) + 1;
+      });
+      return inventory;
+    }
+    function targetCounts(ids) {
+      const inventory = targetInventory();
+      return Object.fromEntries((ids || []).map(id => [id, inventory[id] || 0]));
+    }
+
     svg.addEventListener('click', evt => {
       const painted = evt.target.closest('[data-gallery]');
       if (cfg.plate && painted) {
         const point = toSvg(evt);
-        hooks.onTap?.(painted.dataset.gallery);
+        hooks.onTap?.(painted.dataset.gallery, tapMeta(painted, painted.dataset.gallery));
         BipGallery.interact(painted, {sound, sparkle, bubble, x:point.x, y:point.y, reduced:reduce, plate:cfg.plate});
         return;
       }
@@ -1351,7 +1372,7 @@
       if (!t) return;
       const id = t.dataset.id;
       const p = toSvg(evt);
-      hooks.onTap && hooks.onTap(id);
+      hooks.onTap && hooks.onTap(id, tapMeta(t, id));
       if (id === 'sky') { sparkle(p.x, p.y, 7, '#ffffff'); sound.sparkle(); return; }
       if (id === 'moon') { shootingStar(cfg.fallTo?.[0], cfg.fallTo?.[1]); return; }
       if (id === 'house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); t.classList.remove('puff'); void t.getBBox(); t.classList.add('puff'); sound.ping(); return; }
@@ -1501,7 +1522,8 @@
       svg.remove();
     }
 
-    return { setScene, destroy, setFace, sparkleAt: (x, y, n, c) => sparkle(x, y, n || 12, c), svg };
+    return { setScene, destroy, setFace, targetCounts, targetInventory,
+      sparkleAt: (x, y, n, c) => sparkle(x, y, n || 12, c), svg };
   }
 
   window.Scene = { mount, face, sound, defs, CHARS, starPath, SKIES };
