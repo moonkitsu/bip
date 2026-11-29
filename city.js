@@ -487,7 +487,7 @@
       ${plaza()}
       ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
       <g pointer-events="none"><rect x="-350" y="-1000" width="2300" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/>${flakes}</g>
-      <g class="fx"></g>
+      <g class="fx" pointer-events="none"></g>
     </svg>`;
     const svg = el.querySelector('svg');
     const fx = svg.querySelector('.fx');
@@ -555,6 +555,7 @@
       return p;
     }
     cars.forEach(place);
+    Scene.prepareTapMotion(svg);
 
     let raf = 0, last = 0, running = false;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -655,13 +655,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v30';
+    const reloadKey = 'bip-sw-v31';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=30', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=31', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }

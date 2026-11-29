@@ -1156,12 +1156,34 @@
   const tapFeedback = new WeakMap();
   const reduceTapMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function reactToTap(node, event) {
+  function tapVisual(node) {
+    const first = node.firstElementChild;
+    return first?.classList.contains('tap-motion') ? first : null;
+  }
+
+  function prepareTapTarget(node) {
     const id = node.dataset.id;
-    if (!node.animate || !node.getBBox || !id || id === 'sky') return;
-    tapFeedback.get(node)?.cancel();
+    if (!id || id === 'sky' || authoredTapMotion.has(id) || tapVisual(node)) return;
+    // Mount a separate SVG layer before the first tap. Its animation can never replace the placement
+    // transform on the hit target (including live position and facing on the city map).
+    const visual = document.createElementNS(svgNS, 'g');
+    visual.setAttribute('class', 'tap-motion');
+    visual.append(...node.childNodes);
+    node.append(visual);
+  }
+
+  function prepareTapMotion(root) {
+    if (root.matches('.tap[data-id]')) prepareTapTarget(root);
+    root.querySelectorAll('.tap[data-id]').forEach(prepareTapTarget);
+  }
+
+  function reactToTap(node, event) {
+    const visual = tapVisual(node);
+    if (!visual?.animate) return;
+    const id = node.dataset.id;
+    tapFeedback.get(visual)?.cancel();
     if (reduceTapMotion.matches) {
-      tapFeedback.set(node, node.animate(
+      tapFeedback.set(visual, visual.animate(
         [{ filter: 'brightness(1.15)' }, { filter: 'brightness(1)' }],
         { duration: 180, easing: 'ease-out' }
       ));
@@ -1174,7 +1196,7 @@
       : id === 'puppy' ? tapMotion.hop
       : elastic.has(id) ? tapMotion.pop
       : tapMotion.weight;
-    const { x, y, width, height } = node.getBBox();
+    const { x, y, width, height } = visual.getBBox();
     if (!width || !height) return;
     const pivotX = x + width / 2;
     const pivotY = y + (style.centered ? height / 2 : height);
@@ -1183,15 +1205,15 @@
     const direction = touch && touch.x < pivotX ? -1 : 1;
     const drift = direction * Math.min(width * (style.drift || 0), 12);
     const easing = 'cubic-bezier(.22,.7,.32,1)';
-    const rest = { transform: 'translate(0px,0px)' };
-    // Add local motion to the existing SVG translate/scale/flip, including moving city cars.
+    const pose = (sx, sy, angle, lift) =>
+      `translate(${pivotX + drift * angle / 5}px,${pivotY + height * lift}px) rotate(${angle * direction}deg) scale(${sx},${sy}) translate(${-pivotX}px,${-pivotY}px)`;
+    const rest = pose(1, 1, 0, 0);
     const frames = style.poses.map(([offset, sx, sy, angle, lift = 0]) => ({
-      offset, easing,
-      transform: `translate(${pivotX + drift * angle / 5}px,${pivotY + height * lift}px) rotate(${angle * direction}deg) scale(${sx},${sy}) translate(${-pivotX}px,${-pivotY}px)`,
+      offset, easing, transform: pose(sx, sy, angle, lift),
     }));
-    tapFeedback.set(node, node.animate([{ ...rest, easing }, ...frames, rest], {
-      duration: style.duration, composite: 'add',
-    }));
+    tapFeedback.set(visual, visual.animate([
+      { offset: 0, easing, transform: rest }, ...frames, { offset: 1, transform: rest },
+    ], { duration: style.duration }));
   }
 
   function mount(el, initial, hooks = {}) {
@@ -1200,6 +1222,7 @@
     let destroyed = false;
     const pending = new Set();
     const driveAnimations = new WeakMap();
+    const flightAnimations = new WeakMap();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const reduce = reduced.matches;
     const played = new Set();
@@ -1210,7 +1233,7 @@
       <g clip-path="url(#reader-frame)">
         ${stages.map(name => `<g data-layer="${name}" class="${name}"></g>`).join('')}
         <g class="chapter-night" pointer-events="none"></g>
-        <g class="fx"></g>
+        <g class="fx" pointer-events="none"></g>
       </g>
     </svg>`;
     const svg = el.querySelector('svg');
@@ -1276,6 +1299,7 @@
         const key = JSON.stringify(o);
         if (old?.key === key) continue;
         const nextNode = nodeFor(id, o);
+        prepareTapMotion(nextNode);
         if (!old) {
           const following = Array.from(container.cast.children).find(n => castOrder.indexOf(n.dataset.id) > castOrder.indexOf(id));
           container.cast.insertBefore(nextNode, following || null);
@@ -1290,11 +1314,12 @@
         for (const attr of [...node.attributes]) if (attr.name.startsWith('data-') && !nextNode.hasAttribute(attr.name)) node.removeAttribute(attr.name);
         for (const attr of nextNode.attributes) if (attr.name.startsWith('data-')) node.setAttribute(attr.name, attr.value);
         node.replaceChildren(...nextNode.childNodes);
-        if (animate && !reduce && node.firstElementChild?.animate) {
+        const mover = tapVisual(node)?.firstElementChild || node.firstElementChild;
+        if (animate && !reduce && mover?.animate) {
           const scale = o.scale ?? (id === 'toycar' ? .42 : 1);
           const dx = (old.o.x - o.x) / scale * (o.flip ? -1 : 1);
           const dy = ((old.o.y ?? BASE) - (o.y ?? BASE)) / scale;
-          if (dx || dy) node.firstElementChild.animate(
+          if (dx || dy) mover.animate(
             [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'translate(0,0)' }],
             { duration: id === 'iskorka' ? 620 : 410, easing: 'cubic-bezier(.22,.8,.3,1)' });
         }
@@ -1314,6 +1339,7 @@
       for (const [name, content] of Object.entries(layers(cfg, hooks.chapter))) {
         if (prior.get(name) === content) continue;
         container[name].innerHTML = localRefs(content);
+        prepareTapMotion(container[name]);
         prior.set(name, content);
         if (animate && name === 'scenery') fade(container[name], oldSetting === next.set ? .78 : .43, 340);
       }
@@ -1333,6 +1359,15 @@
       }
     }
     setScene(initial, { animate: false });
+
+    function flyAndReturn(node, poses, duration, end = 'none') {
+      if (reduced.matches || !node?.animate) return;
+      const current = getComputedStyle(node).transform;
+      flightAnimations.get(node)?.cancel();
+      flightAnimations.set(node, node.animate([
+        { offset: 0, transform: current }, ...poses, { offset: 1, transform: end },
+      ], { duration, easing: 'ease-in-out' }));
+    }
 
     function toSvg(evt) {
       const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY;
@@ -1460,7 +1495,7 @@
       const objectSound = sound.object(cue);
       const p = toSvg(evt);
       // These objects already have an authored motion with its own timing.
-      if (!authoredTapMotion.has(id)) reactToTap(t, evt);
+      reactToTap(t, evt);
       if (id === 'house' || id === 'lamp') {
         if (id === 'house') {
           t.querySelectorAll('.win').forEach(w => w.classList.toggle('on'));
@@ -1498,8 +1533,12 @@
         return;
       }
       if (id === 'bird') {
-        const fl = t.querySelector('.flyer');
-        fl.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(160px,-260px) scale(.6)', opacity: 0, offset: .45 }, { transform: 'translate(-60px,-200px) scale(.6)', opacity: 0, offset: .55 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 4200, easing: 'ease-in-out' });
+        const direction = p.x > W / 2 ? -1 : 1;
+        flyAndReturn(t.querySelector('.flyer'), [
+          { transform: `translate(${direction * 76}px,-61px) rotate(${direction * -8}deg)`, offset: .28 },
+          { transform: `translate(${direction * 117}px,-113px) rotate(${direction * 5}deg)`, offset: .53 },
+          { transform: `translate(${direction * 49}px,-43px)`, offset: .79 },
+        ], 1550);
         return;
       }
       if (id === 'bunny') { t.querySelector('.hopper').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(40px,-60px)' }, { transform: 'translate(80px,0)' }, { transform: 'translate(40px,-40px)' }, { transform: 'translate(0,0)' }], { duration: 1400, easing: 'ease-in-out' }); return; }
@@ -1510,7 +1549,13 @@
         return;
       }
       if (id === 'balloon') {
-        t.querySelector('.floaty').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-420px)', opacity: 1, offset: .5 }, { transform: 'translateY(-420px)', opacity: 0, offset: .51 }, { transform: 'translateY(60px)', opacity: 0, offset: .52 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 3600, easing: 'ease-in-out' });
+        const anchorY = t.transform.baseVal.getItem(0).matrix.f;
+        const rise = Math.min(150, Math.max(22, anchorY - visBox().y0 - 50));
+        flyAndReturn(t.querySelector('.floaty'), [
+          { transform: `translate(11px,${-rise * .61}px) rotate(5deg)`, offset: .26 },
+          { transform: `translate(-12px,${-rise}px) rotate(-5deg)`, offset: .5 },
+          { transform: `translate(-20px,${-rise * .45}px) rotate(-3deg)`, offset: .73 },
+        ], 1900);
         return;
       }
       if (id === 'gift') {
@@ -1543,10 +1588,18 @@
           bubble(o.x, by, 'Вжух!');
           if (cur?.playState === 'paused') { cur.play(); t.classList.add('driving'); return; }
           const A = 135 / (o.scale || 1), B = 22 / (o.scale || 1), N = 24, frames = [];
+          let facing = 1;
           for (let i = 0; i <= N; i++) {
-            const a = i / N * Math.PI * 2, x = A * Math.sin(a), y = B * Math.sin(2 * a);
+            const offset = i / N, a = offset * Math.PI * 2;
+            const x = A * Math.sin(a), y = B * Math.sin(2 * a);
             const dir = Math.cos(a) >= 0 ? 1 : -1;
-            frames.push({ transform: `translate(${f(x)}px,${f(y)}px) scale(${dir},1)` });
+            const position = `translate(${f(x)}px,${f(y)}px)`;
+            if (dir !== facing) {
+              // Flip at one position instead of interpolating through scaleX(0).
+              frames.push({ offset: offset - .0001, transform: `${position} scale(${facing},1)`, easing: 'step-end' });
+              facing = dir;
+            }
+            frames.push({ offset, transform: `${position} scale(${facing},1)` });
           }
           t.classList.add('driving');
           const anim = mover.animate(frames, { duration: reduce ? 10 : 4200, iterations: reduce ? 1 : Infinity, easing: 'linear' });
@@ -1575,8 +1628,12 @@
         bubble(o.x, (o.y ?? BASE) - 200, lineFor(id)); return;
       }
       if (id === 'flake') {
-        const fl = t.querySelector('.bigflake');
-        fl.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(420px,-260px) rotate(540deg)', opacity: 0, offset: .6 }, { transform: 'translate(0,40px)', opacity: 0, offset: .61 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 3000, easing: 'ease-out' });
+        const direction = p.x > W / 2 ? -1 : 1;
+        flyAndReturn(t.querySelector('.bigflake'), [
+          { transform: `translate(${direction * 78}px,-68px) rotate(${direction * 115}deg)`, offset: .29 },
+          { transform: `translate(${direction * 126}px,-105px) rotate(${direction * 240}deg)`, offset: .53 },
+          { transform: `translate(${direction * 52}px,-29px) rotate(${direction * 312}deg)`, offset: .8 },
+        ], 1600, `rotate(${direction * 360}deg)`);
         bubble(cfg.snowflake[0], cfg.snowflake[1] - 60, 'Фу-у-у!'); return;
       }
       if (id === 'owl') {
@@ -1618,5 +1675,5 @@
       sparkleAt: (x, y, n, c) => sparkle(x, y, n || 12, c), svg };
   }
 
-  window.Scene = { mount, face, sound, defs, CHARS, starPath, SKIES, reactToTap };
+  window.Scene = { mount, face, sound, defs, CHARS, starPath, SKIES, prepareTapMotion, reactToTap };
 })();
