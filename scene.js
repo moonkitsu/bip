@@ -14,15 +14,16 @@
     dog: 'sounds/dog.mp3', bird: 'sounds/bird-melodic.mp3', mouse: 'sounds/mouse.mp3',
     sneeze: 'sounds/animal-sneeze.wav', owl: 'sounds/animal-owl.wav', hop: 'sounds/animal-hop.wav',
     rustle: 'sounds/animal-rustle.wav', splash: 'sounds/animal-splash.wav', pageForward: 'sounds/page-forward.mp3', pageBack: 'sounds/page-back.mp3',
-    click: 'sounds/click.mp3', whoosh: 'sounds/whoosh.mp3', paper: 'sounds/paper.mp3',
+    siren: 'sounds/siren.wav', click: 'sounds/click.mp3', whoosh: 'sounds/whoosh.mp3', paper: 'sounds/paper.mp3',
   };
   const sampleBuffers = new Map(), sampleFetches = new Map(), sampleDecodes = new Map();
-  const animalClips = {
-    puppy: ['dog', .26], sneeze: ['sneeze', .31], bird: ['bird', .19], mouse: ['mouse', .18],
-    owl: ['owl', .28], bunny: ['hop', .23], squirrel: ['rustle', .18], fox: ['rustle', .18],
-    ermine: ['rustle', .18], fish: ['splash', .21],
-  };
-  let activeAnimal;
+  let objectMedia, objectSource;
+
+  function stopObjectSound() {
+    objectMedia?.pause();
+    objectSource?.stop();
+    objectSource = null;
+  }
 
   function requestSample(name) {
     if (location.protocol === 'file:' || !sampleFiles[name]) return Promise.resolve(null);
@@ -48,7 +49,7 @@
     }
     return sampleDecodes.get(name);
   }
-  function playSample(name, { level = .28, rate = 1, delay = 0 } = {}) {
+  function playSample(name, { level = .28, rate = 1, delay = 0, object = false } = {}) {
     if (muted || !ac || !volume) return false;
     const buffer = sampleBuffers.get(name);
     if (!buffer) { decodeSample(name); return false; }
@@ -58,8 +59,13 @@
     source.playbackRate.setValueAtTime(rate, start);
     gain.gain.setValueAtTime(level, start);
     source.connect(gain).connect(volume);
-    source.onended = () => { source.disconnect(); gain.disconnect(); };
+    source.onended = () => {
+      if (objectSource === source) objectSource = null;
+      source.disconnect();
+      gain.disconnect();
+    };
     source.start(start);
+    if (object) objectSource = source;
     return true;
   }
   Object.keys(sampleFiles).forEach(requestSample);
@@ -125,18 +131,40 @@
     playVoice(source, ac.currentTime + delay, duration, level, attack, filter);
   }
 
-  const horns = {
-    bip: [440, 523, .25], fara: [392, 330, .28], papa: [196, 175, .34],
-    ryzhik: [494, 587, .26], toycar: [554, 659, .24], bus: [262, 220, .34],
-    truck: [220, 165, .35], hrum: [233, 175, .33], kovshik: [294, 196, .30],
-  };
-  const hornSamples = {
-    bip: ['hornSmall', 1.04, .30], fara: ['hornClassic', .97, .27], papa: ['hornTruck', .88, .26],
-    ryzhik: ['hornSmall', 1.14, .27], toycar: ['hornSmall', 1.28, .22], bus: ['hornClassic', .84, .30],
-    truck: ['hornTruck', .94, .29], hrum: ['hornDouble', .86, .27], kovshik: ['hornDouble', .98, .26],
-  };
+  const tapCues = new Map();
+  // The map, reader, and search scenes all use these recordings. A cue is [sample, volume, rate].
+  const cueGroups = [
+    [['bip'], ['hornSmall', .30, 1.04]],
+    [['fara'], ['hornClassic', .27, .97]],
+    [['papa'], ['hornTruck', .26, .88]],
+    [['ryzhik'], ['hornSmall', .27, 1.14]],
+    [['toycar'], ['hornSmall', .22, 1.28]],
+    [['bus'], ['hornClassic', .30, .84]],
+    [['truck'], ['hornTruck', .29, .94]],
+    [['hrum'], ['hornDouble', .27, .86]],
+    [['kovshik'], ['hornDouble', .26, .98]],
+    [['mayak'], ['siren', .24]],
+    [['puppy'], ['dog', .26]],
+    [['sneeze'], ['sneeze', .31]],
+    [['bird', 'cardinal'], ['bird', .19]],
+    [['mouse'], ['mouse', .18]],
+    [['owl'], ['owl', .28]],
+    [['bunny'], ['hop', .23]],
+    [['squirrel', 'fox', 'ermine', 'snowman'], ['rustle', .18]],
+    [['fish'], ['splash', .21]],
+    [['semyon', 'light', 'lamp', 'walllamp', 'flashlight'], ['click', .19, 1.05]],
+    [['house', 'city', 'garage', 'kita', 'firestation', 'station', 'shop', 'ginger', 'tower'], ['sparkle', .13, 1.28]],
+    [['sky', 'tree', 'bigfir', 'garland', 'carousel', 'minif', 'bauble', 'bell'], ['sparkle', .16, 1.06]],
+    [['iskorka', 'fallen', 'moon', 'sun'], ['star', .22]],
+    [['flake', 'cake'], ['whoosh', .17, 1.10]],
+    [['balloon'], ['whoosh', .13, 1.42]],
+    [['bun', 'cookie', 'candy-cane'], ['crunch', .22, .98]],
+    [['gift', 'green-present', 'santa', 'envelope', 'scarf', 'cap', 'basket', 'mitten', 'spool', 'bow'], ['paper', .16, 1.18]],
+    [['thermos', 'mug', 'cone', 'compass', 'skate', 'key', 'broom', 'sled'], ['click', .14]],
+  ];
+  for (const [ids, cue] of cueGroups) for (const id of ids) tapCues.set(id, cue);
+  let lastTappedObject, lastTappedAt = -Infinity;
   const starTunes = [[523, 659, 784], [587, 740, 880], [494, 622, 740]];
-  const flakeNotes = [440, 494, 523, 587, 659, 698, 784];
   const feelTunes = { happy: [523, 659, 784], sad: [523, 440], scared: [494, 415, 466], angry: [294, 247], surprised: [440, 740, 880] };
 
   const sound = {
@@ -144,7 +172,7 @@
     set muted(value) {
       muted = value;
       if (volume) volume.gain.setTargetAtTime(muted ? 0 : .78, ac.currentTime, .008);
-      if (muted) activeAnimal?.pause();
+      if (muted) stopObjectSound();
     },
     tone(freq, t0, dur, type = 'sine', vol = .18, slideTo = null) {
       if (muted) return;
@@ -173,18 +201,10 @@
       if (!ready('chapter', .22)) return;
       if (!playSample('pageBack', { level: .15, rate: .88 })) this.chime([440, 349], .095, .075);
     },
-    sparkle() {
-      if (!ready('sparkle')) return;
-      if (!playSample('sparkle', { level: .16, rate: 1.06 })) this.chime([659, 784, 988, 1319], .06, .075);
-    },
     found() {
       if (!ready('found', .22)) return;
       if (playSample('star', { level: .22, rate: 1.05 })) playSample('sparkle', { level: .10, rate: 1.12, delay: .18 });
       else this.chime([523, 784, 1047], .10, .105);
-    },
-    dayNight(night) {
-      if (!ready('dayNight', .22)) return;
-      if (!playSample('star', { level: .14, rate: night ? .80 : 1.12 })) this.chime(night ? [587, 440, 349] : [392, 523, 659], .095, .085);
     },
     feel(emotion) {
       if (!ready('feel', .22)) return;
@@ -203,42 +223,30 @@
       if (!ready('click')) return;
       if (!playSample('click', { level: .12, rate: 1.05 })) this.tone(392, 0, .085, 'triangle', .075, 311);
     },
-    light(state) {
-      if (!ready('light')) return;
-      if (!playSample('click', { level: .11, rate: { red: .88, yellow: 1.03, green: 1.18 }[state] })) this.chime([{ red: 330, yellow: 466, green: 587 }[state]], .08, .08);
-    },
-    vehicle(id = 'bip') {
-      if (id === 'mayak') { this.siren(); return; }
-      if (!ready('vehicle', .16)) return;
-      const sampled = hornSamples[id] || hornSamples.bip;
-      if (playSample(sampled[0], { rate: sampled[1], level: sampled[2] })) return;
-      const [pitch, answer, duration] = horns[id] ?? horns.bip;
-      this.tone(pitch, 0, duration * .48, 'triangle', .13, pitch * .94);
-      this.tone(answer, duration * .49, duration * .56, 'triangle', .12, answer * .92);
-      if (id === 'hrum' || id === 'kovshik') breath(470, 0, .25, .20);
-    },
-    siren() {
-      if (!ready('siren', .45)) return;
-      this.tone(520, 0, .22, 'sine', .11, 760);
-      this.tone(740, .21, .30, 'sine', .095, 455);
-    },
-    animal(id) {
-      const clip = animalClips[id];
-      if (!clip) return false;
-      if (muted) return true;
-      const [file, level] = clip;
-      if (!ready('animal:' + file, .3) && ac) return true;
-      if (activeAnimal && !activeAnimal.paused) activeAnimal.pause();
-      if (playSample(file, { level })) return true;
+    object(id) {
+      const cue = tapCues.get(id);
+      if (!cue) return false;
+      const now = performance.now();
+      if (muted || (lastTappedObject === id && now - lastTappedAt < 180)) return true;
+      lastTappedObject = id;
+      lastTappedAt = now;
+      const [file, level, rate = 1] = cue;
+      stopObjectSound();
+      if (ac?.state === 'running' && playSample(file, { level, rate, object: true })) return true;
 
-      // Local previews and the first tap before Web Audio decoding use the same recording.
-      if (activeAnimal?.dataset.clip !== file) {
-        activeAnimal = new Audio(sampleFiles[file]);
-        activeAnimal.dataset.clip = file;
-        activeAnimal.volume = level * .78;
+      // On the first tap and in file previews, use the same recording while Web Audio is unavailable.
+      if (!objectMedia) {
+        objectMedia = new Audio();
+        objectMedia.preservesPitch = false;
       }
-      activeAnimal.currentTime = 0;
-      activeAnimal.play().catch(() => {});
+      if (objectMedia.dataset.clip !== file) {
+        objectMedia.src = sampleFiles[file];
+        objectMedia.dataset.clip = file;
+      }
+      objectMedia.volume = level * .78;
+      objectMedia.playbackRate = rate;
+      objectMedia.currentTime = 0;
+      objectMedia.play().catch(() => {});
       return true;
     },
     whoosh() {
@@ -247,29 +255,16 @@
       breath(850, 0, .36, .28, .08);
       this.tone(220, 0, .26, 'sine', .045, 480);
     },
-    balloon() {
-      if (!ready('balloon', .2)) return;
-      if (!playSample('whoosh', { level: .11, rate: 1.42 })) this.tone(440, 0, .33, 'sine', .105, 988);
-    },
     gift() {
       if (!ready('gift', .28)) return;
       if (playSample('paper', { level: .12, rate: 1.18 })) playSample('star', { level: .17, rate: 1.08, delay: .16 });
       else this.chime([392, 523, 659, 784], .095, .10);
-    },
-    crunch() {
-      if (!ready('crunch', .25)) return;
-      if (!playSample('crunch', { level: .22, rate: .98 })) { breath(1350, 0, .16, .24, .01); breath(920, .14, .18, .20, .01); }
     },
     goodnight() {
       if (!ready('goodnight', .5)) return;
       if (!playSample('star', { level: .14, rate: .72 })) {
         this.tone(523, .2, .6, 'sine', .08); this.tone(392, .8, .8, 'sine', .07); this.tone(330, 1.5, 1.2, 'sine', .06);
       }
-    },
-    snow() { if (ready('snow', .2)) breath(690, 0, .25, .28, .025); },
-    snowflake(count) {
-      if (!ready('snowflake', .1)) return;
-      if (!playSample('sparkle', { level: .075, rate: .94 + (count % 7) * .055 })) this.chime([flakeNotes[(count - 1) % flakeNotes.length]], .08, .09);
     },
   };
 
@@ -1300,8 +1295,8 @@
         setTimeout(() => c.remove(), 1150);
       }
     }
-    function shootingStar(toX = 380, toY = 470) {
-      sound.whoosh();
+    function shootingStar(toX = 380, toY = 470, audible = true) {
+      if (audible) sound.whoosh();
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.innerHTML = localRefs(`<rect x="-160" y="-3" width="160" height="6" rx="3" fill="url(#gTrail)"/><g filter="url(#fGlow)">${starPath(12, 5, '#fff3b0')}</g>`);
       fx.appendChild(g);
@@ -1309,7 +1304,7 @@
       g.animate([{ transform: `translate(1000px,60px) rotate(${ang}deg)`, opacity: 0 },
         { transform: `translate(${(1000 + toX) / 2}px,${(60 + toY) / 2}px) rotate(${ang}deg)`, opacity: 1, offset: .3 },
         { transform: `translate(${toX}px,${toY}px) rotate(${ang}deg)`, opacity: 1 }], { duration: 1800, easing: 'ease-in' });
-      setTimeout(() => { g.remove(); sparkle(toX, toY, 12); sound.ping(); }, 1800);
+      setTimeout(() => { g.remove(); sparkle(toX, toY, 12); if (audible) sound.ping(); }, 1800);
     }
     function semyonLight() { return svg.querySelector('.semyon')?.dataset.light; }
     function setFace(id, expr) {
@@ -1377,6 +1372,10 @@
       const t = evt.target.closest('.tap');
       if (!t) return;
       const id = t.dataset.id;
+      if (id === 'minif' && t.classList.contains('got')) return;
+      const cue = id === 'wimmel' ? cfg.search?.key
+        : id === 'puppy' && cfg.tapAction?.puppy === 'sneeze' ? 'sneeze' : id;
+      const objectSound = sound.object(cue);
       const p = toSvg(evt);
       // These objects already have an authored motion with its own timing.
       if (!authoredTapMotion.has(id)) reactToTap(t, evt);
@@ -1386,45 +1385,34 @@
           t.classList.remove('puff');
           void t.getBBox();
           t.classList.add('puff');
-          sound.ping();
-        } else {
-          t.classList.toggle('on');
-          sound.click();
-        }
-        hooks.onTap?.(id, { ...tapMeta(t, id), lit: litTargets()[id] });
+        } else t.classList.toggle('on');
+        hooks.onTap?.(id, { ...tapMeta(t, id), objectSound, lit: litTargets()[id] });
         return;
       }
-      const animal = id === 'puppy' && cfg.tapAction?.puppy === 'sneeze' ? 'sneeze'
-        : id === 'wimmel' ? cfg.search?.animal : id;
-      const animalSound = sound.animal(animal);
-      hooks.onTap?.(id, { ...tapMeta(t, id), animalSound });
-      if (id === 'sky') { sparkle(p.x, p.y, 7, '#ffffff'); sound.sparkle(); return; }
-      if (id === 'moon') { shootingStar(cfg.fallTo?.[0], cfg.fallTo?.[1]); return; }
-      if (id === 'garland' || id === 'tree') { t.classList.toggle('fast'); sound.sparkle(); sparkle(p.x, p.y, 8, '#ffe0a8'); return; }
-      if (id === 'city') { sparkle(p.x, p.y, 10); sound.ping(); bubble(p.x, p.y - 40, 'Огоньково'); return; }
+      hooks.onTap?.(id, { ...tapMeta(t, id), objectSound });
+      if (id === 'sky') { sparkle(p.x, p.y, 7, '#ffffff'); return; }
+      if (id === 'moon') { shootingStar(cfg.fallTo?.[0], cfg.fallTo?.[1], false); return; }
+      if (id === 'garland' || id === 'tree') { t.classList.toggle('fast'); sparkle(p.x, p.y, 8, '#ffe0a8'); return; }
+      if (id === 'city') { sparkle(p.x, p.y, 10); bubble(p.x, p.y - 40, 'Огоньково'); return; }
       if (id === 'semyon') {
         const order = ['red', 'yellow', 'green'];
         const next = order[(order.indexOf(t.dataset.light) + 1) % 3];
         t.dataset.light = next;
         t.querySelectorAll('.light').forEach(l => l.classList.toggle('on', l.classList.contains(next)));
-        sound.light(next);
         bubble(cfg.cast.semyon.x, ROAD - 350, { red: 'Стоп!', yellow: 'Подумай…', green: 'Можно ехать!' }[next]);
         return;
       }
       if (id === 'minif') {
-        if (t.classList.contains('got')) return;
         t.classList.add('got'); sparkle(p.x, p.y, 8, '#ffffff');
         const all = svg.querySelectorAll('.minif').length, got = svg.querySelectorAll('.minif.got').length;
         hooks.onProgress?.(got, all);
-        if (got === all) hooks.onTap?.('minifAll');
-        else sound.snowflake(got);
+        if (got === all) hooks.onTap?.('minifAll', { objectSound });
         return;
       }
-      if (id === 'cookie') { sparkle(p.x, p.y, 10, '#ffe0a8'); sound.crunch(); bubble(p.x, p.y - 30, 'Хрум-хрум!'); return; }
-      if (id === 'fallen') { sparkle(p.x, p.y, 10, '#fff3b0'); sound.chapter(1); bubble(p.x, p.y - 40, 'Дзынь!'); return; }
+      if (id === 'cookie') { sparkle(p.x, p.y, 10, '#ffe0a8'); bubble(p.x, p.y - 30, 'Хрум-хрум!'); return; }
+      if (id === 'fallen') { sparkle(p.x, p.y, 10, '#fff3b0'); bubble(p.x, p.y - 40, 'Дзынь!'); return; }
       if (id === 'wimmel') {
         sparkle(p.x, p.y, 10, '#ffe1a6');
-        if (!animalSound) sound.ping();
         return;
       }
       if (id === 'bird') {
@@ -1436,24 +1424,21 @@
       if (id === 'cake') {
         const out = !t.classList.contains('out');
         t.classList.toggle('out', out);
-        if (out) { sound.whoosh(); later(() => { sparkle(cfg.cake[0], cfg.cake[1] - 140, 14, '#ffe0a8'); sound.sparkle(); }, 350); }
-        else sound.ping();
+        if (out) later(() => sparkle(cfg.cake[0], cfg.cake[1] - 140, 14, '#ffe0a8'), 350);
         return;
       }
       if (id === 'balloon') {
-        sound.balloon();
         t.querySelector('.floaty').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-420px)', opacity: 1, offset: .5 }, { transform: 'translateY(-420px)', opacity: 0, offset: .51 }, { transform: 'translateY(60px)', opacity: 0, offset: .52 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 3600, easing: 'ease-in-out' });
         return;
       }
       if (id === 'gift') {
         const open = !t.classList.contains('open');
         t.classList.toggle('open', open);
-        if (open) { sparkle(p.x, p.y - 30, 12, '#ffe0a8'); sound.gift(); }
-        else sound.click();
+        if (open) sparkle(p.x, p.y - 30, 12, '#ffe0a8');
         return;
       }
-      if (id === 'santa') { sound.gift(); bubble(cfg.cast.santa.x, (cfg.cast.santa.y ?? BASE) - 250, 'Хо-хо-хо!'); sparkle(p.x, p.y, 10); return; }
-      if (id === 'carousel') { t.classList.toggle('fast'); sound.sparkle(); return; }
+      if (id === 'santa') { bubble(cfg.cast.santa.x, (cfg.cast.santa.y ?? BASE) - 250, 'Хо-хо-хо!'); sparkle(p.x, p.y, 10); return; }
+      if (id === 'carousel') { t.classList.toggle('fast'); return; }
       if (['bip', 'fara', 'papa', 'ryzhik', 'mayak', 'hrum', 'toycar', 'bus', 'truck'].includes(id)) {
         const o = cfg.cast[id];
         const action = (cfg.tapAction && cfg.tapAction[id]) || 'drive';
@@ -1461,8 +1446,8 @@
         const by = (o.y ?? BASE) - 150 * (o.scale || 1) - (rider ? 80 : 0);
         if (action === 'eight') {
           const mover = t.querySelector('.mover'), cur = driveAnimations.get(t);
-          if (cur?.playState === 'running') { cur.pause(); t.classList.remove('driving'); sound.click(); bubble(o.x, by, 'Стоп!'); return; }
-          sound.vehicle(id); bubble(o.x, by, 'Вжух!');
+          if (cur?.playState === 'running') { cur.pause(); t.classList.remove('driving'); bubble(o.x, by, 'Стоп!'); return; }
+          bubble(o.x, by, 'Вжух!');
           if (cur?.playState === 'paused') { cur.play(); t.classList.add('driving'); return; }
           const A = 135 / (o.scale || 1), B = 22 / (o.scale || 1), N = 24, frames = [];
           for (let i = 0; i <= N; i++) {
@@ -1477,14 +1462,13 @@
         }
         if (action === 'blink') {
           t.classList.remove('blink'); void t.getBBox(); t.classList.add('blink');
-          sound.ping(); bubble(o.x + 30, by, 'Миг-миг!');
+          bubble(o.x + 30, by, 'Миг-миг!');
           later(() => t.classList.remove('blink'), 1300);
           return;
         }
         if (semyonLight() === 'red' && action === 'drive') {
-          bubble(o.x, by, 'Красный — стоим!'); sound.light('red'); return;
+          bubble(o.x, by, 'Красный — стоим!'); return;
         }
-        sound.vehicle(id);
         if (id === 'mayak' || id === 'hrum') { t.classList.add('wail'); later(() => t.classList.remove('wail'), 1600); }
         if (id === 'hrum') { const o = cfg.cast.hrum, dir = o.flip ? -1 : 1; snowBurst(o.x + dir * 160 * (o.scale || 1), (o.y ?? BASE) - 70, 26, dir); }
         bubble(o.x, by, lineFor(id));
@@ -1495,32 +1479,26 @@
         const o = cfg.cast.kovshik, dir = o.flip ? -1 : 1;
         t.querySelector('.arm').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-18deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 1000, easing: 'ease-in-out' });
         later(() => snowBurst(o.x + dir * 170 * (o.scale || 1), (o.y ?? BASE) - 60, 18, dir), 350);
-        sound.vehicle(id); bubble(o.x, (o.y ?? BASE) - 200, lineFor(id)); return;
+        bubble(o.x, (o.y ?? BASE) - 200, lineFor(id)); return;
       }
       if (id === 'flake') {
         const fl = t.querySelector('.bigflake');
         fl.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(420px,-260px) rotate(540deg)', opacity: 0, offset: .6 }, { transform: 'translate(0,40px)', opacity: 0, offset: .61 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 3000, easing: 'ease-out' });
-        sound.whoosh(); bubble(cfg.snowflake[0], cfg.snowflake[1] - 60, 'Фу-у-у!'); return;
+        bubble(cfg.snowflake[0], cfg.snowflake[1] - 60, 'Фу-у-у!'); return;
       }
       if (id === 'owl') {
         t.classList.remove('hoot'); void t.getBBox(); t.classList.add('hoot');
         bubble(cfg.owl[0], cfg.owl[1] - 50, 'У-ху!'); return;
       }
-      if (id === 'bun') { sound.crunch(); t.animate([{ transform: t.getAttribute('data-t') }, { transform: t.getAttribute('data-t') + ' translateY(-30px) scale(0)', opacity: 0 }], { duration: 500, fill: 'forwards' }); bubble(p.x, p.y - 20, 'Хрум!'); return; }
+      if (id === 'bun') { t.animate([{ transform: t.getAttribute('data-t') }, { transform: t.getAttribute('data-t') + ' translateY(-30px) scale(0)', opacity: 0 }], { duration: 500, fill: 'forwards' }); bubble(p.x, p.y - 20, 'Хрум!'); return; }
       if (id === 'mouse') { t.classList.remove('peek'); void t.getBBox(); t.classList.add('peek'); bubble(cfg.mouse[0], cfg.mouse[1] - 40, 'Пи!'); return; }
-      if (id === 'walllamp') { t.classList.toggle('off'); sound.click(); return; }
-      if (id === 'santa' && (cfg.cast.santa.y ?? BASE) < 500) {
-        sound.gift();
-        t.querySelector('.mover').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-900px,-120px)', opacity: 1, offset: .5 }, { transform: 'translate(900px,-60px)', opacity: 0, offset: .51 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 4000, easing: 'ease-in-out' });
-        return;
-      }
+      if (id === 'walllamp') { t.classList.toggle('off'); return; }
       if (id === 'iskorka') {
         const o = cfg.cast.iskorka, gl = t.querySelector('.sglow');
         const g2 = Math.min(1, (+t.dataset.glow || (o.glow ?? .8)) + .25); t.dataset.glow = g2;
         gl.setAttribute('r', f(60 + g2 * 90)); gl.setAttribute('opacity', f(.35 + g2 * .65));
         if (!o.atTop && !reduce) t.querySelector('.fly').animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-60px,-120px) rotate(-120deg)' }, { transform: 'translate(60px,-160px) rotate(-240deg)' }, { transform: 'translate(0,0) rotate(-360deg)' }], { duration: 1600, easing: 'ease-in-out' });
         for (let i = 0; i < 4; i++) later(() => sparkle(o.x + (Math.random() - .5) * 160, (o.y ?? 560) - 120 + Math.random() * 80, 8, '#fff3b0'), i * 220);
-        sound.chapter(2);
         bubble(o.x, (o.y ?? 560) - 70, lineFor(id)); return;
       }
       if (id === 'puppy') {
@@ -1529,7 +1507,7 @@
       }
       if (id === 'snowman') {
         const o = cfg.cast.snowman;
-        snowBurst(o.x, (o.y ?? 520) - 80, 22); sound.snow();
+        snowBurst(o.x, (o.y ?? 520) - 80, 22);
         bubble(o.x, (o.y ?? 520) - 130, (cfg.lines && cfg.lines.snowman) || (o.nose ? 'А-а-апчхи!' : 'Брр! Где мой нос?')); return;
       }
     });

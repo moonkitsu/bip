@@ -472,14 +472,13 @@ function propSurface(surface) {
   return { under: shadow };
 }
 
-const searchAnimals = { squirrel: 'squirrel', fox: 'fox', ermine: 'ermine', cardinal: 'bird', fish: 'fish' };
 function search(chapter) {
   const entry = hiddenObjects[chapter];
   if (!entry) return null;
   const [key, text, draw, x, y, scale, angle, surface] = entry;
   const { under, over = '' } = propSurface(surface);
   const decoration = body => `<g pointer-events="none">${body}</g>`;
-  return { id: 'wimmel', key, text, animal: searchAnimals[key], svg: backdrop(g(x,y,scale,
+  return { id: 'wimmel', key, text, svg: backdrop(g(x,y,scale,
     decoration(under)+sprite('wimmel',c(0,0,25,'transparent')+g(0,0,1,draw(),angle),'wimmel-find')+decoration(over))) };
 }
 function mainTree(lit) {

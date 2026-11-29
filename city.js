@@ -589,6 +589,7 @@
     }
     function setNight(on) {
       night = on;
+      Scene.sound.object('sun');
       svg.classList.toggle('night', on);
       cars.forEach(c => c.g.querySelector('.sideview .char').classList.toggle('beams', on));
       svg.querySelectorAll('.sprite .char').forEach(ch => ch.classList.toggle('beams', on));
@@ -602,30 +603,28 @@
       Scene.reactToTap(t.closest('.mapcar') || t, evt);
       hooks.onTap && hooks.onTap(id);
       if (id === 'sun') { setNight(!night); return; }
-      if (id === 'tree') { Scene.sound.sparkle(); sparkle(p.x, p.y, 12, '#ffe0a8'); setTimeout(() => hooks.onTree && hooks.onTree(), 450); return; }
+      Scene.sound.object(id);
+      if (id === 'tree') { sparkle(p.x, p.y, 12, '#ffe0a8'); setTimeout(() => hooks.onTree && hooks.onTree(), 450); return; }
       if (id === 'light' || id === 'semyon') {
         const order = ['green', 'yellow', 'red'];
         const next = order[(order.indexOf(t.dataset.light) + 1) % 3];
         t.dataset.light = next;
         if (id === 'light') { lightState[t.dataset.k] = next; t.querySelectorAll('.tl').forEach(l => l.classList.toggle('on', l.classList.contains(next))); }
         else { lightState['560,300'] = next; t.querySelectorAll('.light').forEach(l => l.classList.toggle('on', l.classList.contains(next))); bubble(p.x, p.y - 30, { red: 'Стоп!', yellow: 'Подумай…', green: 'Можно ехать!' }[next]); }
-        Scene.sound.light(next); return;
+        return;
       }
       if (NAMES[id]) {
         const car = cars.find(c => c.id === id);
-        if (car) { car.go = !car.go; bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!'); Scene.sound.vehicle(id); return; }
-        if (id === 'snowman') Scene.sound.snow();
-        else if (!Scene.sound.animal(id)) Scene.sound.vehicle(id);
+        if (car) { car.go = !car.go; bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!'); return; }
         if (id === 'mayak') { t.classList.add('wail'); setTimeout(() => t.classList.remove('wail'), 1600); }
         bubble(p.x, p.y - 30, NAMES[id]); return;
       }
       if (['house', 'garage', 'kita', 'firestation', 'station'].includes(id)) {
-        t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.ping();
+        t.querySelectorAll('.win').forEach(w => w.classList.toggle('on'));
         const label = { garage: 'Гараж Бипа', kita: 'Детский сад', firestation: 'Пожарная часть', station: 'Заправка «Тёплый бак»' }[id];
         if (label) bubble(p.x, p.y - 20, label); else sparkle(p.x, p.y, 6, '#ffe0a8');
         return;
       }
-      if (t.classList.contains('house')) Scene.sound.ping();
     });
     return { start, stop, toggleNight: () => setNight(!night), svg };
   }

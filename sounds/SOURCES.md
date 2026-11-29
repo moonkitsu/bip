@@ -22,3 +22,4 @@
 | `paper.mp3` | Paper crinkle | 2385 |
 
 Эффекты `animal-sneeze.wav`, `animal-owl.wav`, `animal-hop.wav`, `animal-rustle.wav` и `animal-splash.wav` синтезированы для этой сказки.
+Короткая сирена `siren.wav` записана из двух синтезированных тонов, которые уже использовались для Динь-Дона.
