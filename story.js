@@ -15,6 +15,13 @@ const CH1_CAST = { semyon: { x: 528, y: 556, scale: .42, light: 'green' }, papa:
 const CH2 = { set: 'bigfir', roadKind: 'field', seed: 9, snow: 'light', owl: [1010, 380] };
 const CH3 = { set: 'crossroad', seed: 12, snow: 'light', zebra: 760, lamps: [300], lampsOn: true, windows: true, garland: 270, gifts: [[600, 520], [640, 522]] };
 const CH4 = { set: 'garage', seed: 4, lamps: [120, 772], lampsOn: false, windows: true, sideStreet: [580, 446, 560], shops: [[905, 604, 'Пекарня', 'bakery', 1.22], [1110, 604, 'Игрушки', 'toys', 1.22]], branchTree: [372, 540, .95], birds: [[313, 341], [408, 317]] };
+const CH5 = { set: 'river', sky: 'blue', snow: 'light', jam: true, seed: 50 };
+const CH5_CAST = {
+  bus: { x: 155, face: 'calm', scale: .8 },
+  truck: { x: 960, face: 'calm', scale: .9 },
+  fara: { x: 720, y: 590, face: 'calm', scale: .62 },
+  papa: { x: 320, y: 585, face: 'calm', scale: .57 },
+};
 const CH6 = { set: 'tunnel', seed: 60, snow: 'light' };
 const CH7 = { set: 'forest', seed: 70 };
 const CH8 = { set: 'station', seed: 80, snow: 'light' };
@@ -34,6 +41,14 @@ const CH21 = { set: 'square', seed: 210, sky: 'night', tree: [600, 560, 1.25, fa
 const CH22 = { set: 'square', seed: 220, sky: 'night', tree: [600, 560, 1.25, false], treeDark: true };
 const CH23 = { set: 'square', seed: 230, sky: 'night', tree: [600, 560, 1.25, false], treeDark: true, windows: true, lamps: [200, 1000], lampsOn: true, garland: 300, snow: 'light' };
 const CH24 = { set: 'square', seed: 240, sky: 'night', tree: [600, 560, 1.25, false], treeDark: true, windows: true, lamps: [200, 1000], lampsOn: true, garland: 300 };
+const CH24_CAST = {
+  mayak: { x: 912, y: 570, face: 'happy', flip: true, scale: .64 },
+  fara: { x: 444, y: 640, face: 'happy', flip: true, scale: .56 },
+  papa: { x: 625, y: 655, face: 'happy', scale: .56 },
+  ryzhik: { x: 790, y: 667, face: 'happy', flip: true, scale: .57 },
+  puppy: { x: 705, y: 650, scale: .62 },
+};
+const CH24_LADDER = [875, 542, 625, 184];
 const CH25 = { set: 'town', seed: 30, snow: 'light', garland: 300, tree: [600, 560, 1.25, false], windows: true };
 
 window.STORY = {
@@ -138,20 +153,20 @@ window.STORY = {
     pages: [
       { text: 'За городом машины встали длинной-длинной цепочкой. Пробка! Впереди грузовик с ёлками, сзади автобус с бабушками, а дорога не двигается ни капельки.',
         tip: 'Нажми на автобус', ask: 'Сколько бабушек в автобусе?',
-        scene: { set: 'river', sky: 'blue', snow: 'light', jam: true, seed: 50,
-          cast: { bus: { x: 170, face: 'calm', scale: .85 }, bip: { x: 560, face: 'surprised' }, iskorka: { x: 575, y: 470, face: 'happy', glow: .6 }, truck: { x: 960, face: 'calm', scale: .9 } } } },
+        scene: { ...CH5,
+          cast: { ...CH5_CAST, bip: { x: 560, face: 'surprised' }, iskorka: { x: 575, y: 470, face: 'happy', glow: .6 } } } },
       { text: 'Бип подождал. Ещё подождал. Мотор у него заворчал: р-р-р! — Ну когда уже?! — загудел он и подпрыгнул на колёсах так, что Сияна чуть не свалилась с крыши.',
         tip: 'Нажми на Бипа — он рычит',
-        scene: { set: 'river', sky: 'blue', snow: 'light', jam: true, seed: 50,
-          cast: { bus: { x: 170, face: 'calm', scale: .85 }, bip: { x: 560, face: 'angry' }, iskorka: { x: 575, y: 470, face: 'scared', glow: .4 }, truck: { x: 960, face: 'calm', scale: .9 } } } },
+        scene: { ...CH5,
+          cast: { ...CH5_CAST, bip: { x: 560, face: 'angry' }, iskorka: { x: 575, y: 470, face: 'scared', glow: .4 } } } },
       { text: '— Красный! — пискнула Сияна, совсем как Светик. — Стоп! Дуем на снежинку! Бип фыркнул. Подул. Ещё подул. И сам не заметил, как мотор перестал ворчать.',
         tip: 'Подуй на снежинку — нажми на неё',
-        scene: { set: 'river', sky: 'blue', snow: 'light', jam: true, snowflake: [820, 330], seed: 50,
-          cast: { bip: { x: 500, face: 'calm' }, iskorka: { x: 515, y: 470, face: 'happy', glow: .6 }, truck: { x: 1050, face: 'calm', scale: .8 } } } },
+        scene: { ...CH5, snowflake: [820, 330],
+          cast: { ...CH5_CAST, bip: { x: 500, face: 'calm' }, iskorka: { x: 515, y: 470, face: 'happy', glow: .6 }, truck: { x: 1050, face: 'calm', scale: .8 } } } },
       { text: '— Давайте играть! — сказала Тыковка. — Кто найдёт машину с ёлкой на крыше? А бабушку в красной шапке? А бабушку с котом? Бип нашёл всех. А потом пробка поползла, поползла… и поехала.',
         tip: 'Нажми на грузовик с ёлками — он поедет',
-        scene: { set: 'river', sky: 'sunset', snow: 'light', seed: 50,
-          cast: { truck: { x: 980, face: 'happy', scale: .85 }, bip: { x: 560, face: 'happy' }, iskorka: { x: 575, y: 470, face: 'happy', glow: .6 }, ryzhik: { x: 200, face: 'happy', scale: .8 } } } },
+        scene: { ...CH5, sky: 'sunset', jam: false,
+          cast: { ...CH5_CAST, truck: { x: 980, face: 'happy', scale: .85 }, bip: { x: 560, face: 'happy' }, iskorka: { x: 575, y: 470, face: 'happy', glow: .6 }, ryzhik: { x: 495, y: 560, face: 'happy', scale: .52 } } } },
     ],
   },
 
@@ -588,23 +603,23 @@ window.STORY = {
       { text: 'Наступил Сочельник. Площадь была полна машинок. Приехал и Дед Мороз с оленями. Бип отдал ему маленькую красную машинку, и она радостно нырнула обратно в мешок.',
         tip: 'Нажми на ёлку',
         scene: { ...CH24,
-          cast: { bip: { x: 300, face: 'happy', beams: true }, iskorka: { x: 315, y: 470, face: 'happy', glow: .8 } } } },
+          cast: { ...CH24_CAST, santa: { x: 395, y: 555 }, bip: { x: 300, face: 'happy', beams: true }, iskorka: { x: 315, y: 470, face: 'happy', glow: .8 } } } },
       { text: 'Динь-Дон приставил к ёлке свою лестницу — длинную-длинную и широкую, как горка. Так высоко Сияне самой не подняться. — Повезёшь её ты, — сказал папа Бипу. Бип посмотрел вверх. Высоко! Но он вспомнил ледяной мост: до первого фонарика, до второго…',
         tip: 'Нажми на ёлку', ask: 'Сколько ступенек у лестницы?',
-        scene: { ...CH24,
-          cast: { bip: { x: 400, face: 'brave' }, iskorka: { x: 415, y: 470, face: 'happy', glow: .8 } } } },
+        scene: { ...CH24, ladder: CH24_LADDER,
+          cast: { ...CH24_CAST, bip: { x: 400, face: 'brave' }, iskorka: { x: 415, y: 470, face: 'happy', glow: .8 } } } },
       { text: 'Ступенька. Ещё ступенька. Ещё. Внизу все затаили дыхание. И вот — макушка! Сияна поднялась на самый верх… и вспыхнула! Ёлка засверкала тысячей огней, и весь город засиял разом.',
         tip: 'Нажми на ёлку — пусть мигает',
-        scene: { ...CH24, treeDark: false,
-          cast: { bip: { x: 400, face: 'surprised' }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
+        scene: { ...CH24, treeDark: false, ladder: CH24_LADDER, tapAction: { bip: 'blink' },
+          cast: { ...CH24_CAST, bip: { x: 690, y: 289, flip: true, tilt: 52, scale: .68, face: 'surprised' }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
       { text: '— Спасибо, Бип! — сказала Сияна с самой макушки. — Я долетела! Ну… доехала. А Бип загудел. Громко. На всю площадь. — БИ-БИ-И-И-И! Так громко он не гудел ещё никогда.',
         tip: 'Нажми на Бипа — пусть загудит!',
-        scene: { ...CH24, treeDark: false,
-          cast: { bip: { x: 330, face: 'brave', beams: true }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
+        scene: { ...CH24, treeDark: false, tapAction: { bip: 'honk' },
+          cast: { ...CH24_CAST, bip: { x: 330, face: 'brave', beams: true }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
       { text: 'Ему в ответ загудели все машинки Огонькова. А на макушке Большой ёлки одна звёздочка мигала ярче всех: миг-миг. С Рождеством!',
         tip: 'Нажми на ёлку',
         scene: { ...CH24, treeDark: false, snow: 'light',
-          cast: { bip: { x: 330, face: 'happy', beams: true }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
+          cast: { ...CH24_CAST, bip: { x: 330, face: 'happy', beams: true }, iskorka: { x: 600, y: 300, face: 'happy', glow: 1 } } } },
     ],
   },
 

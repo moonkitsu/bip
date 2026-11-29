@@ -39,23 +39,11 @@ button { font: inherit; color: inherit; }
 .view { position: fixed; inset: 0; transition: opacity .5s ease, visibility 0s; }
 .view.hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s ease, visibility 0s .5s; }
 #city { background: #a2bfd8; }
-.gallery-defs { position: absolute; pointer-events: none; }
-[data-gallery] { cursor: pointer; }
-[data-gallery="house"].windows-out [fill="url(#gallery-window)"] { fill: #334f6b; }
-.candles-out .gallery-flame { opacity: 0; }
-.gallery-flame { transition: opacity .24s ease; }
-.gallery-twinkle .gallery-motion { animation: gallery-gleam 1.6s ease-in-out; }
-@keyframes gallery-gleam { 50% { filter: brightness(1.28); } }
-.fallen { animation: fallenpulse 2.4s ease-in-out infinite; }
-.fallen.late { animation: fallenin 1s ease 1.9s both, fallenpulse 2.4s ease-in-out 2.9s infinite; }
-@keyframes fallenin { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fallenpulse { 50% { opacity: .82; } }
 .minif .minib { animation: minibob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes minibob { 50% { transform: translateY(6px) rotate(30deg); } }
 .minif.got { pointer-events: none; }
 .minif.got .minib { animation: minigot .7s ease forwards; }
 @keyframes minigot { to { transform: scale(1.8); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .gallery-twinkle .gallery-motion { animation: none; } }
 #citybox { position: absolute; inset: 0; }
 #citybox svg { width: 100%; height: 100%; display: block; }
 .cityhud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; pointer-events: none;
@@ -520,12 +508,11 @@ button { font: inherit; color: inherit; }
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="story.js?v=22"></script>
-<script src="art.js?v=22"></script>
-<script src="scene.js?v=22"></script>
-<script src="gallery.js?v=22"></script>
+<script src="story.js?v=24"></script>
+<script src="art.js?v=24"></script>
+<script src="scene.js?v=24"></script>
 <script src="city.js?v=22"></script>
 <script src="tasks.js?v=22"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

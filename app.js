@@ -190,7 +190,7 @@
           scene: { ...deco, seed: 40, balloons, cast: { fara: { x: 250, face: 'happy', scale: 1 }, bip: { x: 600, face: 'surprised', num }, papa: { x: 960, face: 'happy', flip: true, scale: .9 }, puppy: { x: 780, y: 650, scale: .9 } } } },
         { text: 'Мама Капелька испекла торт со свечками, папа Буран надул шарики, а Пончик попробовал поймать один зубами. Бах! Ничего, шариков много.',
           tip: 'Подуй на свечки — нажми на торт',
-          scene: { ...deco, seed: 41, balloons, cake: [600, 640, num], cast: { bip: { x: 260, face: 'happy', num }, fara: { x: 950, face: 'happy', flip: true }, puppy: { x: 790, y: 660, scale: .85 } } } },
+          scene: { ...deco, seed: 41, balloons, cake: [600, 640, num], cast: { bip: { x: 260, face: 'happy', num }, fara: { x: 397, y: 541, face: 'happy', scale: .75 }, papa: { x: 955, y: 601, face: 'happy', flip: true, scale: .8 }, puppy: { x: 790, y: 660, scale: .85 } } } },
         { text: 'Приехали все друзья: Тыковка, Пыхтик, Динь-Дон и даже снегоуборщик Хрум. Все встали рядышком и загудели: — С днём рождения! Би-би! Пых-пых! Динь-дон! Гав!',
           tip: 'Открой подарки и нажми на всех',
           scene: { ...deco, seed: 42, balloons, gifts: [[540, 668], [600, 676], [660, 668]], cast: { ryzhik: { x: 160, y: 560, face: 'happy', scale: .7 }, kovshik: { x: 420, y: 556, face: 'happy', scale: .65 }, mayak: { x: 760, y: 560, face: 'happy', scale: .62 }, hrum: { x: 1060, y: 562, face: 'happy', flip: true, scale: .6 }, fara: { x: 220, face: 'happy', scale: .95 }, bip: { x: 600, y: 640, face: 'happy', num }, papa: { x: 990, face: 'happy', flip: true, scale: .85 }, puppy: { x: 760, y: 690, scale: .8 } } } },
@@ -208,7 +208,6 @@
     if (view === 'city') { city && city.start(); } else { city && city.stop(); }
     if (view === 'calendar') render();
   }
-  BipGallery.mountDefs(document.body);
   city = City.mount($('citybox'), {
     onTree: () => show('calendar'),
     onNight: night => {
@@ -438,16 +437,7 @@
       id, bedtime ? { ...actor, face: 'sleepy', beams: false } : { ...actor },
     ]));
     const cfg = { ...props, cast };
-    cfg.plate = BipGallery.page(chNum, index, cfg);
-    if (bedtime && cfg.plate) cfg.plate.face = 'sleepy';
     if (bedtime) Object.assign(cfg, { sky: 'night', snow: 'light', falling: false, moon: props.moon || [1010, 110] });
-    if (chNum === 24) {
-      if (props.ladder) cfg.ladder = [875, 542, 625, 184];
-      if (index === 2) {
-        Object.assign(cast.bip, { x: 690, y: 289, flip: true, tilt: 52 });
-        cfg.tapAction = { ...cfg.tapAction, bip: 'blink' };
-      }
-    }
     if ((chNum === 24 && index >= 2) || chNum === 25) {
       Object.assign(cast.iskorka, { x: 600, y: 171, atTop: true, ...(bedtime ? { face: 'calm' } : {}) });
     }
@@ -459,8 +449,8 @@
     const index = Math.min(page, ch.pages.length - 1);
     const pg = ch.pages[index];
     const cfg = chapterScene(pg, index, last && !ch.party);
-    if (!last && !cfg.plate && !pg.find) cfg.search = window.StoryArt.search(chNum, cfg);
-    const find = last ? null : (pg.find || cfg.plate?.find || cfg.search);
+    if (!last && !pg.find) cfg.search = window.StoryArt.search(chNum, cfg);
+    const find = last ? null : (pg.find || cfg.search);
     const findKey = find ? `find:${chNum}:${page}:${find.id}` : null;
     const tipKey = !last && pg.tip ? `task:${chNum}:${page}` : null;
     const plannedTip = tipKey ? BipTasks.plan(pg.tip) : null;
@@ -661,13 +651,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v23';
+    const reloadKey = 'bip-sw-v24';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=23', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=24', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }

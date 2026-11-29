@@ -639,25 +639,7 @@
     bip: o => wrap('bip', o, toonBip(o)),
     fara: o => wrap('fara', o, toonFara(o)),
     papa: o => wrap('papa', o, toonPapa(o)),
-    papaOld: o => wrap('papa', o, `${shadow(124)}${beam(122, -52)}${puffs()}
-      <g class="sled"><path d="M-96,-150 L20,-150 Q34,-150 36,-160" fill="none" stroke="#ff6b7d" stroke-width="5" stroke-linecap="round"/><rect x="-92" y="-166" width="110" height="10" rx="4" fill="#ffb35c"/></g>
-      <rect x="-108" y="-146" width="140" height="7" rx="3" fill="#4b3fa6"/>
-      <path d="M-122,-26 L-122,-122 Q-122,-138 -106,-138 L36,-138 Q56,-138 64,-120 L82,-88 Q120,-84 122,-52 L122,-28 Q122,-18 112,-18 L-114,-18 Q-122,-18 -122,-26 Z" fill="url(#gPapa)"/>
-      <rect x="-104" y="-124" width="84" height="38" rx="9" fill="url(#gWin)" opacity=".9"/>
-      <path d="M6,-88 L6,-126 L38,-126 Q50,-126 56,-114 L70,-88 Z" fill="url(#gWin)"/>
-      ${face(o.face || 'happy', 34, -108, 40, -64, .8)}
-      <path d="M26,-72 C18,-80 6,-76 6,-68 C14,-72 20,-70 26,-66 Z M34,-72 C42,-80 54,-76 54,-68 C46,-72 40,-70 34,-66 Z" fill="#4b3fa6"/>
-      <rect x="-120" y="-60" width="240" height="6" rx="3" fill="#fff" opacity=".22"/>
-      <ellipse class="lamp-front" cx="118" cy="-50" rx="6" ry="10" fill="#fff2b0"/>
-      ${wheel(-74, -20, 27)}${wheel(76, -20, 27)}`),
     ryzhik: o => wrap('ryzhik', o, toonVan(o)),
-    ryzhikOld: o => wrap('ryzhik', o, `${shadow(112)}${beam(106, -48)}${puffs()}
-      <path d="M-110,-24 L-110,-122 Q-110,-136 -96,-136 L36,-136 Q56,-136 64,-118 L90,-80 Q108,-76 108,-52 L108,-28 Q108,-18 98,-18 L-102,-18 Q-110,-18 -110,-24 Z" fill="${o.grad || 'url(#gRyzhik)'}"/>
-      <path d="M18,-82 L18,-124 L44,-124 Q54,-124 58,-116 L78,-82 Z" fill="url(#gWin)"/>
-      <rect x="-96" y="-120" width="96" height="70" rx="10" fill="#ffe3c4" opacity=".35"/>
-      ${face(o.face || 'happy', 44, -100, 58, -60, .78)}
-      <ellipse class="lamp-front" cx="104" cy="-50" rx="6" ry="9" fill="#fff2b0"/>
-      ${wheel(-66, -18, 22)}${wheel(66, -18, 22)}`),
     kovshik: o => wrap('kovshik', o, `${shadow(120)}
       <g class="arm"><path d="M40,-96 L118,-170 L170,-80" fill="none" stroke="url(#gKovsh)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M150,-90 L196,-90 L188,-52 Q176,-40 158,-48 Z" fill="#e9a23c"/></g>
@@ -703,24 +685,17 @@
       </g>`;
     },
     puppy: o => {
-      const peek = o.peek;
-      const C = '#bd7958';
-      const pup = `<g class="pup">
-        <ellipse cx="2" cy="2" rx="30" ry="7" fill="#5b5aa0" opacity=".25"/>
-        <path class="tail" d="M-20,-18 Q-42,-30 -36,-50" fill="none" stroke="#8d5949" stroke-width="8" stroke-linecap="round"/>
-        <path class="tail" d="M-20,-18 Q-42,-30 -36,-50" fill="none" stroke="${C}" stroke-width="5" stroke-linecap="round"/>
-        <ellipse cx="0" cy="-22" rx="22" ry="22" fill="${C}"/>
-        <ellipse cx="-8" cy="-18" rx="8" ry="7" fill="#c98b65"/>
-        <ellipse cx="-2" cy="-4" rx="8" ry="5" fill="${C}"/><ellipse cx="14" cy="-4" rx="8" ry="5" fill="${C}"/>
-        <circle cx="8" cy="-52" r="18" fill="${C}"/>
-        <ellipse cx="-5" cy="-57" rx="7" ry="14" fill="#c98b65" transform="rotate(22 -5 -57)"/>
-        <ellipse cx="19" cy="-60" rx="5" ry="5" fill="#c98b65"/>
-        <circle cx="12" cy="-54" r="2.8" fill="${INK}"/><circle cx="23" cy="-50" r="3.2" fill="${INK}"/>
-        <path d="M15,-44 q4,3 8,0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
-        <path d="M-6,-36 Q8,-30 22,-38" fill="none" stroke="#ff5f7a" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="-31" r="3.5" fill="#ffd27a"/>
+      const puppy = `<g class="pup" transform="scale(1.2)">
+        <ellipse cx="0" cy="2" rx="26" ry="6" fill="#23274433"/>
+        <path class="tail" d="M-12 -7Q-27 -18 -22 -27" fill="none" stroke="#8a513b" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="-3" cy="-10" rx="21" ry="13" fill="#b8764e"/>
+        <rect x="-14" y="-10" width="7" height="13" rx="3" fill="#7a493d"/><rect x="5" y="-9" width="7" height="12" rx="3" fill="#7a493d"/>
+        <circle cx="11" cy="-21" r="13" fill="#db9964"/><ellipse cx="4" cy="-26" rx="5" ry="11" fill="#8c513b"/>
+        <ellipse cx="17" cy="-16" rx="8" ry="5" fill="#f6c78e"/><circle cx="21" cy="-18" r="3" fill="#463046"/><circle cx="14" cy="-23" r="1.7" fill="#463046"/>
+        <path d="M2 -11Q9 -9 14 -12" fill="none" stroke="#c05365" stroke-width="2.8" stroke-linecap="round"/><circle cx="10" cy="-9" r="2.4" fill="#ffd78e"/>
       </g>`;
-      const drift = peek ? `<path d="M-46,4 Q-30,-38 0,-34 Q30,-40 48,4 Z" fill="url(#gSnow)"/>` : '';
-      return `<g class="tap char puppy" data-id="puppy" transform="translate(${o.x},${o.y ?? 600}) scale(${o.scale ?? 1})"><g class="mover">${pup}</g>${drift}</g>`;
+      const drift = o.peek ? '<path d="M-58,8 Q-48,-26 -14,-22 Q26,-34 62,8 Z" fill="#e9f1fb"/><path d="M-40,-10 Q-14,-22 20,-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>' : '';
+      return `<g class="tap char puppy" data-id="puppy" transform="translate(${o.x},${o.y ?? 600}) scale(${o.scale ?? 1})"><g class="mover">${puppy}</g>${drift}</g>`;
     },
     hrum: o => wrap('hrum', o, `${shadow(140)}${beam(150, -60)}${puffs()}
       <g class="brush"><circle cx="150" cy="-30" r="30" fill="#9aa3d6"/>${[0, 45, 90, 135].map(a => `<rect x="148" y="-58" width="4" height="56" fill="#c9cff5" transform="rotate(${a} 150 -30)"/>`).join('')}</g>
@@ -737,6 +712,7 @@
       <path d="M-170,-24 L-170,-150 Q-170,-166 -154,-166 L140,-166 Q170,-166 172,-136 L176,-40 Q176,-18 156,-18 L-160,-18 Q-170,-18 -170,-24 Z" fill="#ffd27a"/>
       <rect x="-160" y="-80" width="330" height="10" fill="#ff8fa8"/>
       ${[-150, -95, -40, 15, 70].map((x, i) => `<rect x="${x}" y="-150" width="46" height="50" rx="8" fill="url(#gWin)"/><circle cx="${x + 23}" cy="-118" r="11" fill="#ffd6c2"/><path d="M${x + 10},-122 Q${x + 23},-142 ${x + 36},-122 Z" fill="${['#ff6b7d', '#8fd0ff', '#b9a8ff', '#ffb35c', '#a8f0c8'][i]}"/><circle cx="${x + 19}" cy="-116" r="1.6" fill="#22305f"/><circle cx="${x + 27}" cy="-116" r="1.6" fill="#22305f"/>`).join('')}
+      <g transform="translate(3,-111)"><path d="M-8,-3 L-8,-13 L-2,-9 L3,-9 L8,-13 L8,-3 Q8,6 0,6 Q-8,6 -8,-3 Z" fill="#715e7d"/><circle cx="-3" cy="-3" r="1" fill="#fff2b0"/><circle cx="3" cy="-3" r="1" fill="#fff2b0"/></g>
       <rect x="125" y="-150" width="40" height="62" rx="8" fill="url(#gWin)"/>
       ${face(o.face || 'calm', 145, -124, 150, -60, .6)}
       ${wheel(-110, -18, 24)}${wheel(110, -18, 24)}`),
@@ -1057,7 +1033,6 @@
   const localRefs = markup => markup.replace(/(id="|url\(#)([gf][A-Z]\w*)/g, '$1reader-$2');
 
   function layers(cfg, chapter) {
-    if (cfg.plate) return { sky:'', scenery:BipGallery.reader(cfg.plate), street:'', objects:'', weather:'', search:'' };
     const cast = cfg.cast || {};
     const setting = (SETS[cfg.set || 'town'] || SETS.town);
     const background = window.StoryArt?.backdrop(chapter, cfg);
@@ -1117,7 +1092,7 @@
       const naturalHeight = W * height / width;
       // Keep the illustration edge to edge. Reserve its high and low focal points
       // together when the tall Christmas tree or the aurora fills the composition.
-      const tallPicture = cfg.plate?.name === '24-treetop' || cfg.cast?.iskorka?.atTop || cfg.aurora;
+      const tallPicture = cfg.ladder || cfg.cast?.iskorka?.atTop || cfg.aurora;
       const visibleHeight = tallPicture ? Math.max(725, naturalHeight) : naturalHeight;
       const top = H - visibleHeight;
       camera = { top, height: visibleHeight };
@@ -1151,18 +1126,7 @@
     }
     function nodeFor(id, o) {
       const tmp = document.createElementNS(svgNS, 'g');
-      if (id === 'puppy' && o.peek) {
-        const dog = wrap(id, o, BipGallery.actor(id, { ...o, peek: false }) ?? '');
-        const mound = `<path d="M-58,8 Q-48,-26 -14,-22 Q26,-34 62,8 Z" fill="#e9f1fb"/><path d="M-40,-10 Q-14,-22 20,-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`;
-        tmp.innerHTML = localRefs(dog.slice(0, -4) + mound + '</g>');
-        return tmp.firstElementChild;
-      }
-      // Все автомобильные герои используют один конструктор моделей из gallery.js.
-      // Уникальные персонажи без автомобильной модели остаются в CHARS.
-      const illustration = BipGallery.actor(id, o);
-      const sprite = illustration === null ? CHARS[id](o) :
-        wrap(id, id === 'fara' ? { scale:1.28, ...o } : o, illustration);
-      tmp.innerHTML = localRefs(sprite);
+      tmp.innerHTML = localRefs(CHARS[id](o));
       return tmp.firstElementChild;
     }
     function updateCast(next, animate) {
@@ -1192,7 +1156,7 @@
         for (const attr of nextNode.attributes) if (attr.name.startsWith('data-')) node.setAttribute(attr.name, attr.value);
         node.replaceChildren(...nextNode.childNodes);
         if (animate && !reduce && node.firstElementChild?.animate) {
-          const scale = (o.scale ?? (id === 'fara' ? 1.28 : 1));
+          const scale = o.scale ?? (id === 'toycar' ? .42 : 1);
           const dx = (old.o.x - o.x) / scale * (o.flip ? -1 : 1);
           const dy = ((old.o.y ?? BASE) - (o.y ?? BASE)) / scale;
           if (dx || dy) node.firstElementChild.animate(
@@ -1209,7 +1173,7 @@
       cfg = next;
       const stops = SKIES[cfg.sky] || SKIES.blue;
       const indoor = cfg.set === 'room' || cfg.set === 'barn';
-      stageFill.setAttribute('fill', cfg.plate?.skyColor || (indoor ? '#3a425c' : stops[0]));
+      stageFill.setAttribute('fill', indoor ? '#3a425c' : stops[0]);
       fit();
       for (let i = 0; i < stops.length; i++) skyGradient.children[i].setAttribute('stop-color', stops[i]);
       for (const [name, content] of Object.entries(layers(cfg, hooks.chapter))) {
@@ -1219,16 +1183,13 @@
         if (animate && name === 'scenery') fade(container[name], oldSetting === next.set ? .78 : .43, 340);
       }
       fx.replaceChildren();
-      updateCast(cfg.plate ? {} : cfg.cast || {}, animate);
+      updateCast(cfg.cast || {}, animate);
       nightLayer.innerHTML = night ? localRefs(`<rect width="${W}" height="${H}" fill="#142743" opacity=".28"/>${cfg.moon ? '' : moon(1020,110)}`) : '';
       if (night && animate) fade(nightLayer, 0, 650);
       if (cfg.falling) later(() => shootingStar(...(cfg.fallTo || [])), 650);
       if (hooks.chapter === 24 && animate && step === 2 && !played.has('tree')) {
         played.add('tree');
-        const tree = svg.querySelector('.bigtree, [data-gallery="tree"]');
-        if (cfg.plate && tree && !reduce) {
-          tree.animate([{filter:'brightness(.68)'},{filter:'brightness(1.16)',offset:.62},{filter:'brightness(1)'}],{duration:860,easing:'ease-out'});
-        }
+        const tree = svg.querySelector('.bigtree');
         if (tree && !reduce) {
           tree.classList.add('tree-lighting');
           [...tree.querySelectorAll('.tl')].sort((a,b)=> +a.getAttribute('cy')- +b.getAttribute('cy'))
@@ -1294,13 +1255,6 @@
     }
     function semyonLight() { return svg.querySelector('.semyon')?.dataset.light; }
     function setFace(id, expr) {
-      if (cfg.plate && id === 'bip') {
-        cfg.plate.face = expr;
-        const markup = BipGallery.reader(cfg.plate);
-        container.scenery.innerHTML = markup;
-        prior.set('scenery', markup);
-        return;
-      }
       const node = svg.querySelector('.char.' + id + ' .face');
       if (!node) return;
       const next = nodeFor(id, { ...(cfg.cast[id] || {}), face: expr }).querySelector('.face');
@@ -1340,8 +1294,7 @@
     }
 
     function interactiveNodes(id) {
-      return [...svg.querySelectorAll('[data-id], [data-gallery]')]
-        .filter(node => node.dataset.id === id || node.dataset.gallery === id);
+      return [...svg.querySelectorAll('[data-id]')].filter(node => node.dataset.id === id);
     }
     function tapMeta(node, id) {
       const peers = interactiveNodes(id);
@@ -1349,8 +1302,8 @@
     }
     function targetInventory() {
       const inventory = {};
-      svg.querySelectorAll('[data-id], [data-gallery]').forEach(node => {
-        const id = node.dataset.id || node.dataset.gallery;
+      svg.querySelectorAll('[data-id]').forEach(node => {
+        const id = node.dataset.id;
         if (id) inventory[id] = (inventory[id] || 0) + 1;
       });
       return inventory;
@@ -1361,13 +1314,6 @@
     }
 
     svg.addEventListener('click', evt => {
-      const painted = evt.target.closest('[data-gallery]');
-      if (cfg.plate && painted) {
-        const point = toSvg(evt);
-        hooks.onTap?.(painted.dataset.gallery, tapMeta(painted, painted.dataset.gallery));
-        BipGallery.interact(painted, {sound, sparkle, bubble, x:point.x, y:point.y, reduced:reduce, plate:cfg.plate});
-        return;
-      }
       const t = evt.target.closest('.tap');
       if (!t) return;
       const id = t.dataset.id;
