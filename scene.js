@@ -1300,6 +1300,12 @@
       const peers = interactiveNodes(id);
       return { key: `${id}:${Math.max(0, peers.indexOf(node))}`, total: peers.length };
     }
+    function litTargets() {
+      return {
+        lamp: svg.querySelectorAll('.lamp.on[data-id="lamp"]').length,
+        house: svg.querySelectorAll('[data-id="house"]:has(.win.on)').length,
+      };
+    }
     function targetInventory() {
       const inventory = {};
       svg.querySelectorAll('[data-id]').forEach(node => {
@@ -1318,11 +1324,23 @@
       if (!t) return;
       const id = t.dataset.id;
       const p = toSvg(evt);
-      hooks.onTap && hooks.onTap(id, tapMeta(t, id));
+      if (id === 'house' || id === 'lamp') {
+        if (id === 'house') {
+          t.querySelectorAll('.win').forEach(w => w.classList.toggle('on'));
+          t.classList.remove('puff');
+          void t.getBBox();
+          t.classList.add('puff');
+          sound.ping();
+        } else {
+          t.classList.toggle('on');
+          sound.click();
+        }
+        hooks.onTap?.(id, { ...tapMeta(t, id), lit: litTargets()[id] });
+        return;
+      }
+      hooks.onTap?.(id, tapMeta(t, id));
       if (id === 'sky') { sparkle(p.x, p.y, 7, '#ffffff'); sound.sparkle(); return; }
       if (id === 'moon') { shootingStar(cfg.fallTo?.[0], cfg.fallTo?.[1]); return; }
-      if (id === 'house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); t.classList.remove('puff'); void t.getBBox(); t.classList.add('puff'); sound.ping(); return; }
-      if (id === 'lamp') { t.classList.toggle('on'); sound.click(); return; }
       if (id === 'garland' || id === 'tree') { t.classList.toggle('fast'); sound.sparkle(); sparkle(p.x, p.y, 8, '#ffe0a8'); return; }
       if (id === 'city') { sparkle(p.x, p.y, 10); sound.ping(); bubble(p.x, p.y - 40, 'Огоньково'); return; }
       if (id === 'semyon') {
@@ -1468,7 +1486,7 @@
       svg.remove();
     }
 
-    return { setScene, destroy, setFace, targetCounts, targetInventory,
+    return { setScene, destroy, setFace, targetCounts, targetInventory, litTargets,
       sparkleAt: (x, y, n, c) => sparkle(x, y, n || 12, c), svg };
   }
 

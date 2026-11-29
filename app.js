@@ -192,7 +192,7 @@
           tip: 'Подуй на свечки — нажми на торт',
           scene: { ...deco, seed: 41, balloons, cake: [600, 640, num], cast: { bip: { x: 260, face: 'happy', num }, fara: { x: 397, y: 541, face: 'happy', scale: .75 }, papa: { x: 955, y: 601, face: 'happy', flip: true, scale: .8 }, puppy: { x: 790, y: 660, scale: .85 } } } },
         { text: 'Приехали все друзья: Тыковка, Пыхтик, Динь-Дон и даже снегоуборщик Хрум. Все встали рядышком и загудели: — С днём рождения! Би-би! Пых-пых! Динь-дон! Гав!',
-          tip: 'Открой подарки и нажми на всех',
+          tip: ['Открой подарки', 'Нажми на всех по очереди'],
           scene: { ...deco, seed: 42, balloons, gifts: [[540, 668], [600, 676], [660, 668]], cast: { ryzhik: { x: 160, y: 560, face: 'happy', scale: .7 }, kovshik: { x: 420, y: 556, face: 'happy', scale: .65 }, mayak: { x: 760, y: 560, face: 'happy', scale: .62 }, hrum: { x: 1060, y: 562, face: 'happy', flip: true, scale: .6 }, fara: { x: 220, face: 'happy', scale: .95 }, bip: { x: 600, y: 640, face: 'happy', num }, papa: { x: 990, face: 'happy', flip: true, scale: .85 }, puppy: { x: 760, y: 690, scale: .8 } } } },
       ],
     };
@@ -421,14 +421,15 @@
     if (!task || !result || result.done || result.total <= 1) return task?.text || '';
     return `${task.text}: ${result.completed} из ${result.total}`;
   }
-  function updateTipChip(pg = currentPage) {
-    const chip = $('tipChip');
-    if (!chip || !pg?.tip) return;
-    const result = BipTasks.status(pg.tip, pg.tipState, pg.inventory);
-    chip.classList.toggle('found', result.done);
-    chip.classList.toggle('pulse', !result.done);
-    const label = chip.querySelector('.tip-label');
-    if (label) label.textContent = progressText(pg.tip, result);
+  function tipStatus(tip, pg) {
+    return BipTasks.status(tip, pg.tipState, pg.inventory, pg.lit);
+  }
+
+  function updateTipChip(tip, pg) {
+    const result = tipStatus(tip, pg);
+    tip.chip.classList.toggle('found', result.done);
+    tip.chip.classList.toggle('pulse', !result.done);
+    tip.chip.querySelector('.tip-label').textContent = progressText(tip, result);
   }
 
   function chapterScene(pg, index, bedtime) {
@@ -449,16 +450,17 @@
     const index = Math.min(page, ch.pages.length - 1);
     const pg = ch.pages[index];
     const cfg = chapterScene(pg, index, last && !ch.party);
-    if (!last && !pg.find) cfg.search = window.StoryArt.search(chNum, cfg);
+    const searchPage = ch.pages.findIndex(candidate => !candidate.find);
+    if (!last && index === searchPage) cfg.search = window.StoryArt.search(chNum);
     const find = last ? null : (pg.find || cfg.search);
-    const findKey = find ? `find:${chNum}:${page}:${find.id}` : null;
+    const findKey = find ? `find:${chNum}:${page}:${find.key || find.id}` : null;
     const tipKey = !last && pg.tip ? `task:${chNum}:${page}` : null;
-    const plannedTip = tipKey ? BipTasks.plan(pg.tip) : null;
+    const tips = tipKey ? [pg.tip].flat().map(BipTasks.plan) : [];
     currentPage = {
       find, findKey, findDone: findKey ? get(findKey, false) : false,
-      tip: plannedTip, tipKey,
+      tips, tipKey,
       tipState: tipKey ? get(tipKey, { keys: [], counts: {}, totals: {} }) : null,
-      inventory: {},
+      inventory: {}, lit: {},
     };
     if (scene) scene.setScene(cfg, { step: page, night: last && !ch.party });
     else scene = Scene.mount(box, cfg, { chapter: chNum, onTap: (id, meta) => onTap(id, meta, currentPage),
@@ -468,15 +470,18 @@
       },
     });
     currentPage.inventory = scene.targetInventory();
-    if (currentPage.tip) currentPage.tip = BipTasks.resolve(currentPage.tip, currentPage.inventory);
+    currentPage.lit = scene.litTargets();
+    currentPage.tips = currentPage.tips
+      .map(tip => BipTasks.resolve(tip, currentPage.inventory)).filter(tip => tip.items.length);
 
     // подсказки над картинкой
     chipsEl.innerHTML = '';
     if (!last) {
-      if (currentPage.tip?.items.length) {
-        const result = BipTasks.status(currentPage.tip, currentPage.tipState, currentPage.inventory);
-        chipsEl.insertAdjacentHTML('beforeend', `<div class="chip tip${result.done ? ' found' : ' pulse'}" id="tipChip">${uiIcon('tap')} <span class="tip-label">${esc(progressText(currentPage.tip, result))}</span> ${uiIcon('check', 'find-check')}</div>`);
-      }
+      currentPage.tips.forEach((tip, i) => {
+        const result = tipStatus(tip, currentPage);
+        chipsEl.insertAdjacentHTML('beforeend', `<div class="chip tip${result.done ? ' found' : ' pulse'}" id="tipChip${i || ''}">${uiIcon('tap')} <span class="tip-label">${esc(progressText(tip, result))}</span> ${uiIcon('check', 'find-check')}</div>`);
+        tip.chip = chipsEl.lastElementChild;
+      });
       if (find) chipsEl.insertAdjacentHTML('beforeend', `<div class="chip find${currentPage.findDone ? ' found' : ''}" id="findChip">${uiIcon('search')} <span class="find-label">${esc(find.text)}</span> ${uiIcon('check', 'find-check')}</div>`);
     }
     stage.querySelector('.breathe-ring')?.remove();
@@ -537,17 +542,17 @@
   }
   function onTap(id, meta, pg) {
     let completedNow = false;
-    if (pg?.tip) {
-      const before = BipTasks.status(pg.tip, pg.tipState, pg.inventory);
-      if (!before.done) {
-        const result = BipTasks.tap(pg.tip, pg.tipState, id, meta);
-        if (result.changed) {
+    if (pg) {
+      const matching = pg.tips.filter(tip => tip.items.some(item => item.id === id) && !tipStatus(tip, pg).done);
+      if (matching.length) {
+        if (meta?.lit !== undefined) pg.lit[id] = meta.lit;
+        for (const tip of matching) {
+          const result = BipTasks.tap(tip, pg.tipState, id, meta);
           pg.tipState = result.state;
-          set(pg.tipKey, pg.tipState);
-          const after = BipTasks.status(pg.tip, pg.tipState, pg.inventory);
-          completedNow = after.done;
-          updateTipChip(pg);
+          completedNow = tipStatus(tip, pg).done || completedNow;
+          updateTipChip(tip, pg);
         }
+        set(pg.tipKey, pg.tipState);
       }
     }
     if (pg?.find && pg.find.id === id && !pg.findDone) {
@@ -651,13 +656,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v24';
+    const reloadKey = 'bip-sw-v25';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=24', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=25', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }

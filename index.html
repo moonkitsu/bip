@@ -218,9 +218,9 @@ button { font: inherit; color: inherit; }
 #mute .sound-off, #mute[aria-pressed="false"] .sound-on { display: none; }
 #mute[aria-pressed="false"] .sound-off { display: inline; }
 .chap { padding: 10px 20px; border-radius: 999px; font-size: 18px; font-weight: 700; background: var(--violet-glass); color: var(--cream); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
-.chips { position: absolute; left: 18px; bottom: 16px; z-index: 5; display: flex; gap: 10px; flex-wrap: wrap; pointer-events: none; }
-.chip { padding: 10px 18px; border-radius: 999px; font-size: 19px; font-weight: 600; background: rgba(255, 249, 240, .94); color: var(--plum-ink); box-shadow: 0 6px 24px -8px var(--violet-glass); }
-.chip.found { background: var(--peach); }
+.chips { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 5; display: flex; gap: 7px; flex-wrap: wrap; pointer-events: none; }
+.chip { padding: 8px 13px; border-radius: 18px; font-size: clamp(13px, 2.25vw, 19px); font-weight: 600; background: rgba(255, 249, 240, .94); color: var(--plum-ink); box-shadow: 0 6px 24px -8px var(--violet-glass); }
+.chip.found { background: #f7d5e6; }
 .chip .find-check { display: none; }
 .chip.found .find-check { display: inline-block; }
 .chip.pulse { animation: pulse 1.8s ease-in-out 3; }
@@ -239,7 +239,7 @@ button { font: inherit; color: inherit; }
 #text .ask::before { content: "Спросить: "; opacity: .7; }
 .arrow { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
 .arrow svg { width: 24px; height: 24px; stroke-width: 2.5; }
-.arrow.next { background: var(--warm-gradient); color: var(--plum-ink); box-shadow: 0 8px 30px -8px rgba(255, 170, 170, .7); }
+.arrow.next { background: #f7d5e6; color: var(--plum-ink); box-shadow: 0 8px 30px -8px rgba(255, 170, 170, .7); }
 .arrow:disabled { opacity: .2; }
 .dots { position: absolute; left: 0; right: 0; top: 8px; display: flex; justify-content: center; gap: 8px; }
 .dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.3); }
@@ -272,6 +272,7 @@ button { font: inherit; color: inherit; }
 .feel svg { width: 64px; height: 64px; display: block; margin: 0 auto 2px; }
 .feelline { min-height: 1.5em; font-size: clamp(17px, .8vw + 11px, 22px); color: var(--peach); }
 .ritual { margin-top: 12px; font-size: clamp(19px, 1vw + 12px, 26px); line-height: 1.5; font-style: italic; color: #f3e8f6; }
+#reader .goodnight { background: #f7d5e6; }
 .goodnight { margin-top: 16px; border: 0; border-radius: 999px; padding: 16px 28px; font-size: 21px; font-weight: 700; color: var(--plum-ink); background: var(--warm-gradient); }
 
 /* ---------- живость сцены ---------- */
@@ -508,11 +509,11 @@ button { font: inherit; color: inherit; }
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="story.js?v=24"></script>
-<script src="art.js?v=24"></script>
-<script src="scene.js?v=24"></script>
+<script src="story.js?v=25"></script>
+<script src="art.js?v=25"></script>
+<script src="scene.js?v=25"></script>
 <script src="city.js?v=22"></script>
-<script src="tasks.js?v=22"></script>
-<script src="app.js?v=24"></script>
+<script src="tasks.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

@@ -23,8 +23,9 @@
     if (/на всех/u.test(source)) add('$characters', { all: true });
     if (/подар/u.test(source)) add('gift', { all: true });
     if (/шарик/u.test(source)) add('balloon', { all: true });
-    if (/фонар/u.test(source)) add('lamp', { all: true });
-    if (/зажги окна|на окна|на окошки/u.test(source)) add('house', { all: true });
+    const lightsOn = /включи|зажги/u.test(source);
+    if (/фонар/u.test(source)) add('lamp', { all: true, lightsOn });
+    if (/зажги (?:все )?окна|на окна|на окошки/u.test(source)) add('house', { all: true, lightsOn });
     if (/на пирожки|собери пирожки/u.test(source)) add('bun', { all: true });
 
     if (/домики вдали|там деревня/u.test(source)) add('city');
@@ -32,8 +33,8 @@
     else if (/огонёк в сугробе/u.test(source)) add('iskorka');
 
     const rules = [
-      [/пап/u, 'papa'], [/мам/u, 'fara'], [/на бип|вместе с бип/u, 'bip'], [/сиян/u, 'iskorka'],
-      [/светик/u, 'semyon'], [/пыхтик/u, 'kovshik'], [/динь.?дон/u, 'mayak'],
+      [/пап/u, 'papa'], [/мам/u, 'fara'], [/на бип|вместе с бип|покатай бипа|фарами бипа/u, 'bip'], [/сиян/u, 'iskorka'],
+      [/светик|светофор/u, 'semyon'], [/пыхтик/u, 'kovshik'], [/динь.?дон/u, 'mayak'],
       [/хрум/u, 'hrum'], [/пончик/u, 'puppy'], [/тыковк|почтовый фургон/u, 'ryzhik'],
       [/автобус/u, 'bus'], [/грузовик/u, 'truck'], [/малышк/u, 'toycar'],
       [/снеговик/u, 'snowman'], [/сов/u, 'owl'], [/ворон/u, 'bird'],
@@ -60,15 +61,17 @@
     return { text: task?.text || '', items };
   }
 
-  function status(task, state, inventory = {}) {
+  function status(task, state, inventory = {}, lit = {}) {
     const saved = copyState(state);
     let completed = 0;
     let total = 0;
     for (const item of task?.items || []) {
       const required = item.taps || (item.all ? (inventory[item.id] || saved.totals[item.id] || 1) : 1);
-      const achieved = item.all
-        ? saved.keys.filter(key => key.startsWith(item.id + ':')).length
-        : (saved.counts[item.id] || 0);
+      const achieved = item.lightsOn
+        ? (saved.counts['lit:' + item.id] || lit[item.id] || 0)
+        : item.all
+          ? saved.keys.filter(key => key.startsWith(item.id + ':')).length
+          : (saved.counts[item.id] || 0);
       total += required;
       completed += Math.min(required, achieved);
     }
@@ -79,6 +82,10 @@
     const item = task?.items?.find(candidate => candidate.id === id);
     const next = copyState(state);
     if (!item) return { changed: false, state: next };
+    if (item.lightsOn) {
+      if (meta.total > 0 && meta.lit === meta.total) next.counts['lit:' + id] = meta.total;
+      return { changed: true, state: next };
+    }
     next.counts[id] = (next.counts[id] || 0) + 1;
     if (meta.total) next.totals[id] = Math.max(next.totals[id] || 0, meta.total);
     const key = meta.key || `${id}:0`;
