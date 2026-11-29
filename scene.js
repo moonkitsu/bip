@@ -101,6 +101,7 @@
       <linearGradient id="gRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb5cf"/><stop offset="1" stop-color="#748daf"/></linearGradient>
       <linearGradient id="gFir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#559995"/><stop offset="1" stop-color="#265978"/></linearGradient>
       <linearGradient id="gFirFar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ab5cf"/><stop offset="1" stop-color="#567d9f"/></linearGradient>
+      <linearGradient id="gShopShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a2f5c" stop-opacity=".18"/></linearGradient>
       <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4ff"/><stop offset="1" stop-color="#a9c8f2"/></linearGradient>
       <linearGradient id="gBip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ed"/><stop offset=".55" stop-color="#498cd0"/><stop offset="1" stop-color="#2e5d92"/></linearGradient>
       <linearGradient id="gFara" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3dbc5"/><stop offset=".55" stop-color="#65b3a5"/><stop offset="1" stop-color="#3a8d86"/></linearGradient>
@@ -348,10 +349,75 @@
       ${num !== undefined ? `<circle cx="-48" cy="-52" r="18" fill="#fffdf8"/><text class="num" x="-48" y="-43" text-anchor="middle" font-size="26" font-weight="800" fill="#2e5d92">${num}</text>` : ''}
       ${wheel(-50, -18, 22)}${wheel(58, -18, 22)}`;
   }
+
+  // ---------- мультяшные машинки (силуэты по её референсу 2026-11-29: «жучки», высокая кабина, большие окна) ----------
+  function tWheel(x, y, r) {
+    return `<g transform="translate(${x},${y})"><circle r="${r}" fill="#2b2f45"/><circle r="${f(r * .58)}" fill="#f6eee2"/><circle r="${f(r * .24)}" fill="#cdbca8"/>
+      <g class="spin"><rect x="-2.5" y="${f(-r * .5)}" width="5" height="${f(r)}" rx="2.5" fill="#dccdb9"/><rect x="${f(-r * .5)}" y="-2.5" width="${f(r)}" height="5" rx="2.5" fill="#dccdb9"/></g></g>`;
+  }
+  const shine = (cx, cy, rx, ry, rot = -8) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="#fff" opacity=".38"/>`;
+  function toonBip(o) {
+    const num = o.hideNumber ? undefined : (o.num ?? (window.BIP_NUM || 4));
+    return `${shadow(104)}${beam(104, -56)}${puffs()}
+      <path d="M-100,-24 C-106,-58 -90,-78 -64,-82 C-54,-130 -24,-152 8,-152 C44,-152 66,-128 76,-90 C98,-86 108,-68 106,-44 L104,-28 C103,-20 98,-16 90,-16 L-92,-16 C-98,-16 -100,-19 -100,-24 Z" fill="url(#gBip)"/>
+      <path d="M-101,-46 Q0,-36 106,-46 L104,-28 C103,-20 98,-16 90,-16 L-92,-16 C-98,-16 -101,-19 -101,-24 Z" fill="#163a68" opacity=".2"/>
+      <path d="M-48,-90 C-42,-122 -22,-138 -2,-140 L-2,-90 Z" fill="url(#gWin)"/>
+      <path d="M8,-140 C34,-138 54,-118 63,-90 L8,-90 Z" fill="url(#gWin)"/>
+      ${shine(-14, -140, 30, 6)}${shine(-70, -74, 16, 4, -20)}
+      <path d="M3,-88 V-28" stroke="#163a68" stroke-width="2.5" opacity=".25"/>
+      ${face(o.face || 'happy', 35, -114, 84, -58, .78)}
+      <ellipse class="lamp-front" cx="101" cy="-58" rx="6" ry="9" fill="#fff2b0"/><ellipse cx="-98" cy="-54" rx="4" ry="8" fill="#ff7a8a"/>
+      ${num !== undefined ? `<circle cx="-44" cy="-54" r="18" fill="#fffdf8"/><text class="num" x="-44" y="-45" text-anchor="middle" font-size="26" font-weight="800" fill="#2e5d92">${num}</text>` : ''}
+      ${tWheel(-58, -18, 22)}${tWheel(62, -18, 22)}`;
+  }
+  function toonFara(o) {
+    const petals = [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-8" rx="5" ry="8" transform="rotate(${a})" fill="#fffdf8"/>`).join('');
+    return `${shadow(116)}${beam(116, -62)}${puffs()}
+      <path d="M-112,-26 C-118,-66 -100,-86 -74,-90 C-62,-142 -28,-166 8,-166 C50,-166 74,-140 84,-98 C108,-94 120,-74 118,-48 L116,-30 C115,-21 110,-17 101,-17 L-103,-17 C-110,-17 -112,-21 -112,-26 Z" fill="url(#gFara)"/>
+      <path d="M-113,-50 Q0,-40 118,-50 L116,-30 C115,-21 110,-17 101,-17 L-103,-17 C-110,-17 -113,-21 -113,-26 Z" fill="#1f5a5a" opacity=".2"/>
+      <path d="M-56,-98 C-48,-134 -26,-152 -4,-154 L-4,-98 Z" fill="url(#gWin)"/>
+      <path d="M8,-154 C38,-152 60,-130 70,-98 L8,-98 Z" fill="url(#gWin)"/>
+      ${shine(-12, -154, 34, 7)}${shine(-80, -82, 18, 4, -22)}
+      <g transform="translate(-52,-58)">${petals}<circle r="5" fill="#ffd27a"/></g>
+      ${face(o.face || 'happy', 39, -126, 94, -62, .8)}<path d="M18,-138 l-6,-6 M24,-140 l-3,-8 M54,-138 l6,-6 M48,-140 l3,-8" stroke="#22305f" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse class="lamp-front" cx="113" cy="-62" rx="6" ry="9" fill="#fff2b0"/><ellipse cx="-110" cy="-58" rx="4" ry="8" fill="#ff7a8a"/>
+      ${tWheel(-66, -18, 23)}${tWheel(70, -18, 23)}`;
+  }
+  function toonPapa(o) {
+    return `${shadow(166)}${beam(158, -72)}<g transform="translate(-50,-8)">${puffs()}</g>
+      <g class="sled"><path d="M-112,-238 L40,-238 Q58,-238 60,-252" fill="none" stroke="#ff6b7d" stroke-width="6" stroke-linecap="round"/><rect x="-106" y="-258" width="142" height="13" rx="5" fill="#ffb35c"/><rect x="-96" y="-238" width="6" height="16" fill="#ff6b7d"/><rect x="20" y="-238" width="6" height="16" fill="#ff6b7d"/></g>
+      <rect x="-134" y="-224" width="200" height="9" rx="4" fill="#4b3fa6"/>
+      <path d="M-132,-128 L-124,-200 Q-122,-214 -106,-214 L58,-214 Q76,-214 84,-198 L106,-128 Z" fill="url(#gPapa)"/>
+      <path d="M-150,-30 L-150,-114 Q-150,-130 -134,-130 L94,-130 Q112,-130 120,-114 L130,-94 Q158,-90 162,-62 L162,-34 Q162,-20 148,-20 L-138,-20 Q-150,-20 -150,-30 Z" fill="url(#gPapa)"/>
+      <path d="M-151,-62 Q0,-52 162,-62 L162,-34 Q162,-20 148,-20 L-138,-20 Q-151,-20 -151,-30 Z" fill="#2f2c5e" opacity=".22"/>
+      <path d="M-112,-138 L-106,-198 L-30,-198 L-30,-138 Z" fill="url(#gWin)"/>
+      <path d="M-18,-198 L50,-198 Q62,-198 68,-188 L88,-138 L-18,-138 Z" fill="url(#gWin)"/>
+      ${shine(-40, -208, 60, 5, -2)}${shine(-100, -118, 26, 4, -6)}
+      <path d="M-24,-136 V-34" stroke="#2f2c5e" stroke-width="3" opacity=".25"/>
+      <circle cx="-156" cy="-84" r="27" fill="#2b2f45"/><circle cx="-156" cy="-84" r="15" fill="#8d8db2"/>
+      ${face(o.face || 'happy', 36, -168, 140, -84, 1)}
+      <path d="M134,-96 C124,-106 110,-102 110,-92 C120,-97 127,-95 134,-90 Z M146,-96 C156,-106 170,-102 168,-92 C160,-97 153,-95 146,-90 Z" fill="#4b3fa6"/>
+      <rect x="150" y="-58" width="18" height="12" rx="4" fill="#d7d2ea"/>
+      <ellipse class="lamp-front" cx="157" cy="-76" rx="8" ry="12" fill="#fff2b0"/>
+      ${tWheel(-90, -24, 34)}${tWheel(96, -24, 34)}`;
+  }
+  function toonVan(o) {
+    return `${shadow(122)}${beam(120, -58)}${puffs()}
+      <path d="M-116,-24 L-116,-148 Q-116,-168 -96,-168 L40,-168 Q62,-168 72,-148 L96,-100 Q122,-96 124,-66 L124,-32 Q124,-18 110,-18 L-104,-18 Q-116,-18 -116,-24 Z" fill="${o.grad || 'url(#gRyzhik)'}"/>
+      <path d="M-117,-52 Q0,-44 124,-52 L124,-32 Q124,-18 110,-18 L-104,-18 Q-117,-18 -117,-24 Z" fill="#9a3f2c" opacity=".2"/>
+      <rect x="-100" y="-152" width="54" height="44" rx="11" fill="url(#gWin)"/><rect x="-38" y="-152" width="54" height="44" rx="11" fill="url(#gWin)"/>
+      <path d="M28,-152 L46,-152 Q58,-152 63,-140 L84,-102 L28,-102 Z" fill="url(#gWin)"/>
+      ${shine(-30, -162, 64, 5, -1)}
+      ${face(o.face || 'happy', 50, -128, 108, -62, .74)}
+      <ellipse class="lamp-front" cx="120" cy="-60" rx="6" ry="9" fill="#fff2b0"/><ellipse cx="-114" cy="-56" rx="4" ry="8" fill="#ff7a8a"/>
+      ${tWheel(-70, -18, 24)}${tWheel(78, -18, 24)}`;
+  }
+  const TOON = new Set(['bip', 'fara', 'papa', 'ryzhik']);
   const CHARS = {
-    bip: o => wrap('bip', o, roundCar(o, 'url(#gBip)', o.hideNumber ? undefined : (o.num ?? (window.BIP_NUM || 4)), false)),
-    fara: o => wrap('fara', { scale: 1.28, ...o }, roundCar(o, 'url(#gFara)', undefined, false)),
-    papa: o => wrap('papa', o, `${shadow(124)}${beam(122, -52)}${puffs()}
+    bip: o => wrap('bip', o, toonBip(o)),
+    fara: o => wrap('fara', o, toonFara(o)),
+    papa: o => wrap('papa', o, toonPapa(o)),
+    papaOld: o => wrap('papa', o, `${shadow(124)}${beam(122, -52)}${puffs()}
       <g class="sled"><path d="M-96,-150 L20,-150 Q34,-150 36,-160" fill="none" stroke="#ff6b7d" stroke-width="5" stroke-linecap="round"/><rect x="-92" y="-166" width="110" height="10" rx="4" fill="#ffb35c"/></g>
       <rect x="-108" y="-146" width="140" height="7" rx="3" fill="#4b3fa6"/>
       <path d="M-122,-26 L-122,-122 Q-122,-138 -106,-138 L36,-138 Q56,-138 64,-120 L82,-88 Q120,-84 122,-52 L122,-28 Q122,-18 112,-18 L-114,-18 Q-122,-18 -122,-26 Z" fill="url(#gPapa)"/>
@@ -362,7 +428,8 @@
       <rect x="-120" y="-60" width="240" height="6" rx="3" fill="#fff" opacity=".22"/>
       <ellipse class="lamp-front" cx="118" cy="-50" rx="6" ry="10" fill="#fff2b0"/>
       ${wheel(-74, -20, 27)}${wheel(76, -20, 27)}`),
-    ryzhik: o => wrap('ryzhik', o, `${shadow(112)}${beam(106, -48)}${puffs()}
+    ryzhik: o => wrap('ryzhik', o, toonVan(o)),
+    ryzhikOld: o => wrap('ryzhik', o, `${shadow(112)}${beam(106, -48)}${puffs()}
       <path d="M-110,-24 L-110,-122 Q-110,-136 -96,-136 L36,-136 Q56,-136 64,-118 L90,-80 Q108,-76 108,-52 L108,-28 Q108,-18 98,-18 L-102,-18 Q-110,-18 -110,-24 Z" fill="${o.grad || 'url(#gRyzhik)'}"/>
       <path d="M18,-82 L18,-124 L44,-124 Q54,-124 58,-116 L78,-82 Z" fill="url(#gWin)"/>
       <rect x="-96" y="-120" width="96" height="70" rx="10" fill="#ffe3c4" opacity=".35"/>
@@ -391,7 +458,7 @@
     semyon: o => {
       const L = o.light || 'green';
       const lt = (c, y, name) => `<g class="light ${name}${L === name ? ' on' : ''}"><circle class="lh" cx="0" cy="${y}" r="44" fill="${c}" opacity="0" filter="url(#fBokeh)"/><circle class="lc" cx="0" cy="${y}" r="21" fill="${c}"/><path d="M-26,${y - 16} Q0,${y - 36} 26,${y - 16}" fill="#2c3570"/></g>`;
-      return `<g class="tap char semyon" data-id="semyon" data-light="${L}" transform="translate(${o.x},${ROAD - 2}) scale(.82)">
+      return `<g class="tap char semyon" data-id="semyon" data-light="${L}" transform="translate(${o.x},${o.y ?? ROAD - 2}) scale(${f(.82 * (o.scale || 1))})">
         ${shadow(30)}
         <rect x="-6" y="-200" width="12" height="200" rx="6" fill="#3d4a86"/>
         <g class="mover">
@@ -669,11 +736,69 @@
     for (let i = 1; i < n; i++) s += `<line x1="${f(x1 + dx * i - ox)}" y1="${f(y1 + dy * i - oy)}" x2="${f(x1 + dx * i + ox)}" y2="${f(y1 + dy * i + oy)}" stroke="#c9cff5" stroke-width="5"/>`;
     return `<g>${s}</g>`;
   }
+
+  // ---------- улица главы 1: боковая улица, витрины, дерево для снегирей, мелкие снежинки ----------
+  function sideStreet([cx, top, bottom]) {
+    const wb = 150, wt = 26;
+    return `<g pointer-events="none">
+      <path d="M${cx - wb - 26},${bottom} L${cx - wt - 8},${top} L${cx + wt + 8},${top} L${cx + wb + 26},${bottom} Z" fill="#eef3fb"/>
+      <path d="M${cx - wb},${bottom} L${cx - wt},${top} L${cx + wt},${top} L${cx + wb},${bottom} Z" fill="#8fa1c6"/>
+      <path d="M${cx - wb},${bottom} L${cx - wt},${top} M${cx + wb},${bottom} L${cx + wt},${top}" stroke="#dfe7f6" stroke-width="5"/>
+      <path d="M${cx},${bottom - 4} L${cx},${top + 4}" stroke="#f4ead4" stroke-width="4" stroke-dasharray="18 16" opacity=".8"/>
+      <path d="M${cx - 260},${top + 2} Q${cx},${top - 12} ${cx + 260},${top + 2} L${cx + 260},${top + 12} Q${cx},${top - 2} ${cx - 260},${top + 12} Z" fill="#8fa1c6" opacity=".9"/>
+    </g>`;
+  }
+  function cookieSvg(r = 9) { return `<circle r="${r}" fill="#d49c68"/><circle r="${f(r * .75)}" fill="#e8b97f"/><circle cx="${f(-r * .35)}" cy="${f(-r * .2)}" r="${f(r * .16)}" fill="#8a5a43"/><circle cx="${f(r * .3)}" cy="${f(r * .25)}" r="${f(r * .16)}" fill="#8a5a43"/><circle cx="${f(r * .1)}" cy="${f(-r * .45)}" r="${f(r * .13)}" fill="#8a5a43"/>`; }
+  function shopFront([x, base, label, kind, s = 1]) {
+    const w = 170, h = 150, wall = kind === 'bakery' ? '#e7b3a6' : '#a9b6e6', roof = kind === 'bakery' ? '#7a5577' : '#4f5f9c';
+    const stripes = Array.from({ length: 8 }, (_, i) => `<path d="M${-w / 2 + 6 + i * 20},-104 h20 v18 q-10,8 -20,0 Z" fill="${i % 2 ? '#fffdf8' : (kind === 'bakery' ? '#ff8fa8' : '#8fd0ff')}"/>`).join('');
+    const goods = kind === 'bakery'
+      ? `<rect x="-52" y="-52" width="104" height="4" rx="2" fill="#b98a6a"/>
+         ${[-38, -14, 32].map(cx => `<g transform="translate(${cx},-60)">${cookieSvg(9)}</g>`).join('')}
+         <g class="tap cookie" data-id="cookie" transform="translate(10,-60)"><circle r="16" fill="#000" opacity="0"/>${cookieSvg(9)}</g>
+         <path d="M-44,-30 q12,-16 24,0 Z M-6,-30 q14,-20 28,0 Z M30,-30 q10,-14 20,0 Z" fill="#f0c48a"/>`
+      : `<g transform="translate(-30,-40) scale(.22)">${roundCar({ face: 'happy' }, 'url(#gRyzhik)', undefined, false)}</g>
+         <circle cx="20" cy="-58" r="11" fill="#c08b5e"/><circle cx="12" cy="-67" r="5" fill="#c08b5e"/><circle cx="28" cy="-67" r="5" fill="#c08b5e"/><circle cx="17" cy="-60" r="1.6" fill="#2e2a3a"/><circle cx="23" cy="-60" r="1.6" fill="#2e2a3a"/>
+         <circle cx="40" cy="-34" r="9" fill="#ff8fa8"/><path d="M31,-34 h18" stroke="#fffdf8" stroke-width="3"/>`;
+    return `<g transform="translate(${x},${base}) scale(${s})">
+      <ellipse cx="0" cy="4" rx="${w / 2 + 20}" ry="10" fill="#334b6d" opacity=".18"/>
+      <rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="${wall}"/>
+      <rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="url(#gShopShade)"/>
+      <path d="M${-w / 2 - 12},${-h} L0,${-h - 46} L${w / 2 + 12},${-h} Z" fill="${roof}"/>
+      <path d="M${-w / 2 - 12},${-h} L0,${-h - 46} L${w / 2 + 12},${-h} L${w / 2 + 2},${-h + 4} L0,${-h - 34} L${-w / 2 - 2},${-h + 4} Z" fill="#f4f8ff"/>
+      <rect x="-48" y="${-h + 6}" width="96" height="24" rx="8" fill="#fffdf8"/>
+      <text x="0" y="${-h + 24}" text-anchor="middle" font-size="17" font-weight="800" fill="#5a4a7a">${label}</text>
+      <rect x="-64" y="-96" width="128" height="78" rx="8" fill="#ffe3a6"/>
+      <rect x="-64" y="-96" width="128" height="78" rx="8" fill="url(#gWarm)" opacity=".55"/>
+      ${goods}
+      ${stripes}
+      <rect x="-64" y="-20" width="128" height="6" rx="3" fill="#fffdf8" opacity=".7"/>
+    </g>`;
+  }
+  function branchTree([x, base, s = 1]) {
+    return `<g transform="translate(${x},${base}) scale(${s})" pointer-events="none">
+      <ellipse cx="0" cy="4" rx="46" ry="8" fill="#334b6d" opacity=".2"/>
+      <path d="M-9,0 C-6,-60 -10,-120 -4,-190 L6,-190 C10,-120 8,-60 11,0 Z" fill="#6d5476"/>
+      <path d="M-4,-112 C-24,-128 -44,-150 -62,-186" stroke="#6d5476" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M4,-138 C20,-160 30,-184 40,-212" stroke="#6d5476" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M-30,-140 C-38,-142 -46,-138 -52,-132" stroke="#6d5476" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M22,-176 C30,-178 38,-176 46,-170" stroke="#6d5476" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M-70,-188 q10,-8 18,2 M32,-214 q10,-8 16,4 M-58,-134 q8,-6 12,2 M40,-172 q8,-6 12,4 M-10,-190 q8,-10 22,0" stroke="#f6f9ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>`;
+  }
+  function miniFlake([x, y], i) {
+    const arm = a => `<g transform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="-15" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-4,-9 L0,-6 L4,-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
+    return `<g class="tap minif" data-id="minif" transform="translate(${x},${y})"><circle r="30" fill="#000" opacity="0"/><g class="minib" style="animation-delay:${-i * .7}s">${[0, 60, 120, 180, 240, 300].map(arm).join('')}<circle r="3.5" fill="#fff"/></g></g>`;
+  }
   function props(cfg) {
     let s = '';
+    if (cfg.sideStreet) s += sideStreet(cfg.sideStreet);
+    (cfg.shops || []).forEach(sh => { s += shopFront(sh); });
+    if (cfg.branchTree) s += branchTree(cfg.branchTree);
+    (cfg.miniFlakes || []).forEach((fl, i) => { s += miniFlake(fl, i); });
     if (cfg.tracks) s += tracks(cfg.tracks, cfg.tracksAt);
     // упавший огонёк: появляется после падения звезды и остаётся светиться вдалеке
-    if (cfg.fallen) s += `<g class="tap fallen${cfg.falling ? ' late' : ''}" data-id="fallen" transform="translate(${cfg.fallen[0]},${cfg.fallen[1]})" pointer-events="all"><circle r="48" fill="#ffe9a0" opacity=".22"/><circle r="26" fill="#fff0b8" opacity=".45"/>${starPath(12, 5, '#fff6c8')}</g>`;
+    if (cfg.fallen) s += `<g class="tap fallen${cfg.falling ? ' late' : ''}" data-id="fallen" transform="translate(${cfg.fallen[0]},${cfg.fallen[1]})" pointer-events="all"><circle r="62" fill="#ffd76a" opacity=".3"/><circle r="32" fill="#ffe9a0" opacity=".55"/><g transform="translate(2,-12) rotate(18)"><g transform="scale(1.25)">${starPath(17, 7, '#e9a640')}</g>${starPath(17, 7, '#ffe27a')}<circle cx="-5" cy="-2" r="1.8" fill="#7a5a3a"/><circle cx="4" cy="-2" r="1.8" fill="#7a5a3a"/></g><path d="M-50,14 Q-34,-8 -8,-5 Q20,-14 52,14 Z" fill="#d9e4f4"/><path d="M-46,12 Q-30,-4 -8,-1 Q20,-10 48,12 Z" fill="#f1f6fc"/><path d="M-30,0 Q-10,-8 14,-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
     if (cfg.ladder) s += ladder(...cfg.ladder);
     if (cfg.rope) { const [a, b, c2, d] = cfg.rope; s += `<path d="M${a},${b} Q${(a + c2) / 2},${(b + d) / 2 + 30} ${c2},${d}" stroke="#8a6a4a" stroke-width="5" fill="none"/>`; }
     if (cfg.snowflake) s += bigFlake(...cfg.snowflake);
@@ -789,7 +914,13 @@
     }
     function nodeFor(id, o) {
       const tmp = document.createElementNS(svgNS, 'g');
-      const illustration = BipGallery.actor(id, o);
+      if (id === 'puppy' && o.peek) {
+        const dog = wrap(id, o, BipGallery.actor(id, { ...o, peek: false }) ?? '');
+        const mound = `<path d="M-58,8 Q-48,-26 -14,-22 Q26,-34 62,8 Z" fill="#e9f1fb"/><path d="M-40,-10 Q-14,-22 20,-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+        tmp.innerHTML = localRefs(dog.slice(0, -4) + mound + '</g>');
+        return tmp.firstElementChild;
+      }
+      const illustration = TOON.has(id) ? null : BipGallery.actor(id, o);
       const sprite = illustration === null ? CHARS[id](o) :
         wrap(id, id === 'fara' ? { scale:1.28, ...o } : o, illustration);
       tmp.innerHTML = localRefs(sprite);
@@ -822,7 +953,7 @@
         for (const attr of nextNode.attributes) if (attr.name.startsWith('data-')) node.setAttribute(attr.name, attr.value);
         node.replaceChildren(...nextNode.childNodes);
         if (animate && !reduce && node.firstElementChild?.animate) {
-          const scale = (o.scale ?? (id === 'fara' ? 1.28 : 1));
+          const scale = (o.scale ?? (id === 'fara' && !TOON.has(id) ? 1.28 : 1));
           const dx = (old.o.x - o.x) / scale * (o.flip ? -1 : 1);
           const dy = ((old.o.y ?? BASE) - (o.y ?? BASE)) / scale;
           if (dx || dy) node.firstElementChild.animate(
@@ -997,6 +1128,15 @@
         bubble(cfg.cast.semyon.x, ROAD - 350, { red: 'Стоп!', yellow: 'Подумай…', green: 'Можно ехать!' }[next]);
         return;
       }
+      if (id === 'minif') {
+        if (t.classList.contains('got')) return;
+        t.classList.add('got'); sparkle(p.x, p.y, 8, '#ffffff'); sound.ping();
+        const all = svg.querySelectorAll('.minif').length, got = svg.querySelectorAll('.minif.got').length;
+        hooks.onProgress?.(got, all);
+        if (got === all) { hooks.onTap?.('minifAll'); later(() => sound.sparkle(), 300); }
+        return;
+      }
+      if (id === 'cookie') { sparkle(p.x, p.y, 10, '#ffe0a8'); sound.ping(); bubble(p.x, p.y - 30, 'Печенье!'); return; }
       if (id === 'fallen') { sparkle(p.x, p.y, 10, '#fff3b0'); sound.ping(); bubble(p.x, p.y - 40, 'Дзынь!'); return; }
       if (id === 'wimmel') { sparkle(p.x, p.y, 10, '#ffe1a6'); sound.ping(); return; }
       if (id === 'bird') {

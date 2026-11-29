@@ -46,7 +46,12 @@ button { font: inherit; color: inherit; }
 .fallen { animation: fallenpulse 2.4s ease-in-out infinite; }
 .fallen.late { animation: fallenin 1s ease 1.9s both, fallenpulse 2.4s ease-in-out 2.9s infinite; }
 @keyframes fallenin { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fallenpulse { 50% { opacity: .65; } }
+@keyframes fallenpulse { 50% { opacity: .82; } }
+.minif .minib { animation: minibob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes minibob { 50% { transform: translateY(6px) rotate(30deg); } }
+.minif.got { pointer-events: none; }
+.minif.got .minib { animation: minigot .7s ease forwards; }
+@keyframes minigot { to { transform: scale(1.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gallery-twinkle .gallery-motion { animation: none; } }
 #citybox { position: absolute; inset: 0; }
 #citybox svg { width: 100%; height: 100%; display: block; }

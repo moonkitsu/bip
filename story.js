@@ -5,50 +5,36 @@
 // Герои: Бип (синяя машинка с цифрой на двери), мама Капелька, папа Буран, звёздочка Сияна,
 // светофор Светик, щенок Пончик, фургончик Тыковка, экскаватор Пыхтик, пожарная машина Динь-Дон.
 
+// Глава 1 — одна сцена на всю главу (её просьба 2026-11-29): общие декорации и герои.
+const CH1 = { set: 'garage', seed: 4, lamps: [480, 1110], lampsOn: false, sideStreet: [580, 446, 560],
+  shops: [[790, 462, 'Пекарня', 'bakery', .9], [1000, 452, 'Игрушки', 'toys', .8]], branchTree: [405, 530, .95], birds: [[345, 331], [440, 307]] };
+const CH1_CAST = { semyon: { x: 712, y: 556, scale: .42, light: 'green' }, papa: { x: 950, face: 'happy', flip: true, scale: .92 }, fara: { x: 615, face: 'happy' },
+  bip: { x: 290, face: 'happy' }, puppy: { x: 1120, y: 615, peek: true, scale: .8 } };
+
 window.STORY = {
   1: {
     title: 'Первый снег',
     feelQuestion: 'Какое лицо было у Бипа, когда пошёл снег?',
     // Одна картинка на всю главу: тот же город, на каждой странице в нём что-то меняется.
     pages: [
-      {
-        text: 'Жил-был в маленьком снежном городе синий автомобильчик Бип. На двери у него была цифра {N}. Жил Бип в тёплом гараже вместе с мамой Капелькой и папой Бураном.',
-        tip: 'Нажми на папу — он загудит',
-        find: { id: 'puppy', text: 'Найди щенка Пончика' },
-        ask: 'Кто живёт вместе с Бипом?',
-        scene: { set: 'garage', sky: 'sunset', seed: 4, windows: false, lamps: [470, 1110], lampsOn: false, birds: [[600, 300], [655, 312]],
-          cast: { semyon: { x: 545, y: 545, scale: .3, light: 'green' }, papa: { x: 980, face: 'happy', flip: true, scale: .85 }, fara: { x: 700, face: 'calm', scale: .95 }, bip: { x: 300, face: 'happy' }, puppy: { x: 1130, y: 560, peek: true, scale: .8 } } },
-      },
-      {
-        text: 'Мама Капелька была круглая, бирюзовая и пахла печеньем. Папа Буран был большой, с санками на крыше, и гудел басом так, что дрожали сосульки: бу-у-у! А Бип был быстрый и любил всё на свете проверять фарой.',
-        tip: 'Нажми на маму — она мигнёт',
-        find: { id: 'semyon', text: 'Найди в городе светофор' },
-        ask: 'Кто здесь самый большой? А кто самый быстрый?',
-        scene: { set: 'garage', sky: 'sunset', seed: 4, windows: true, lamps: [470, 1110], lampsOn: false, birds: [[600, 300], [655, 312]], tapAction: { fara: 'blink' },
-          cast: { semyon: { x: 545, y: 545, scale: .3, light: 'green' }, papa: { x: 980, face: 'happy', flip: true, scale: .85 }, fara: { x: 700, face: 'happy', scale: .95 }, bip: { x: 300, face: 'happy', beams: true }, puppy: { x: 1130, y: 560, peek: true, scale: .8 } } },
-      },
-      {
-        text: 'Однажды вечером Бип посмотрел на небо и замер. С неба падали белые пушинки — на крышу, на фары, прямо на нос. — Ой, — шепнул Бип. — Оно щекотное! — Это снег, — засмеялась мама. — Первый в этом году.',
-        tip: 'Нажми на снежинку',
-        ask: 'А какой снег на ощупь?',
-        scene: { set: 'garage', sky: 'snowy', seed: 4, windows: true, lamps: [470, 1110], lampsOn: false, snow: 'heavy', snowflake: [700, 280],
-          cast: { semyon: { x: 545, y: 545, scale: .3, light: 'green' }, papa: { x: 980, face: 'surprised', flip: true, scale: .85 }, fara: { x: 700, face: 'happy', scale: .95 }, bip: { x: 300, face: 'surprised' }, puppy: { x: 1130, y: 560, peek: true, scale: .8 } } },
-      },
-      {
-        text: 'Бипу захотелось поездить по снегу. Вжух! — две ровные полоски. Вжух! — ещё две. Он нарисовал колёсами круг, потом восьмёрку, потом что-то совсем непонятное и бибикнул от удовольствия: би-би-би!',
-        tip: 'Нажми на Бипа — пусть покатается. И зажги фонари',
-        find: { id: 'snowman', text: 'Найди снеговика' },
-        ask: 'Что бы ты нарисовал колёсами на снегу?',
-        scene: { set: 'garage', sky: 'snowy', seed: 4, windows: true, lamps: [470, 1110], lampsOn: false, snow: 'light', tracks: 'eight', tracksAt: [300, 616], tapAction: { bip: 'eight' },
-          cast: { semyon: { x: 545, y: 545, scale: .3, light: 'green' }, papa: { x: 980, face: 'happy', flip: true, scale: .85 }, fara: { x: 700, face: 'happy', scale: .95 }, snowman: { x: 1150, y: 600, face: 'happy', nose: true, scale: .7 }, bip: { x: 300, face: 'happy' }, puppy: { x: 1030, y: 640, scale: .8 } } },
-      },
-      {
-        text: 'И вдруг высоко в небе что-то сверкнуло. Маленький огонёк полетел вниз, вниз, вниз… и упал в лес за городом. Дзынь! — Папа, что это было? — Завтра посмотрим, — зевнул папа Буран. — А сейчас пора спать.',
-        tip: 'Нажми на огонёк вдалеке',
-        ask: 'Как ты думаешь, что упало с неба?',
-        scene: { set: 'garage', sky: 'night', seed: 4, windows: true, lamps: [470, 1110], lampsOn: true, snow: 'light', tracks: 'eight', tracksAt: [300, 616], moon: [880, 150], falling: true, fallTo: [655, 352], fallen: [655, 352],
-          cast: { semyon: { x: 545, y: 545, scale: .3, light: 'green' }, papa: { x: 980, face: 'sleepy', flip: true, scale: .85 }, fara: { x: 700, face: 'sleepy', scale: .95 }, snowman: { x: 1150, y: 600, face: 'happy', nose: true, scale: .7 }, bip: { x: 300, face: 'surprised', beams: true }, puppy: { x: 1030, y: 640, scale: .8 } } },
-      },
+      { text: 'Жил-был в маленьком снежном городе синий автомобильчик Бип. На двери у него была цифра {N}. Жил Бип в тёплом гараже вместе с мамой Капелькой и папой Бураном.',
+        tip: 'Нажми на папу — он загудит', find: { id: 'puppy', text: 'Найди щенка Пончика' }, ask: 'Кто живёт вместе с Бипом?',
+        scene: { ...CH1, sky: 'sunset', windows: false, cast: { ...CH1_CAST } } },
+      { text: 'Мама Капелька была круглая, бирюзовая и пахла печеньем. Папа Буран был большой, с санками на крыше, и гудел басом так, что дрожали сосульки: бу-у-у! А Бип был быстрый и любил всё на свете проверять фарой.',
+        tip: 'Нажми на маму — она мигнёт', find: { id: 'semyon', text: 'Найди в городе светофор' }, ask: 'Кто здесь самый большой? А кто самый быстрый?',
+        scene: { ...CH1, sky: 'sunset', windows: true, tapAction: { fara: 'blink' }, cast: { ...CH1_CAST, bip: { ...CH1_CAST.bip, beams: true } } } },
+      { text: 'Однажды вечером Бип посмотрел на небо и замер. С неба падали белые пушинки — на крышу, на фары, прямо на нос. — Ой, — шепнул Бип. — Оно щекотное! — Это снег, — засмеялась мама. — Первый в этом году.',
+        find: { id: 'minifAll', text: 'Найди все снежинки' }, ask: 'А какой снег на ощупь?',
+        scene: { ...CH1, sky: 'snowy', windows: true, snow: 'heavy', miniFlakes: [[190, 300], [470, 250], [690, 340], [905, 255], [1060, 440]],
+          cast: { ...CH1_CAST, bip: { ...CH1_CAST.bip, face: 'surprised' }, papa: { ...CH1_CAST.papa, face: 'surprised' } } } },
+      { text: 'Бипу захотелось поездить по снегу. Вжух! — две ровные полоски. Вжух! — ещё две. Он нарисовал колёсами круг, потом восьмёрку, потом что-то совсем непонятное и бибикнул от удовольствия: би-би-би!',
+        tip: 'Нажми на Бипа — пусть покатается. И зажги фонари', find: { id: 'snowman', text: 'Найди снеговика' }, ask: 'Что бы ты нарисовал колёсами на снегу?',
+        scene: { ...CH1, sky: 'snowy', windows: true, snow: 'light', tracks: 'eight', tracksAt: [290, 616], tapAction: { bip: 'eight' },
+          cast: { ...CH1_CAST, snowman: { x: 70, y: 600, face: 'happy', nose: true, scale: .62 }, puppy: { x: 1120, y: 650, scale: .8 } } } },
+      { text: 'И вдруг высоко в небе что-то сверкнуло. Маленький огонёк полетел вниз, вниз, вниз… и упал в лес за городом. Дзынь! — Папа, что это было? — Завтра посмотрим, — зевнул папа Буран. — А сейчас пора спать.',
+        tip: 'Нажми на огонёк вдалеке', find: { id: 'cookie', text: 'Найди печенье в витрине пекарни' }, ask: 'Как ты думаешь, что упало с неба?',
+        scene: { ...CH1, sky: 'night', windows: true, lampsOn: true, snow: 'light', tracks: 'eight', tracksAt: [290, 616], moon: [880, 150], falling: true, fallTo: [636, 400], fallen: [636, 400],
+          cast: { ...CH1_CAST, papa: { ...CH1_CAST.papa, face: 'sleepy' }, fara: { ...CH1_CAST.fara, face: 'sleepy' }, bip: { ...CH1_CAST.bip, face: 'surprised', beams: true }, snowman: { x: 70, y: 600, face: 'happy', nose: true, scale: .62 }, puppy: { x: 1120, y: 650, scale: .8 } } } },
     ],
   },
 

@@ -334,11 +334,12 @@
     const index = Math.min(page, ch.pages.length - 1);
     const pg = ch.pages[index];
     const cfg = chapterScene(pg, index, last && !ch.party);
-    if (!last && !cfg.plate) cfg.search = window.StoryArt.search(chNum, cfg);
+    if (!last && !cfg.plate && !pg.find) cfg.search = window.StoryArt.search(chNum, cfg);
     const find = last ? null : (pg.find || cfg.plate?.find || cfg.search);
     currentPage = find ? { find } : null;
     if (scene) scene.setScene(cfg, { step: page, night: last && !ch.party });
-    else scene = Scene.mount(box, cfg, { chapter: chNum, onTap: id => onTap(id, currentPage) });
+    else scene = Scene.mount(box, cfg, { chapter: chNum, onTap: id => onTap(id, currentPage),
+      onProgress: (got, all) => { const chip = $('findChip'); if (chip && currentPage?.find?.id === 'minifAll') chip.textContent = `${currentPage.find.text}: ${got} из ${all}`; } });
 
     // подсказки над картинкой
     chipsEl.innerHTML = '';
