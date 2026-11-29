@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Бип">
-<link rel="manifest" href="manifest.webmanifest?v=16">
+<link rel="manifest" href="manifest.webmanifest?v=17">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root {
@@ -145,12 +145,11 @@ button { font: inherit; color: inherit; }
 .star-defs { position: absolute; }
 .stardoor { width: min(100%, 128px); min-height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: center; isolation: isolate;
   border: 0; padding: 0; background: none; cursor: pointer; border-radius: 16px; }
-.star-icon { position: relative; left: var(--shift-x, 0px); top: var(--shift-y, 0px); flex: 0 1 var(--star-size); width: min(100%, var(--star-size)); min-height: 0; }
+.star-icon { position: relative; flex: 0 1 var(--star-size); width: min(100%, var(--star-size)); min-height: 0; }
 .star-icon > svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .star-design, .star-shape { transform-box: view-box; transform-origin: center; }
 .star-design { transform: scale(var(--scale, 1)); }
-.star-shape { transform: rotate(var(--tilt, 0deg)); }
-.stardoor .n { fill: currentColor; font-size: 35px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
+.stardoor .n { fill: currentColor; font-family: var(--round); font-size: 35px; font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; letter-spacing: -1px; pointer-events: none; }
 .stardoor .n, .star-cake { color: #fbf5e8; }
 .stardoor.open .n, .stardoor.open .star-cake { color: var(--plum-ink); }
 .stardoor .glowc { opacity: 0; }
@@ -164,7 +163,6 @@ button { font: inherit; color: inherit; }
 .stardoor.nope .star-icon { animation: star-shake .4s ease; }
 #christmas-star { grid-column: 2; }
 #birthday-star { grid-column: 3; }
-@media (max-width: 679px) { .star-icon { left: clamp(-5px, var(--shift-x, 0px), 5px); top: clamp(-4px, var(--shift-y, 0px), 4px); } }
 @keyframes star-shine { from { opacity: .48; } to { opacity: 1; } }
 @keyframes star-shake { 30%, 70% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -509,11 +507,11 @@ button { font: inherit; color: inherit; }
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="story.js?v=16"></script>
-<script src="art.js?v=16"></script>
-<script src="scene.js?v=16"></script>
-<script src="gallery.js?v=16"></script>
-<script src="city.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="story.js?v=17"></script>
+<script src="art.js?v=17"></script>
+<script src="scene.js?v=17"></script>
+<script src="gallery.js?v=17"></script>
+<script src="city.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

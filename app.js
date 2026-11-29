@@ -71,17 +71,12 @@
     button.setAttribute('aria-label', label);
     if (current) button.setAttribute('aria-current', 'date');
     if (id) button.id = id;
-    button.style.setProperty('--tilt', caption ? '0deg' : `${(index * 11 % 19) - 9}deg`);
     button.style.setProperty('--scale', caption ? '1' : .89 + (index * 13 % 16) / 100);
-    if (!caption) {
-      button.style.setProperty('--shift-x', `${(index * 7 % 23) - 11}px`);
-      button.style.setProperty('--shift-y', `${(index * 13 % 23) - 11}px`);
-    }
     button.innerHTML = `<span class="star-icon">
       <svg aria-hidden="true" viewBox="-60 -60 120 120"><g class="star-design">
         <circle class="glowc" r="58" fill="url(#sgl${hue})"/>
         <path class="star-shape" fill="${open ? `url(#sg${hue})` : dormantStar[hue]}" d="${starOutline}"/>
-        ${day ? `<text class="n" y="1" dy=".34em" text-anchor="middle">${day}</text>` : mark || ''}
+        ${day ? `<text class="n" x="0" y="-4.25" text-anchor="middle" dominant-baseline="central">${day}</text>` : mark || ''}
       </g></svg>${read ? `<span class="star-read">${uiIcon('check')}</span>` : ''}
       </span>${caption ? `<span class="cap">${caption}</span>` : ''}`;
     return button;
@@ -517,13 +512,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v16';
+    const reloadKey = 'bip-sw-v17';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=16', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=17', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }
