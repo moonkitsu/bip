@@ -63,22 +63,22 @@
     'L-47.6 -10.2Q-53.3 -17.3 -44.5 -19.7L-22.8 -25.8Q-19.4 -26.7 -17.5 -29.6Z';
   const dormantStar = ['#89646f', '#73608d', '#8a6b49', '#895d7b', '#78668d', '#947047'];
   const cakeMark = '<use class="star-cake" href="#ui-cake" x="-17" y="-17" width="34" height="34"/>';
-  function starButton({day, label, open, today: current, read, mark, caption, id}, index) {
+  function starButton({day, label, open, today: current, read, mark, special = false, id}, index) {
     const hue = day === 25 ? 5 : day ? (day * 5) % PALETTE.length : 4;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'stardoor' + (caption ? ' special' : '') + (open ? ' open' : '') + (current ? ' today' : '') + (read ? ' read' : '');
+    button.className = 'stardoor' + (open ? ' open' : '') + (current ? ' today' : '') + (read ? ' read' : '');
     button.setAttribute('aria-label', label);
     if (current) button.setAttribute('aria-current', 'date');
     if (id) button.id = id;
-    button.style.setProperty('--scale', caption ? '1' : .89 + (index * 13 % 16) / 100);
+    button.style.setProperty('--scale', special ? '1' : .89 + (index * 13 % 16) / 100);
     button.innerHTML = `<span class="star-icon">
       <svg aria-hidden="true" viewBox="-60 -60 120 120"><g class="star-design">
         <circle class="glowc" r="58" fill="url(#sgl${hue})"/>
         <path class="star-shape" fill="${open ? `url(#sg${hue})` : dormantStar[hue]}" d="${starOutline}"/>
         ${day ? `<text class="n" x="0" y="-4.25" text-anchor="middle" dominant-baseline="central">${day}</text>` : mark || ''}
       </g></svg>${read ? `<span class="star-read">${uiIcon('check')}</span>` : ''}
-      </span>${caption ? `<span class="cap">${caption}</span>` : ''}`;
+      </span>`;
     return button;
   }
 
@@ -94,12 +94,12 @@
       button.addEventListener('click', () => tap(n, button));
       return button;
     });
-    const christmas = starButton({day:25, label:'Рождественское утро', id:'christmas-star', open:t >= 25,
-      today:t === 25 && !(profile() || {}).allOpen, read:get('read:25', false), caption:'Рождество'});
+    const christmas = starButton({day:25, label:'Рождественское утро', id:'christmas-star', special:true, open:t >= 25,
+      today:t === 25 && !(profile() || {}).allOpen, read:get('read:25', false)});
     christmas.addEventListener('click', () => tap(25, christmas));
     const next = nextBday();
-    const birthday = starButton({label:'День рождения', id:'birthday-star', open:!!next && ((profile() || {}).allOpen || next.days === 0),
-      today:next?.days === 0, mark:cakeMark, caption:'День рождения'});
+    const birthday = starButton({label:'День рождения', id:'birthday-star', special:true, open:!!next && ((profile() || {}).allOpen || next.days === 0),
+      today:next?.days === 0, mark:cakeMark});
     birthday.addEventListener('click', () => {
       if (!next) { Scene.sound.click(); openProfile(false); return; }
       if (birthday.classList.contains('open')) { Scene.sound.gift(); openChapter('bday'); return; }
@@ -561,7 +561,7 @@
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=21', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=22', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }
