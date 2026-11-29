@@ -531,16 +531,24 @@
       <circle cx="${x}" cy="${base - 120 * s}" r="${190 * s}" fill="url(#gWarm)" opacity=".55"/>
       ${fir(x, base, s * 1.15, false)}
       ${lights}
-      ${withStar ? `<g transform="translate(${x},${base - 196 * s})" filter="url(#fGlow)">${starPath(22 * s, 9 * s, '#ffe9a0')}</g>` : ''}
+      ${withStar ? `<g transform="translate(${x},${base - 196 * s})" filter="url(#fGlow)">${starPath(22 * s, 9 * s, '#ffe9a0', .3)}</g>` : ''}
     </g>`;
   }
-  function starPath(R, r, fill) {
-    let d = '';
+  // round > 0 — скруглённые кончики (её просьба 2026-11-30: «звёздочке Сияне скруглённые кончики»)
+  function starPath(R, r, fill, round = 0) {
+    const pts = [];
     for (let i = 0; i < 10; i++) {
       const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R;
-      d += (i ? 'L' : 'M') + f(Math.cos(a) * rad) + ',' + f(Math.sin(a) * rad);
+      pts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
     }
-    return `<path d="${d}Z" fill="${fill}"/>`;
+    if (!round) return `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + f(p[0]) + ',' + f(p[1])).join('')}Z" fill="${fill}"/>`;
+    let d = '';
+    pts.forEach((p, i) => {
+      const pr = pts[(i + 9) % 10], nx = pts[(i + 1) % 10], t = i % 2 ? round * .45 : round;
+      const a = [p[0] + (pr[0] - p[0]) * t, p[1] + (pr[1] - p[1]) * t], b = [p[0] + (nx[0] - p[0]) * t, p[1] + (nx[1] - p[1]) * t];
+      d += `${i ? 'L' : 'M'}${f(a[0])},${f(a[1])}Q${f(p[0])},${f(p[1])} ${f(b[0])},${f(b[1])}`;
+    });
+    return `<path d="${d}Z" fill="${fill}" stroke="${fill}" stroke-width="${f(R * .06)}" stroke-linejoin="round"/>`;
   }
   function snowLayer(amount, seed) {
     if (!amount) return '';
@@ -661,24 +669,29 @@
       <ellipse class="lamp-front" cx="120" cy="-60" rx="6" ry="9" fill="#fff2b0"/><ellipse cx="-114" cy="-56" rx="4" ry="8" fill="#ff7a8a"/>
       ${tWheel(-70, -18, 24)}${tWheel(78, -18, 24)}`;
   }
+  // олени и Дед Мороз перерисованы 2026-11-30 по её просьбе «по форме симпатичней»: круглые, большие головы и глаза
   function reindeer(x, y, front) {
-    const stride = front ? -1 : 1;
-    return `<g transform="translate(${x} ${y})">
-      ${shadow(59)}
-      <path d="M-25,-59L-32,-28L-22,-5M25,-48L31,-26L47,-8" stroke="#80505d" stroke-width="8" fill="none" stroke-linecap="round"/>
-      <path d="M-38,-58Q-52,-58 -59,-76Q-43,-80 -30,-68" fill="#975764"/>
-      <path d="M-51,-66C-59,-89 -26,-103 5,-94Q25,-91 35,-78L31,-64Q20,-50 3,-47C-23,-42 -43,-49 -51,-66Z" fill="url(#gFur)"/>
-      <path d="M-24,-59C-30,-75 -20,-96 -27,-112L-48,-115Q-55,-92 -59,-71Q-52,-53 -36,-52Z" fill="url(#gFur)"/>
-      <path d="M-31,-59Q-45,-55 -54,-67L-54,-82Q-39,-94 -37,-105Q-32,-91 -38,-79Q-27,-73 -31,-59Z" fill="#f5c99c"/>
-      <path d="M-49,-105C-74,-104 -77,-118 -67,-126Q-53,-139 -36,-127Q-24,-120 -29,-110Q-32,-104 -49,-105Z" fill="url(#gFur)"/>
-      <path d="M-38,-127Q-28,-140 -18,-135Q-19,-125 -34,-121Z" fill="#b16a61"/>
-      <path d="M-52,-129Q-54,-141 -61,-147M-56,-141Q-67,-139 -70,-148M-61,-146L-59,-155M-40,-127Q-40,-143 -30,-151M-37,-140Q-28,-139 -23,-146" fill="none" stroke="#85556a" stroke-width="4.4" stroke-linecap="round"/>
-      <circle cx="-68" cy="-115" r="6.6" fill="${front ? '#f57e81' : '#6d4865'}"/>
-      <circle cx="-49" cy="-120" r="2.7" fill="#332742"/><circle cx="-49.7" cy="-121" r=".85" fill="#fff4da"/>
-      <path d="M-45,-58L${-51+stride*10},-32L${-41+stride*17},-9M18,-53L${25-stride*15},-28L${29-stride*23},-5" stroke="#b37767" stroke-width="8.7" fill="none" stroke-linecap="round"/>
-      <path d="M${-47+stride*17},-9h11M${23-stride*23},-5h11" stroke="#593d56" stroke-width="6.5" stroke-linecap="round"/>
-      <path d="M-56,-92Q-37,-82 -26,-88L21,-87Q20,-65 28,-60" fill="none" stroke="#a45067" stroke-width="4"/>
-      <circle cx="-45" cy="-86" r="4.2" fill="url(#gBrass)"/>
+    return `<g transform="translate(${x} ${y}) scale(1.15)">
+      ${shadow(40)}
+      <rect x="-28" y="-34" width="9" height="32" rx="4.5" fill="#8f5c47"/><rect x="14" y="-34" width="9" height="32" rx="4.5" fill="#8f5c47"/>
+      <ellipse cx="34" cy="-50" rx="7" ry="6" fill="#fde7c2"/>
+      <ellipse cx="0" cy="-42" rx="34" ry="21" fill="url(#gFur)"/>
+      <ellipse cx="-4" cy="-31" rx="21" ry="7" fill="#fde7c2" opacity=".7"/>
+      <rect x="-20" y="-32" width="10" height="32" rx="5" fill="#b9805a"/><rect x="6" y="-32" width="10" height="32" rx="5" fill="#b9805a"/>
+      <ellipse cx="-15" cy="-1" rx="6.5" ry="3.2" fill="#4a3346"/><ellipse cx="11" cy="-1" rx="6.5" ry="3.2" fill="#4a3346"/>
+      <path d="M-30,-55 Q0,-44 28,-57" fill="none" stroke="#e2546d" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="-14" cy="-48" r="4" fill="url(#gBrass)"/><circle cx="2" cy="-47" r="4" fill="url(#gBrass)"/><circle cx="17" cy="-50" r="4" fill="url(#gBrass)"/>
+      <ellipse cx="-26" cy="-62" rx="12" ry="17" fill="url(#gFur)" transform="rotate(28 -26 -62)"/>
+      <path d="M-40,-92 Q-47,-104 -42,-116 M-43,-103 Q-53,-105 -57,-112 M-27,-92 Q-22,-105 -27,-117 M-24,-104 Q-14,-106 -11,-113" fill="none" stroke="#a7745e" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="-16" cy="-84" rx="9" ry="4.5" fill="#c98a5a" transform="rotate(-25 -16 -84)"/><ellipse cx="-16" cy="-84" rx="5" ry="2.2" fill="#f2a7a0" transform="rotate(-25 -16 -84)"/>
+      <circle cx="-36" cy="-76" r="20" fill="url(#gFur)"/>
+      <ellipse cx="-42" cy="-86" rx="7" ry="3" fill="#fff" opacity=".32" transform="rotate(-20 -42 -86)"/>
+      <ellipse cx="-48" cy="-66" rx="12" ry="9" fill="#fde7c2"/>
+      <circle cx="-58" cy="-69" r="5.5" fill="${front ? '#ff5c6c' : '#5a3a4a'}"/><circle cx="-59.5" cy="-71" r="1.7" fill="#fff" opacity=".8"/>
+      <circle cx="-44" cy="-80" r="3.3" fill="#2e2238"/><circle cx="-31" cy="-81" r="3.1" fill="#2e2238"/>
+      <circle cx="-42.8" cy="-81.3" r="1.2" fill="#fff"/><circle cx="-29.9" cy="-82.2" r="1.1" fill="#fff"/>
+      <ellipse cx="-26" cy="-70" rx="3" ry="1.8" fill="#f5878d" opacity=".55"/>
+      <path d="M-53,-60 Q-48,-56 -43,-60" fill="none" stroke="#5b3440" stroke-width="1.6" stroke-linecap="round"/>
     </g>`;
   }
 
@@ -725,24 +738,37 @@
       return `<g class="tap char iskorka${o.atTop ? ' on-treetop' : ''}" data-id="iskorka" transform="translate(${o.x},${o.y ?? 560})">
         <g class="fly"><g class="bob">
           <circle class="sglow" r="${f(60 + glow * 90)}" fill="url(#gStarGlow)" opacity="${f(.35 + glow * .65)}"/>
-          ${starPath(36, 17, 'url(#gStarHeart)')}
-          <path d="M0,-34 L5,-6L31,-11 L12,6 L18,27 L0,16 Z" fill="#f28175" opacity=".21"/>
-          <path d="M-24,-10 Q-10,-9 -6,-18 L0,-32" fill="none" stroke="#fffbed" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+          ${starPath(36, 17, 'url(#gStarHeart)', .3)}
+          <path d="M1,-27 L5,-6 L25,-9 L12,6 L15,21 L0,16 Z" fill="#f28175" opacity=".18" stroke="#f28175" stroke-opacity=".18" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M-22,-10 Q-10,-9 -6,-18 L-1.5,-27" fill="none" stroke="#fffbed" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
           <g fill="#f5878d" opacity=".65"><ellipse cx="-13" cy="6" rx="4.5" ry="2.3"/><ellipse cx="13" cy="6" rx="4.5" ry="2.3"/></g>
           ${face(o.face || 'happy', 0, -2, 0, 10, .5)}
         </g></g>
       </g>`;
     },
     puppy: o => {
+      // Пончик перерисован 2026-11-30 («собачку по форме симпатичней»): большая голова, висячие уши, четыре лапы
       const puppy = `<g class="pup" transform="scale(1.2)">
-        <ellipse cx="0" cy="2" rx="26" ry="6" fill="#23274433"/>
-        <path class="tail" d="M-12 -7Q-27 -18 -22 -27" fill="none" stroke="#8a513b" stroke-width="7" stroke-linecap="round"/>
-        <ellipse cx="-3" cy="-10" rx="21" ry="13" fill="url(#gFur)"/>
-        <path d="M-20,-14 Q-11,-23 1,-18 Q-10,-15 -15,-10Z" fill="#fce0a8" opacity=".68"/>
-        <rect x="-14" y="-10" width="7" height="13" rx="3" fill="#7a493d"/><rect x="5" y="-9" width="7" height="12" rx="3" fill="#7a493d"/>
-        <circle cx="11" cy="-21" r="13" fill="url(#gFur)"/><ellipse cx="4" cy="-26" rx="5" ry="11" fill="#874e61" transform="rotate(13 4 -26)"/>
-        <ellipse cx="17" cy="-16" rx="8" ry="5" fill="#f6c78e"/><circle cx="21" cy="-18" r="3" fill="#463046"/><circle cx="14" cy="-23" r="2.2" fill="#463046"/><circle cx="14.6" cy="-23.7" r=".65" fill="#fffbed"/>
-        <path d="M2 -11Q9 -9 14 -12" fill="none" stroke="#c05365" stroke-width="2.8" stroke-linecap="round"/><circle cx="10" cy="-9" r="2.4" fill="#ffd78e"/>
+        <ellipse cx="0" cy="3" rx="25" ry="5" fill="#23274433"/>
+        <path class="tail" d="M-17,-15 Q-27,-19 -26,-31" fill="none" stroke="#c98a5a" stroke-width="6.5" stroke-linecap="round"/>
+        <rect x="-15" y="-13" width="7" height="15" rx="3.5" fill="#9c6248"/><rect x="7" y="-13" width="7" height="15" rx="3.5" fill="#9c6248"/>
+        <ellipse cx="-2" cy="-14" rx="18" ry="12" fill="url(#gFur)"/>
+        <ellipse cx="-8" cy="-20" rx="7" ry="4.5" fill="#9c6248" opacity=".55"/>
+        <rect x="-11" y="-11" width="8" height="14" rx="4" fill="#c4875c"/><rect x="2" y="-11" width="8" height="14" rx="4" fill="#c4875c"/>
+        <ellipse cx="-7" cy="2" rx="5" ry="2.4" fill="#fde7c2"/><ellipse cx="6" cy="2" rx="5" ry="2.4" fill="#fde7c2"/>
+        <circle cx="15" cy="-28" r="14.5" fill="url(#gFur)"/>
+        <ellipse cx="10" cy="-35" rx="6" ry="3" fill="#fff" opacity=".35" transform="rotate(-20 10 -35)"/>
+        <ellipse cx="2" cy="-25" rx="5.5" ry="10.5" fill="#8a5262" transform="rotate(20 2 -25)"/>
+        <ellipse cx="28" cy="-25" rx="5.5" ry="10.5" fill="#8a5262" transform="rotate(-20 28 -25)"/>
+        <ellipse cx="15" cy="-21" rx="8" ry="5.8" fill="#fde7c2"/>
+        <g fill="#f5878d" opacity=".55"><ellipse cx="6.5" cy="-22.5" rx="2.8" ry="1.7"/><ellipse cx="23.5" cy="-22.5" rx="2.8" ry="1.7"/></g>
+        <circle cx="10" cy="-29.5" r="3.3" fill="#2e2238"/><circle cx="20" cy="-29.5" r="3.3" fill="#2e2238"/>
+        <circle cx="11.2" cy="-30.8" r="1.2" fill="#fff"/><circle cx="21.2" cy="-30.8" r="1.2" fill="#fff"/>
+        <ellipse cx="15" cy="-24.2" rx="3.2" ry="2.3" fill="#3a2a3a"/><ellipse cx="14.2" cy="-25" rx="1.1" ry=".6" fill="#fff" opacity=".7"/>
+        <path d="M11.5,-20.5 Q15,-17.5 15,-21.5 Q15,-17.5 18.5,-20.5" fill="none" stroke="#5b3440" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="15" cy="-17.8" rx="2" ry="2.3" fill="#ff8a9a"/>
+        <path d="M5,-15.5 Q14,-11 24,-15" fill="none" stroke="#ff6b7d" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="14.5" cy="-12.6" r="2.3" fill="url(#gBrass)"/>
       </g>`;
       const drift = o.peek ? '<path d="M-58,8 Q-48,-26 -14,-22 Q26,-34 62,8 Z" fill="#e9f1fb"/><path d="M-40,-10 Q-14,-22 20,-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>' : '';
       return `<g class="tap char puppy" data-id="puppy" transform="translate(${o.x},${o.y ?? 600}) scale(${o.scale ?? 1})"><g class="mover">${puppy}</g>${drift}</g>`;
@@ -775,34 +801,37 @@
       ${wheel(-110, -18, 22)}${wheel(-20, -18, 22)}${wheel(110, -18, 22)}`),
     toycar: o => wrap('toycar', { scale: .42, ...o }, roundCar(o, 'url(#gToy)', undefined, false).replace('#ff7a8a', '#ffd27a')),
     santa: o => `<g class="tap char santa" data-id="santa" transform="translate(${o.x},${o.y ?? BASE})"><g class="mover">
-      ${shadow(161)}
-      ${reindeer(-318,5,true)}${reindeer(-202,0,false)}
-      <path d="M-327,-90C-238,-98 -186,-70 -110,-62M-208,-87Q-119,-84 -37,-129" stroke="#9d5777" stroke-width="3" opacity=".68" fill="none" stroke-linecap="round"/>
-      <path d="M-133,-12H117Q149,-13 154,-38M-117,-14V-36M96,-14V-43" stroke="url(#gBrass)" stroke-width="8" fill="none" stroke-linecap="round"/>
-      <path d="M-102,-83Q-129,-107 -115,-139Q-92,-167 -46,-142Q-22,-157 10,-145L23,-79Z" fill="#96638c"/>
-      <path d="M-109,-92Q-110,-134 -80,-150Q-50,-145 -51,-107" fill="url(#gGlaze)"/>
-      <path d="M-91,-121L-96,-158L-57,-163L-51,-126Z" fill="#83dcd0"/>
-      <path d="M-76,-160L-71,-123M-93,-143L-55,-147" stroke="#fce49b" stroke-width="5"/>
-      <path d="M-50,-129L-48,-151L-17,-149L-18,-123Z" fill="#efa2ac"/>
-      <path d="M-43,-150L-39,-124M-49,-140L-18,-137" stroke="#fff0d4" stroke-width="4"/>
-      <path d="M26,-168Q56,-142 63,-97L11,-90Q-7,-133 5,-153Z" fill="url(#gSleigh)"/>
+      ${shadow(150)}
+      ${reindeer(-318, 5, true)}${reindeer(-202, 0, false)}
+      <path d="M-312,-56 Q-250,-36 -170,-58 M-198,-60 Q-150,-44 -110,-70" stroke="#e2546d" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M-140,-10 H118 Q148,-10 154,-36 M-112,-10 V-30 M92,-10 V-30" stroke="url(#gBrass)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-72" cy="-112" rx="46" ry="38" fill="#8f6aa8"/><path d="M-100,-140 Q-84,-158 -64,-150" stroke="#b394cc" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g transform="translate(-92,-150) rotate(-10)"><rect x="-14" y="-14" width="28" height="28" rx="5" fill="#83dcd0"/><path d="M0,-14V14M-14,0H14" stroke="#fce49b" stroke-width="5"/></g>
+      <g transform="translate(-52,-146) rotate(8)"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="#ffae61"/><path d="M0,-12V12M-12,0H12" stroke="#fff0d4" stroke-width="4"/></g>
+      <ellipse cx="22" cy="-112" rx="40" ry="38" fill="url(#gSleigh)"/>
+      <rect x="16" y="-148" width="12" height="60" rx="6" fill="#fff6ea"/>
+      <path d="M40,-130 Q58,-118 54,-98" stroke="#e8667c" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="54" cy="-96" r="8.5" fill="#4fb08f"/>
       <g class="santa-wave">
-        <path d="M19,-152Q-2,-153 -19,-178" fill="none" stroke="#e56e86" stroke-width="14" stroke-linecap="round"/>
-        <path d="M-21,-180l-4 -8" stroke="#fff1cf" stroke-width="10" stroke-linecap="round"/>
+        <path d="M6,-132 Q-12,-140 -20,-168" fill="none" stroke="#e8667c" stroke-width="15" stroke-linecap="round"/>
+        <path d="M-25,-160 L-14,-164" stroke="#fff6ea" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="-21" cy="-174" r="9" fill="#4fb08f"/><ellipse cx="-14" cy="-171" rx="4" ry="5.5" fill="#4fb08f"/>
       </g>
-      <circle cx="26" cy="-174" r="21" fill="#ffc8aa"/>
-      <path d="M8,-174Q17,-165 25,-170Q36,-165 44,-175Q47,-143 26,-140Q8,-149 8,-174Z" fill="url(#gFrost)"/>
-      <path d="M7,-183Q13,-213 36,-214Q48,-211 54,-195L42,-193Q38,-197 34,-196L43,-181Z" fill="url(#gSleigh)"/>
-      <path d="M8,-183Q24,-188 43,-181" stroke="#fff5df" stroke-width="9" stroke-linecap="round" fill="none"/>
-      <circle cx="54" cy="-195" r="6" fill="#fff6dc"/>
-      <circle cx="18" cy="-176" r="2.15" fill="#30243d"/><circle cx="30" cy="-176" r="2.15" fill="#30243d"/>
-      <ellipse cx="21" cy="-169" rx="4.1" ry="3.2" fill="#ed937f"/>
-      <path d="M-146,-43Q-130,-54 -132,-94Q-114,-82 -88,-82L14,-82Q39,-82 50,-111Q78,-86 112,-85Q136,-85 139,-109
-        Q165,-103 149,-67Q129,-23 97,-26L-115,-26Q-145,-26 -146,-43Z" fill="url(#gSleigh)"/>
-      <path d="M-144,-45Q-127,-52 -129,-89Q-112,-78 -88,-78L15,-78Q42,-78 51,-106M100,-31Q129,-40 145,-69" fill="none"
-        stroke="url(#gBrass)" stroke-width="4" stroke-linecap="round"/>
-      <path d="M-104,-43C-70,-45 -65,-61 -43,-60Q-26,-61 -27,-51Q-30,-43 -43,-47M-17,-47Q16,-63 47,-54Q65,-47 82,-56"
-        stroke="#ffda88" stroke-width="2.1" opacity=".75" fill="none" stroke-linecap="round"/>
+      <circle cx="22" cy="-170" r="23" fill="#ffd2b6"/>
+      <path d="M-2,-168 Q-6,-140 8,-128 Q22,-116 36,-128 Q50,-140 46,-168 Q38,-152 22,-154 Q6,-152 -2,-168Z" fill="url(#gFrost)"/>
+      <ellipse cx="14" cy="-157" rx="9" ry="5" fill="#fff"/><ellipse cx="30" cy="-157" rx="9" ry="5" fill="#fff"/>
+      <ellipse cx="22" cy="-162" rx="5" ry="4" fill="#f2907f"/><ellipse cx="20.5" cy="-163.5" rx="1.6" ry="1" fill="#fff" opacity=".7"/>
+      <g fill="#f5878d" opacity=".5"><ellipse cx="6" cy="-164" rx="4" ry="2.4"/><ellipse cx="38" cy="-164" rx="4" ry="2.4"/></g>
+      <circle cx="14" cy="-172" r="3" fill="#2e2238"/><circle cx="30" cy="-172" r="3" fill="#2e2238"/>
+      <circle cx="15.1" cy="-173.2" r="1.1" fill="#fff"/><circle cx="31.1" cy="-173.2" r="1.1" fill="#fff"/>
+      <path d="M9,-179 Q14,-182 19,-179 M25,-179 Q30,-182 35,-179" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M0,-184 Q2,-214 28,-214 Q54,-212 64,-188 Q58,-186 54,-192 Q46,-200 42,-186 Z" fill="url(#gSleigh)"/>
+      <rect x="-3" y="-190" width="50" height="13" rx="6.5" fill="#fff6ea"/>
+      <circle cx="64" cy="-186" r="8" fill="#fff6ea"/>
+      <path d="M-132,-34 Q-142,-92 -116,-96 L44,-96 Q58,-96 62,-108 Q76,-134 110,-130 Q150,-124 148,-84 Q144,-34 104,-28 L-112,-28 Q-128,-28 -132,-34Z" fill="url(#gSleigh)"/>
+      <path d="M-126,-90 Q-120,-94 -110,-94 L44,-94 Q58,-94 64,-108 Q76,-128 108,-126" fill="none" stroke="url(#gBrass)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-118,-62 Q-60,-50 -10,-64 Q40,-78 100,-58" fill="none" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+      <path d="M-90,-48 c10,-12 24,-12 28,-2 c3,8 -6,12 -10,6 M10,-50 c10,-12 24,-12 28,-2 c3,8 -6,12 -10,6" stroke="#ffda88" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>
+      <circle cx="124" cy="-100" r="9" fill="none" stroke="url(#gBrass)" stroke-width="4"/>
     </g></g>`,
     snowman: o => `<g class="tap char snowman" data-id="snowman" transform="translate(${o.x},${o.y ?? 520})">
       <circle r="110" cy="-60" fill="url(#gWarm)" opacity=".4"/>
@@ -1091,7 +1120,7 @@
     (cfg.miniFlakes || []).forEach((fl, i) => { s += miniFlake(fl, i); });
     if (cfg.tracks) s += tracks(cfg.tracks, cfg.tracksAt);
     // упавший огонёк: появляется после падения звезды и остаётся светиться вдалеке
-    if (cfg.fallen) s += `<g class="tap fallen${cfg.falling ? ' late' : ''}" data-id="fallen" transform="translate(${cfg.fallen[0]},${cfg.fallen[1]}) scale(${cfg.fallen[2] || 1})" pointer-events="all"><circle r="62" fill="#ffd76a" opacity=".3"/><circle r="32" fill="#ffe9a0" opacity=".55"/><g transform="translate(2,-12) rotate(18)"><g transform="scale(1.25)">${starPath(17, 7, '#e9a640')}</g>${starPath(17, 7, '#ffe27a')}<circle cx="-5" cy="-2" r="1.8" fill="#7a5a3a"/><circle cx="4" cy="-2" r="1.8" fill="#7a5a3a"/></g><path d="M-50,14 Q-34,-8 -8,-5 Q20,-14 52,14 Z" fill="#d9e4f4"/><path d="M-46,12 Q-30,-4 -8,-1 Q20,-10 48,12 Z" fill="#f1f6fc"/><path d="M-30,0 Q-10,-8 14,-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+    if (cfg.fallen) s += `<g class="tap fallen${cfg.falling ? ' late' : ''}" data-id="fallen" transform="translate(${cfg.fallen[0]},${cfg.fallen[1]}) scale(${cfg.fallen[2] || 1})" pointer-events="all"><circle r="62" fill="#ffd76a" opacity=".3"/><circle r="32" fill="#ffe9a0" opacity=".55"/><g transform="translate(2,-12) rotate(18)"><g transform="scale(1.25)">${starPath(17, 7, '#e9a640', .3)}</g>${starPath(17, 7, '#ffe27a')}<circle cx="-5" cy="-2" r="1.8" fill="#7a5a3a"/><circle cx="4" cy="-2" r="1.8" fill="#7a5a3a"/></g><path d="M-50,14 Q-34,-8 -8,-5 Q20,-14 52,14 Z" fill="#d9e4f4"/><path d="M-46,12 Q-30,-4 -8,-1 Q20,-10 48,12 Z" fill="#f1f6fc"/><path d="M-30,0 Q-10,-8 14,-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
     if (cfg.ladder) s += ladder(...cfg.ladder);
     if (cfg.rope) { const [a, b, c2, d] = cfg.rope; s += `<path d="M${a},${b} Q${(a + c2) / 2},${(b + d) / 2 + 30} ${c2},${d}" stroke="#8a6a4a" stroke-width="5" fill="none"/>`; }
     if (cfg.snowflake) s += bigFlake(...cfg.snowflake);
@@ -1108,7 +1137,13 @@
 
   // ---------- сборка ----------
   const castOrder = ['santa', 'semyon', 'bus', 'truck', 'hrum', 'kovshik', 'mayak', 'papa', 'fara', 'ryzhik', 'snowman', 'toycar', 'bip', 'iskorka', 'puppy'];
-  const stages = ['sky', 'scenery', 'street', 'details', 'objects', 'cast', 'weather'];
+  // near — копии ёлок и подарков, которые стоят ближе машинки: их рисуем поверх неё (её просьба 2026-11-30)
+  const stages = ['sky', 'scenery', 'street', 'details', 'objects', 'cast', 'near', 'weather'];
+  // Примерный силуэт героя: [левый край, правый край, высота] от точки, где он стоит.
+  const BODY = { bip: [-106, 106, 155], fara: [-118, 120, 168], papa: [-160, 166, 260], ryzhik: [-118, 126, 170],
+    kovshik: [-104, 196, 170], mayak: [-150, 160, 172], hrum: [-130, 180, 180], bus: [-170, 176, 170], truck: [-160, 160, 200],
+    santa: [-385, 160, 215], toycar: [-106, 106, 130], puppy: [-36, 48, 48], snowman: [-50, 50, 110], semyon: [-35, 35, 390] };
+  const GROUND = { puppy: 600, semyon: ROAD - 2, snowman: 520, iskorka: 560 };
   const svgNS = 'http://www.w3.org/2000/svg';
   const localRefs = markup => markup.replace(/(id="|url\(#)([gf][A-Z]\w*)/g, '$1reader-$2');
 
@@ -1325,6 +1360,60 @@
         }
         renderedCast.set(id, { key, node, o });
       }
+      // Кто стоит ниже на картинке, тот ближе: рисуем его позже. Сияна и Пончик ездят на крышах и в санках — всегда сверху.
+      const riders = { puppy: 1e6, iskorka: 2e6 };
+      const depth = n => riders[n.dataset.id] ?? renderedCast.get(n.dataset.id)?.o.y ?? GROUND[n.dataset.id] ?? BASE;
+      const kids = [...container.cast.children];
+      const sorted = [...kids].sort((a, b) => depth(a) - depth(b) || castOrder.indexOf(a.dataset.id) - castOrder.indexOf(b.dataset.id));
+      if (sorted.some((n, i) => n !== kids[i])) container.cast.append(...sorted);
+    }
+    let nearId = 0;
+    // Ёлка или подарок, у которых низ ниже колёс машинки и которые её задевают, — ближе к зрителю.
+    // Фон не трогаем: рисуем копию такого предмета поверх героев (без касаний, касания идут к героям).
+    function depthFix() {
+      const near = container.near;
+      near.setAttribute('pointer-events', 'none');
+      near.replaceChildren();
+      const bodies = [];
+      for (const [id, { o }] of renderedCast) {
+        if (id === 'iskorka' || id === 'puppy' || !BODY[id]) continue;
+        const sc = o.scale ?? (id === 'toycar' ? .42 : 1), [l, r, h] = BODY[id], gy = o.y ?? GROUND[id] ?? BASE;
+        const xs = o.flip ? [o.x - r * sc, o.x - l * sc] : [o.x + l * sc, o.x + r * sc];
+        bodies.push({ x0: xs[0], x1: xs[1], y0: gy - h * sc, gy });
+      }
+      if (!bodies.length) return;
+      const star = renderedCast.get('iskorka')?.o;
+      const toNear = near.getCTM()?.inverse();
+      if (!toNear) return;
+      const box = (el, part = el) => {
+        const b = part.getBBox(), m = toNear.multiply(part.getCTM());
+        const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+        return { x0: Math.min(...pts.map(p => p.x)), x1: Math.max(...pts.map(p => p.x)), y0: Math.min(...pts.map(p => p.y)), y1: Math.max(...pts.map(p => p.y)) };
+      };
+      const items = [];
+      for (const g of svg.querySelectorAll('.scenery g, .street g')) {
+        const bark = [...g.children].find(ch => ch.tagName === 'path' && /woodBark/.test(ch.getAttribute('fill') || ''));
+        const trunk = bark || (g.classList.contains('fir') ? g.querySelector('rect') : null);
+        if (trunk) items.push([g, trunk]);
+      }
+      for (const g of container.objects.querySelectorAll(':scope > [data-id="gift"], :scope > [data-id="bun"], :scope > .bunny')) items.push([g, g]);
+      for (const [g, foot] of items) {
+        let b, gy;
+        try { b = box(g); gy = box(g, foot).y1; } catch { continue; }
+        if (b.x1 - b.x0 > 700) continue;
+        // Сияну не закрываем никогда: её всегда нужно видеть и нажимать.
+        if (star && Math.min(b.x1, star.x + 45) - Math.max(b.x0, star.x - 45) > 0 && Math.min(b.y1, (star.y ?? 560) + 45) - Math.max(b.y0, (star.y ?? 560) - 45) > 0) continue;
+        const hit = bodies.some(c => Math.min(b.x1, c.x1) - Math.max(b.x0, c.x0) > 10 && Math.min(b.y1, c.gy) - Math.max(b.y0, c.y0) > 10 && gy > c.gy + 4);
+        if (!hit) continue;
+        if (!g.id) g.id = `near-src-${++nearId}`;
+        const m = toNear.multiply(g.parentNode.getCTM());
+        const wrap = document.createElementNS(svgNS, 'g');
+        wrap.setAttribute('transform', `matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f})`);
+        const use = document.createElementNS(svgNS, 'use');
+        use.setAttribute('href', '#' + g.id);
+        wrap.appendChild(use);
+        near.appendChild(wrap);
+      }
     }
     function setScene(next, { animate = true, night = false, step = null } = {}) {
       revision++;
@@ -1345,6 +1434,7 @@
       }
       fx.replaceChildren();
       updateCast(cfg.cast || {}, animate);
+      depthFix();
       nightLayer.innerHTML = night ? localRefs(`<rect width="${W}" height="${H}" fill="#142743" opacity=".28"/>${cfg.moon ? '' : moon(1020,110)}`) : '';
       if (night && animate) fade(nightLayer, 0, 650);
       if (cfg.falling) later(() => shootingStar(...(cfg.fallTo || [])), 650);

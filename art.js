@@ -368,7 +368,7 @@ const route = [
   null,
   cfg => cfg.set==='room' ? interior('garage',cfg) : winterStreet(windows(cfg))+door(194,435,1.25,windows(cfg),false)+bootTracks('M148 498q50 -19 157 -16'),
   cfg => snowField({ridge:338,near:453,path:cfg.set==='forest',focus:591,direction:-1})+forest(2,{dark:true,base:389,scale:1.23})+
-    trees([[110,540,2.25,'dark'],[933,501,1.82,'dark']])+bootTracks('M755 487q-23 -31 -6 -58'),
+    trees([[96,488,2.0,'dark'],[933,490,1.82,'dark']])+bootTracks('M755 487q-23 -31 -6 -58'),
   cfg => cfg.set==='mountains'?mountains(true)+snowField({path:true,near:454,focus:653,direction:-1})+
     houses([[632,352,.45,pink,darkRoof,0],[681,355,.54,lilac,darkRoof,2],[730,358,.44,teal,darkRoof,1]])+
     trees([[878,444,1.04,'dark'],[89,488,.96,'blue']]):winterStreet(windows(cfg))+sign(177,345,'Пекарня','#a47180',74),
@@ -376,14 +376,14 @@ const route = [
     cup(135,439,.8,teal)+postbox(366,418,.8),
   cfg => snowField({ridge:336,near:410,path:true,focus:447,direction:1})+forest(5,{base:370,n:17})+
     houses([[840,391,.97,pink,darkRoof,1],[942,405,.76,lilac,darkRoof,2]],true)+
-    snowman(750,438,.75)+mitten(662,438,.6,-16)+trees([[76,505,1.30,'dark'],[922,520,1.40,'dark']]),
+    snowman(750,438,.75)+mitten(662,438,.6,-16)+trees([[76,496,1.30,'dark'],[922,495,1.40,'dark']]),
   cfg => cfg.set==='forest'?snowField({path:true,near:442,focus:554,direction:-1})+forest(6,{base:403,dark:true})+trees([[98,488,1.67,'dark'],[876,484,1.57,'blue']]):tunnel(cfg),
   () => mountains(false)+snowField({ridge:365,near:407,path:true,focus:844,direction:-1})+forest(7,{base:372,scale:1.22})+
-    trees([[75,514,1.55,'dark'],[918,523,1.29,'dark']])+sign(863,405,'Перевал','#617697',72)+
+    trees([[75,494,1.5,'dark'],[918,496,1.29,'dark']])+sign(863,405,'Перевал','#617697',72)+
     p('M-20 485Q120 419 241 485Q146 503 -20 516Z','#fff4fa'),
   cfg => cfg.set==='room'?interior('bak',cfg):station(cfg),
   () => snowField({ridge:354,near:407,focus:387})+forest(9,{base:380,n:16})+
-    trees([[16,528,2.05,'dark'],[947,526,1.76,'blue']])+bootTracks('M87 482q98 -17 205 23'),
+    trees([[16,490,2.0,'dark'],[947,492,1.76,'blue']])+bootTracks('M87 482q98 -17 205 23'),
   () => snowField({ridge:352,near:407,focus:321})+forest(10,{dark:false,base:372,n:16})+
     trees([[159,449,1.2,'warm'],[871,446,1.28,'blue']])+mitten(256,452,.8,13)+bootTracks('M611 488q139 -10 221 -77'),
   () => mountains(false)+snowField({ridge:359,near:417,focus:700})+forest(11,{base:392,n:11})+
@@ -399,7 +399,7 @@ const route = [
   cfg => cfg.set==='barn'?interior('barn',cfg):fair(),
   cfg => interior('strange',cfg),
   () => snowField({ridge:397,near:468,hue:'#8588c7',focus:555})+forest(17,{dark:true,base:435,scale:.72,n:9})+
-    trees([[86,503,1.22,'dark'],[958,508,1.48,'dark']]),
+    trees([[86,497,1.22,'dark'],[958,495,1.48,'dark']]),
   () => mountains(false)+snowField({ridge:349,near:434,path:true,focus:786,direction:-1})+forest(18,{base:402,dark:true})+
     trees([[45,492,1.42,'dark'],[935,509,1.64,'dark']])+gifts(905,459,.47,pink),
   () => snowField({ridge:365,near:431,path:true,focus:702,direction:1})+forest(19,{base:409,n:15})+
@@ -591,7 +591,7 @@ function mainTree(lit) {
   return sprite('tree', (lit?glow(600,359,246,231):'')+tree(600,568,1.03,lit),'bigtree');
 }
 function forestTree(glimmer) {
-  return sprite('bigfir', glow(821,550,102+glimmer*43,122)+fir(879,664,2.2,'dark'));
+  return sprite('bigfir', glow(821,550,102+glimmer*43,122)+fir(900,594,2.0,'dark'));
 }
 function namespaced(markup, prefix) {
   return markup.replace(/(\sid="|url\(#)([A-Za-z][\w-]*)/g, (_match, opening, id) => opening + prefix + id);
