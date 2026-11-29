@@ -635,7 +635,6 @@
       <ellipse class="lamp-front" cx="120" cy="-60" rx="6" ry="9" fill="#fff2b0"/><ellipse cx="-114" cy="-56" rx="4" ry="8" fill="#ff7a8a"/>
       ${tWheel(-70, -18, 24)}${tWheel(78, -18, 24)}`;
   }
-  const TOON = new Set(['bip', 'fara', 'papa', 'ryzhik']);
   const CHARS = {
     bip: o => wrap('bip', o, toonBip(o)),
     fara: o => wrap('fara', o, toonFara(o)),
@@ -1144,7 +1143,9 @@
         tmp.innerHTML = localRefs(dog.slice(0, -4) + mound + '</g>');
         return tmp.firstElementChild;
       }
-      const illustration = TOON.has(id) ? null : BipGallery.actor(id, o);
+      // Все автомобильные герои используют один конструктор моделей из gallery.js.
+      // Уникальные персонажи без автомобильной модели остаются в CHARS.
+      const illustration = BipGallery.actor(id, o);
       const sprite = illustration === null ? CHARS[id](o) :
         wrap(id, id === 'fara' ? { scale:1.28, ...o } : o, illustration);
       tmp.innerHTML = localRefs(sprite);
@@ -1177,7 +1178,7 @@
         for (const attr of nextNode.attributes) if (attr.name.startsWith('data-')) node.setAttribute(attr.name, attr.value);
         node.replaceChildren(...nextNode.childNodes);
         if (animate && !reduce && node.firstElementChild?.animate) {
-          const scale = (o.scale ?? (id === 'fara' && !TOON.has(id) ? 1.28 : 1));
+          const scale = (o.scale ?? (id === 'fara' ? 1.28 : 1));
           const dx = (old.o.x - o.x) / scale * (o.flip ? -1 : 1);
           const dy = ((old.o.y ?? BASE) - (o.y ?? BASE)) / scale;
           if (dx || dy) node.firstElementChild.animate(
