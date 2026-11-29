@@ -96,7 +96,24 @@
     b25.setAttribute('aria-label', 'Рождественское утро');
     b25.addEventListener('click', () => tap(25, b25));
     x.appendChild(b25);
-    $('bdaybtn').hidden = !(isBirthday() || ((profile() || {}).allOpen && (profile() || {}).bday));
+    const nb = nextBday();
+    if (nb) {
+      const allOpen = (profile() || {}).allOpen, isOpen = allOpen || nb.days === 0;
+      const bb = document.createElement('button');
+      bb.className = 'stardoor big' + (isOpen ? ' open' : '') + (nb.days === 0 ? ' today' : '');
+      bb.style.cssText = 'width:150px;height:150px';
+      const dd = String(nb.occ.getDate()).padStart(2, '0') + '.' + String(nb.occ.getMonth() + 1).padStart(2, '0');
+      bb.innerHTML = `<svg viewBox="-60 -60 120 120"><defs><linearGradient id="sgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe1f0"/><stop offset=".5" stop-color="#ff9fc4"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><circle class="glowc" r="58" fill="url(#sgl3)"/><path class="sd" style="${isOpen ? 'fill:url(#sgb)' : ''}" d="${starD(52, 25)}" stroke-linejoin="round"/>
+        <g transform="translate(0,6)"><rect x="-20" y="-6" width="40" height="18" rx="5" fill="#fffdf8"/><rect x="-20" y="-6" width="40" height="6" rx="3" fill="#ff8fa8"/><rect x="-2" y="-20" width="4" height="14" fill="#8fd0ff"/><ellipse cx="0" cy="-23" rx="3" ry="5" fill="#ffd27a"/></g></svg><span class="cap">${dd} · день рождения</span>`;
+      bb.setAttribute('aria-label', 'День рождения');
+      bb.addEventListener('click', () => {
+        if (isOpen) { openChapter('bday'); return; }
+        bb.classList.remove('nope'); void bb.offsetWidth; bb.classList.add('nope');
+        gnome(nb.days === 1 ? 'Ещё 1 день! Завтра!' : `Ещё ${days(nb.days)}!`);
+      });
+      x.appendChild(bb);
+    }
+    $('bdaybtn').hidden = true;
     $('status').textContent = statusText(t);
     if (testMode) {
       $('test').hidden = false;
@@ -158,22 +175,31 @@
     set(key, true);
     openChapter('bday');
   }
+  function nextBday() {
+    const p = profile();
+    if (!p || !p.bday) return null;
+    const [y, m, d] = p.bday.split('-').map(Number), now = simDate();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let occ = new Date(now.getFullYear(), m - 1, d);
+    if (occ < today) occ = new Date(now.getFullYear() + 1, m - 1, d);
+    return { occ, age: Math.max(1, Math.min(9, occ.getFullYear() - y)), days: Math.round((occ - today) / 86400000) };
+  }
   function birthdayStory() {
-    const n = childName(), num = ageOn(profile(), simDate());
-    const cars = { bip: { x: 330, face: 'happy', num }, fara: { x: 860, face: 'happy', flip: true }, papa: { x: 1090, face: 'happy', flip: true, scale: .85 } };
-    const deco = { set: 'garage', sky: 'blue', snow: 'light', windows: true, garland: 290, balloons: [[470, 400, '#ff8fa8'], [530, 380, '#8fd0ff'], [690, 390, '#ffd27a'], [745, 410, '#b9a8ff']] };
+    const n = childName(), num = (nextBday() || {}).age || window.BIP_NUM;
+    const deco = { set: 'party', sky: 'party', roadKind: 'parking', stars: false, garland: 330 };
+    const balloons = [[90, 360, '#ff8fa8'], [150, 330, '#8fd0ff'], [1050, 340, '#ffd27a'], [1110, 370, '#b9a8ff'], [1160, 320, '#a8f0c8']];
     return {
       title: 'День рождения', party: 'bday',
       pages: [
         { text: `Сегодня особенный день. ${n ? n + ', сегодня' : 'Сегодня'} твой день рождения! Бип проснулся, посмотрел на свою дверь и ахнул: там была новая цифра — ${num}!`,
-          tip: 'Нажми на шарики',
-          scene: { ...deco, seed: 40, cast: { ...cars, puppy: { x: 640, y: 620, scale: .8 } } } },
+          tip: 'Нажми на шарики — они улетят',
+          scene: { ...deco, seed: 40, balloons, cast: { fara: { x: 250, face: 'happy', scale: 1 }, bip: { x: 600, face: 'surprised', num }, papa: { x: 960, face: 'happy', flip: true, scale: .9 }, puppy: { x: 780, y: 650, scale: .9 } } } },
         { text: 'Мама Капелька испекла торт со свечками, папа Буран надул шарики, а Пончик попробовал поймать один зубами. Бах! Ничего, шариков много.',
           tip: 'Подуй на свечки — нажми на торт',
-          scene: { ...deco, seed: 41, cake: [600, 612, num], cast: { bip: { x: 250, face: 'happy', num }, fara: { x: 960, face: 'happy', flip: true }, puppy: { x: 790, y: 630, scale: .8 } } } },
-        { text: 'Приехали все друзья: Тыковка, Пыхтик и Динь-Дон. — С днём рождения! — загудели они. Би-би! Пых-пых! Динь-дон! Гав!',
-          tip: 'Нажми на всех по очереди',
-          scene: { ...deco, seed: 42, gifts: [[600, 610], [650, 616]], cast: { ryzhik: { x: 170, face: 'happy', scale: .8 }, mayak: { x: 470, face: 'happy', scale: .7 }, kovshik: { x: 860, face: 'happy', scale: .8 }, bip: { x: 1080, face: 'happy', num, flip: true }, puppy: { x: 690, y: 640, scale: .75 } } } },
+          scene: { ...deco, seed: 41, balloons, cake: [600, 640, num], cast: { bip: { x: 260, face: 'happy', num }, fara: { x: 950, face: 'happy', flip: true }, puppy: { x: 790, y: 660, scale: .85 } } } },
+        { text: 'Приехали все друзья: Тыковка, Пыхтик, Динь-Дон и даже снегоуборщик Хрум. Все встали рядышком и загудели: — С днём рождения! Би-би! Пых-пых! Динь-дон! Гав!',
+          tip: 'Открой подарки и нажми на всех',
+          scene: { ...deco, seed: 42, balloons, gifts: [[540, 668], [600, 676], [660, 668]], cast: { ryzhik: { x: 160, y: 560, face: 'happy', scale: .7 }, kovshik: { x: 420, y: 556, face: 'happy', scale: .65 }, mayak: { x: 760, y: 560, face: 'happy', scale: .62 }, hrum: { x: 1060, y: 562, face: 'happy', flip: true, scale: .6 }, fara: { x: 220, face: 'happy', scale: .95 }, bip: { x: 600, y: 640, face: 'happy', num }, papa: { x: 990, face: 'happy', flip: true, scale: .85 }, puppy: { x: 760, y: 690, scale: .8 } } } },
       ],
     };
   }
@@ -309,7 +335,16 @@
           surprised: 'Ого! Глаза как фары!',
         }[e];
       }));
-      $('goodnight').addEventListener('click', () => { set('read:' + chNum, true); Scene.sound.sparkle(); closeChapter(); });
+      $('goodnight').addEventListener('click', () => {
+        set('read:' + chNum, true);
+        const nf = document.createElement('div');
+        nf.className = 'nightfall';
+        nf.innerHTML = '<div class="nf-dark"></div><div class="nf-moon"></div>' + Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 23) % 60}%;animation-delay:${1.2 + (i % 9) * .12}s"></i>`).join('');
+        stage.appendChild(nf);
+        $('panel').classList.add('fadeout');
+        Scene.sound.tone(523, .2, .6, 'sine', .08); Scene.sound.tone(392, .8, .8, 'sine', .07); Scene.sound.tone(330, 1.5, 1.2, 'sine', .06);
+        setTimeout(() => { closeChapter(); nf.remove(); $('panel').classList.remove('fadeout'); }, 3600);
+      });
     }
     text.scrollTop = 0;
     $('prev').disabled = page === 0;

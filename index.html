@@ -344,6 +344,31 @@ footer { margin-top: 30px; text-align: center; font-size: 15px; color: var(--ink
 .hrum.wail .beacon2 { animation: wail .5s ease-in-out 3; }
 .treedark .tl, .treedark circle[fill="url(#gWarm)"] { opacity: 0; }
 .treedark { filter: saturate(.5) brightness(.75); }
+.gift .lid { transition: transform .5s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 0% 100%; }
+.gift.open .lid { transform: translate(-14px,-34px) rotate(-38deg); }
+.gift .toy { transition: opacity .3s, transform .5s cubic-bezier(.3,1.6,.5,1); }
+.gift.open .toy { opacity: 1; transform: translate(0,-70px) scale(1.4); }
+.owl.hoot .owleyes { animation: hoot .8s ease; transform-box: fill-box; transform-origin: center; }
+@keyframes hoot { 40% { transform: scale(1.35); } }
+.mouse .mouseb { transform: translateY(18px); transition: transform .3s; }
+.mouse.peek .mouseb { animation: peek 2s ease; }
+@keyframes peek { 15%, 80% { transform: translateY(0); } }
+.walllamp .lampglow { transition: opacity .4s; }
+.walllamp.off .lampglow { opacity: 0; }
+.confetti { animation: confetti 6s linear infinite; }
+@keyframes confetti { from { transform: translateY(-80px) rotate(0); } to { transform: translateY(560px) rotate(360deg); } }
+.flakeb { animation: bulb 2s ease-in-out infinite; }
+.giraffe { animation: sway 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes sway { 50% { transform: skewX(-3deg); } }
+.nightfall { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+.nightfall .nf-dark { position: absolute; inset: 0; background: radial-gradient(120% 90% at 70% 20%, #1d2a66 0%, #0b1236 70%); opacity: 0; animation: nfdark 1.6s ease forwards; }
+@keyframes nfdark { to { opacity: 1; } }
+.nightfall .nf-moon { position: absolute; right: 16%; top: 70%; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fffaf0, #ffe6c2 70%, #ffd9b0); box-shadow: 0 0 60px 20px rgba(255, 236, 200, .45); opacity: 0; animation: nfmoon 2s cubic-bezier(.2,.8,.3,1) 1s forwards; }
+@keyframes nfmoon { to { top: 14%; opacity: 1; } }
+.nightfall i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; opacity: 0; animation: nfstar 1s ease forwards; }
+@keyframes nfstar { to { opacity: .9; } }
+#panel.fadeout { animation: panelout 1.2s ease forwards; }
+@keyframes panelout { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .flake, .twinkle, .bob, .bulbs, .tl, .door.today, .breathe-ring, .char .body { animation: none !important; } }
 </style>
 </head>

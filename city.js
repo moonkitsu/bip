@@ -3,7 +3,9 @@
 (() => {
   const VW = 1500, VH = 900;
   const K = .38, S = .56, OX = -40, OY = 175;   // косая проекция: v уходит вниз и чуть вправо
-  const P = (u, v, z = 0) => [OX + u + K * v, OY + S * v - z];
+  // лёгкая перспектива: дальние улицы чуть сходятся к горизонту (прямые остаются прямыми)
+  const HZ = 150, CXP = 750, PF = v => 2600 / (3500 - v);
+  const P = (u, v, z = 0) => { const k = PF(v); return [CXP + (OX + u + K * v - CXP) * k, HZ + (OY + S * v - z - HZ) * k]; };
   const f = n => Math.round(n * 10) / 10;
   const pts = a => a.map(([x, y]) => f(x) + ',' + f(y)).join(' ');
   const NIGHT = '#1a2463';
@@ -37,11 +39,11 @@
     let s = '';
     const ROAD = '#a7b1e4', ROADN = '#3d4889', SIDE = '#e3e8fb';
     for (const v of HSTREETS) s += quad(-1600, v - 52, 3200, v + 52, SIDE, '#56619e');
-    for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2600, SIDE, '#56619e');
+    for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2300, SIDE, '#56619e');
     for (const v of HSTREETS) s += quad(-1600, v - 40, 3200, v + 40, ROAD, ROADN);
-    for (const u of VSTREETS) s += quad(u - 40, -60, u + 40, 2600, ROAD, ROADN);
+    for (const u of VSTREETS) s += quad(u - 40, -60, u + 40, 2300, ROAD, ROADN);
     for (const v of HSTREETS) s += `<polyline points="${pts([P(-1600, v), P(3200, v)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/>`;
-    for (const u of VSTREETS) s += `<polyline points="${pts([P(u, -60), P(u, 2600)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="20 22" opacity=".6"/>`;
+    for (const u of VSTREETS) s += `<polyline points="${pts([P(u, -60), P(u, 2300)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="20 22" opacity=".6"/>`;
     // зебры у перекрёстков
     for (const u of VSTREETS) for (const v of HSTREETS) {
       if (u === PLAZA[0] && v === PLAZA[1]) continue;
@@ -113,13 +115,13 @@
     </g>`;
   }
   function sprite(id, u, v, sc, o = {}, flip = false) {
-    const [x, y] = P(u, v);
+    const [x, y] = P(u, v); sc *= PF(v);
     const inner = Scene.CHARS[id]({ x: 0, y: 0, ...o });
     return `<g class="sprite" data-sid="${id}" transform="translate(${f(x)},${f(y)}) scale(${flip ? -sc : sc},${sc})">${inner}</g>`;
   }
   function semyonSprite(u, v) {
     const [x, y] = P(u, v);
-    const sc = .3;
+    const sc = .3 * PF(v);
     return `<g class="sprite" transform="translate(${f(x)},${f(y - 558 * sc)}) scale(${sc})">${Scene.CHARS.semyon({ x: 0, light: 'green', face: 'calm' })}</g>`;
   }
   function bigTree() {
@@ -134,20 +136,20 @@
     }
     // гирлянда-боке вокруг ёлки
     let orbs = '';
-    for (let i = 0; i < 9; i++) orbs += `<circle class="orbit" cx="${f(x + (r() * 2 - 1) * 120)}" cy="${f(y - 60 - r() * 200)}" r="${f(8 + r() * 10)}" fill="${cols[i % cols.length]}" opacity=".35" filter="url(#fBokeh)"/>`;
+    for (let i = 0; i < 9; i++) orbs += `<circle class="orbit" cx="${f(x + (r() * 2 - 1) * 120)}" cy="${f(y - 60 - r() * 200)}" r="${f(8 + r() * 10)}" fill="${cols[i % cols.length]}" opacity=".35" filter="url(#fBokeh)" pointer-events="none"/>`;
     return `<g class="tap" data-id="tree">
-      <circle class="treeglow" cx="${f(x)}" cy="${f(y - 140)}" r="220" fill="url(#gWarm)"/>
+      <circle class="treeglow" cx="${f(x)}" cy="${f(y - 140)}" r="220" fill="url(#gWarm)" pointer-events="none"/>
       <ellipse cx="${f(x)}" cy="${f(y + 4)}" rx="70" ry="18" fill="#7f8fcf" opacity=".35"/>
       <rect x="${f(x - 9)}" y="${f(y - 34)}" width="18" height="34" ${paint('#6a5584')}/>
       ${layer(y - 28, 96, 96)}${layer(y - 96, 76, 88)}${layer(y - 158, 56, 80)}${layer(y - 212, 38, 64)}
       ${orbs}${lights}
-      <g transform="translate(${f(x)},${f(y - 286)})" filter="url(#fGlow)" class="treestar">${Scene.starPath(24, 10, '#ffe58a')}</g>
+      <g transform="translate(${f(x)},${f(y - 286)})" filter="url(#fGlow)" class="treestar" pointer-events="none">${Scene.starPath(24, 10, '#ffe58a')}</g>
     </g>`;
   }
   function pond(cu, cv, ru, rv) {
     const a = [];
     for (let i = 0; i < 40; i++) { const t = i / 40 * Math.PI * 2; a.push(P(cu + Math.cos(t) * ru, cv + Math.sin(t) * rv)); }
-    return `<polygon ${paint('#cfe9ff', '#4f6eb4')} points="${pts(a)}"/><polyline points="${pts([P(cu - ru * .5, cv - 10), P(cu + ru * .2, cv + 14)])}" stroke="#fff" stroke-width="3" opacity=".7" fill="none"/>`;
+    return `<polygon ${paint('#cfe9ff', '#4f6eb4')} points="${pts(a)}"/>`;
   }
   function mound(u, v, r) {
     const [x, y] = P(u, v);
@@ -190,19 +192,20 @@
     return s;
   }
   function facade(u0, u1, v1, h, o) {
-    const [x0, yb] = P(u0, v1);
-    const w = u1 - u0, rows = o.rows ?? Math.max(1, Math.floor((h - 20) / 46)), cols = o.cols ?? Math.max(1, Math.floor((w - 16) / 40));
-    const r = rng(Math.round(u0 * 13 + v1 * 7)), ww = o.ww ?? 18, wh = o.wh ?? 24, step = (w - 16) / cols;
+    const k = PF(v1), w = u1 - u0;
+    const rows = o.rows ?? Math.max(1, Math.floor((h - 20) / 46)), cols = o.cols ?? Math.max(1, Math.floor((w - 16) / 40));
+    const r = rng(Math.round(u0 * 13 + v1 * 7)), ww = (o.ww ?? 18) * k, wh = (o.wh ?? 24) * k, stepU = (w - 16) / cols;
     let s = '';
     for (let c = 0; c < cols; c++) for (let rr = 0; rr < rows; rr++) {
       if (o.door && rr === rows - 1 && c === Math.floor(cols / 2)) continue;
-      s += winSvg(x0 + 8 + c * step + step / 2 - ww / 2, yb - h + 14 + rr * ((h - 20) / rows), ww, wh, o.style || 'rect', r() > .22, o.frame);
+      const [wx, wy] = P(u0 + 8 + c * stepU + stepU / 2, v1, h - 14 - rr * ((h - 20) / rows));
+      s += winSvg(wx - ww / 2, wy, ww, wh, o.style || 'rect', r() > .22, o.frame);
     }
     if (o.door) {
-      const dx = x0 + 8 + Math.floor(cols / 2) * step + step / 2;
-      s += `<path ${paint(o.doorColor || '#7a5fb0')} d="M${f(dx - 11)},${f(yb)} L${f(dx - 11)},${f(yb - 26)} A11,11 0 0 1 ${f(dx + 11)},${f(yb - 26)} L${f(dx + 11)},${f(yb)} Z"/>`;
-      s += `<circle cx="${f(dx)}" cy="${f(yb - 26)}" r="7" fill="none" stroke="#3f9f86" stroke-width="3.5"/><circle cx="${f(dx)}" cy="${f(yb - 20)}" r="2" fill="#ff6b7d"/>`;
-      s += `<circle class="doorlamp" cx="${f(dx + 16)}" cy="${f(yb - 30)}" r="3" fill="#ffe08a"/>`;
+      const [dx, yb] = P(u0 + 8 + Math.floor(cols / 2) * stepU + stepU / 2, v1), d = 11 * k;
+      s += `<path ${paint(o.doorColor || '#7a5fb0')} d="M${f(dx - d)},${f(yb)} L${f(dx - d)},${f(yb - 26 * k)} A${f(d)},${f(d)} 0 0 1 ${f(dx + d)},${f(yb - 26 * k)} L${f(dx + d)},${f(yb)} Z"/>`;
+      s += `<circle cx="${f(dx)}" cy="${f(yb - 26 * k)}" r="${f(7 * k)}" fill="none" stroke="#3f9f86" stroke-width="${f(3.5 * k)}"/><circle cx="${f(dx)}" cy="${f(yb - 20 * k)}" r="${f(2 * k)}" fill="#ff6b7d"/>`;
+      s += `<circle class="doorlamp" cx="${f(dx + 16 * k)}" cy="${f(yb - 30 * k)}" r="${f(3 * k)}" fill="#ffe08a"/>`;
     }
     return s;
   }
@@ -243,14 +246,29 @@
     s += `<polygon ${paint(wall)} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)])}"/>`;
     s += `<polygon ${paint('#f2f5ff', '#7f89c4')} points="${pts([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)])}"/>`;
     s += `<polygon fill="#e3e8fb" points="${pts([P(u0 + 6, v0 + 6, h + 4), P(u1 - 6, v0 + 6, h + 4), P(u1 - 6, v1 - 6, h + 4), P(u0 + 6, v1 - 6, h + 4)])}" opacity=".7"/>`;
-    // витрина
-    const [x0, yb] = P(u0, v1), w = u1 - u0;
-    s += `<rect class="win p" style="--d:#d9e8ff;--n:#ffe09a" x="${f(x0 + 12)}" y="${f(yb - 46)}" width="${f(w - 54)}" height="34" rx="4" stroke="#fffaf2" stroke-width="3"/>`;
-    s += `<path d="M${f(x0 + 30)},${f(yb - 16)} l10,-20 l10,20 Z" fill="#3f8a9f"/><circle cx="${f(x0 + 40)}" cy="${f(yb - 37)}" r="2.5" fill="#ffe58a"/>`;
-    s += `<circle cx="${f(x0 + w - 70)}" cy="${f(yb - 24)}" r="7" fill="#ff8fa8"/><rect x="${f(x0 + w - 62)}" y="${f(yb - 30)}" width="12" height="14" rx="2" fill="#8fd0ff"/>`;
-    s += `<rect ${paint('#7a5fb0')} x="${f(x0 + w - 36)}" y="${f(yb - 40)}" width="22" height="40" rx="5"/>`;
+    // витрина — у каждого магазина своя
+    const k = PF(v1), [x0, yb] = P(u0, v1), [x1] = P(u1, v1), w = x1 - x0;
+    const vx = x0 + 10 * k, vy = yb - 48 * k, vw = w - 52 * k, vh = 36 * k, cy = vy + vh;
+    s += `<rect class="win p" style="--d:#d9e8ff;--n:#ffe09a" x="${f(vx)}" y="${f(vy)}" width="${f(vw)}" height="${f(vh)}" rx="${f(4 * k)}" stroke="#fffaf2" stroke-width="${f(3 * k)}"/>`;
+    const at = t => vx + vw * t, u = k;
+    const show = {
+      'Пекарня': () => `<ellipse cx="${f(at(.22))}" cy="${f(cy - 9 * u)}" rx="${f(14 * u)}" ry="${f(7 * u)}" fill="#e0a060"/><path d="M${f(at(.22) - 10 * u)},${f(cy - 11 * u)} l5,-3 m6,3 l5,-3" stroke="#fff4dc" stroke-width="2"/>
+        <circle cx="${f(at(.5))}" cy="${f(cy - 13 * u)}" r="${f(10 * u)}" fill="none" stroke="#d08a50" stroke-width="${f(5 * u)}"/><path d="M${f(at(.5) - 9 * u)},${f(cy - 4 * u)} L${f(at(.5))},${f(cy - 15 * u)} L${f(at(.5) + 9 * u)},${f(cy - 4 * u)}" fill="none" stroke="#d08a50" stroke-width="${f(5 * u)}"/>
+        <rect x="${f(at(.75) - 10 * u)}" y="${f(cy - 18 * u)}" width="${f(20 * u)}" height="${f(16 * u)}" rx="3" fill="#ffb3c6"/><rect x="${f(at(.75) - 10 * u)}" y="${f(cy - 22 * u)}" width="${f(20 * u)}" height="${f(6 * u)}" rx="3" fill="#fffaf2"/><circle cx="${f(at(.75))}" cy="${f(cy - 25 * u)}" r="${f(3 * u)}" fill="#ff6b7d"/>`,
+      'Игрушки': () => `<circle cx="${f(at(.2))}" cy="${f(cy - 16 * u)}" r="${f(9 * u)}" fill="#c98b65"/><circle cx="${f(at(.2) - 7 * u)}" cy="${f(cy - 24 * u)}" r="${f(4 * u)}" fill="#c98b65"/><circle cx="${f(at(.2) + 7 * u)}" cy="${f(cy - 24 * u)}" r="${f(4 * u)}" fill="#c98b65"/><ellipse cx="${f(at(.2))}" cy="${f(cy - 5 * u)}" rx="${f(10 * u)}" ry="${f(6 * u)}" fill="#c98b65"/>
+        <circle cx="${f(at(.48))}" cy="${f(cy - 10 * u)}" r="${f(10 * u)}" fill="#ff8fa8"/><path d="M${f(at(.48) - 10 * u)},${f(cy - 10 * u)} h${f(20 * u)}" stroke="#fff" stroke-width="${f(3 * u)}"/>
+        <rect x="${f(at(.75) - 14 * u)}" y="${f(cy - 14 * u)}" width="${f(28 * u)}" height="${f(9 * u)}" rx="${f(4 * u)}" fill="#4f86f7"/><circle cx="${f(at(.75) - 8 * u)}" cy="${f(cy - 4 * u)}" r="${f(3.5 * u)}" fill="#2b2f63"/><circle cx="${f(at(.75) + 8 * u)}" cy="${f(cy - 4 * u)}" r="${f(3.5 * u)}" fill="#2b2f63"/>`,
+      'Цветы': () => [.2, .45, .7].map((t, i) => `<path d="M${f(at(t) - 8 * u)},${f(cy - 12 * u)} h${f(16 * u)} l${f(-3 * u)},${f(12 * u)} h${f(-10 * u)} Z" fill="#d9876c"/><line x1="${f(at(t))}" y1="${f(cy - 12 * u)}" x2="${f(at(t))}" y2="${f(cy - 24 * u)}" stroke="#4fb08f" stroke-width="2"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${f(at(t) + Math.cos(a / 57.3) * 5 * u)}" cy="${f(cy - 27 * u + Math.sin(a / 57.3) * 5 * u)}" r="${f(3.5 * u)}" fill="${['#ff6b7d', '#ffd27a', '#b9a8ff'][i]}"/>`).join('')}<circle cx="${f(at(t))}" cy="${f(cy - 27 * u)}" r="${f(2.5 * u)}" fill="#fffbe0"/>`).join(''),
+      'Почта': () => `<rect x="${f(at(.15))}" y="${f(cy - 16 * u)}" width="${f(24 * u)}" height="${f(16 * u)}" fill="#fffaf2" stroke="#8fa0e0"/><path d="M${f(at(.15))},${f(cy - 16 * u)} l${f(12 * u)},${f(9 * u)} l${f(12 * u)},${f(-9 * u)}" fill="none" stroke="#8fa0e0"/>
+        <rect x="${f(at(.45))}" y="${f(cy - 22 * u)}" width="${f(26 * u)}" height="${f(22 * u)}" fill="#d9b48a"/><path d="M${f(at(.45) + 13 * u)},${f(cy - 22 * u)} v${f(22 * u)}" stroke="#a97a55" stroke-width="2"/>
+        <rect x="${f(at(.75) - 5 * u)}" y="${f(cy - 26 * u)}" width="${f(14 * u)}" height="${f(26 * u)}" rx="${f(5 * u)}" fill="#4f86f7"/><rect x="${f(at(.75) - 2 * u)}" y="${f(cy - 20 * u)}" width="${f(8 * u)}" height="${f(2 * u)}" fill="#fff"/>`,
+      'Кафе': () => [.2, .45].map(t => `<path d="M${f(at(t) - 8 * u)},${f(cy - 14 * u)} h${f(16 * u)} l${f(-2 * u)},${f(12 * u)} h${f(-12 * u)} Z" fill="#fffaf2"/><path d="M${f(at(t) + 8 * u)},${f(cy - 11 * u)} q${f(6 * u)},${f(2 * u)} 0,${f(7 * u)}" stroke="#fffaf2" stroke-width="2" fill="none"/><path d="M${f(at(t) - 3 * u)},${f(cy - 18 * u)} q${f(3 * u)},${f(-5 * u)} 0,${f(-9 * u)}" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>`).join('') + `<path d="M${f(at(.75) - 12 * u)},${f(cy - 2 * u)} L${f(at(.75))},${f(cy - 22 * u)} L${f(at(.75) + 12 * u)},${f(cy - 2 * u)} Z" fill="#ffd6a0"/><circle cx="${f(at(.75))}" cy="${f(cy - 22 * u)}" r="${f(3 * u)}" fill="#ff6b7d"/>`,
+      'Тёплый бак': () => `<rect x="${f(at(.2) - 8 * u)}" y="${f(cy - 20 * u)}" width="${f(16 * u)}" height="${f(20 * u)}" rx="${f(4 * u)}" fill="#ff8fa8"/><rect x="${f(at(.5) - 9 * u)}" y="${f(cy - 14 * u)}" width="${f(18 * u)}" height="${f(14 * u)}" rx="2" fill="#3f8a9f"/><path d="M${f(at(.5) - 5 * u)},${f(cy - 18 * u)} q${f(3 * u)},${f(-5 * u)} 0,${f(-9 * u)}" stroke="#fff" stroke-width="2" fill="none"/>`,
+    };
+    s += (show[label] || show['Кафе'])();
+    s += `<rect ${paint('#7a5fb0')} x="${f(x0 + w - 34 * k)}" y="${f(yb - 40 * k)}" width="${f(22 * k)}" height="${f(40 * k)}" rx="${f(5 * k)}"/>`;
     // навес
-    const n = Math.max(4, Math.round(w / 22)), zA = h - 30, zB = h - 48, dv = 26;
+    const n = Math.max(4, Math.round((u1 - u0) / 22)), zA = h - 8, zB = h - 20, dv = 16;
     for (let i = 0; i < n; i++) {
       const a = lerp(u0 - 4, u1 + 4, i / n), b = lerp(u0 - 4, u1 + 4, (i + 1) / n);
       s += `<polygon ${paint(i % 2 ? '#fffaf2' : awning)} points="${pts([P(a, v1, zA), P(b, v1, zA), P(b, v1 + dv, zB), P(a, v1 + dv, zB)])}"/>`;
@@ -291,7 +309,7 @@
   // газоны-кварталы чуть приподняты
   function lawns() {
     const U = [[-1600, 68], [172, 508], [612, 948], [1052, 3200]];
-    const V = [[-60, 248], [352, 568], [672, 888], [992, 1208], [1312, 1528], [1632, 1848], [1952, 2600]];
+    const V = [[-60, 248], [352, 568], [672, 888], [992, 1208], [1312, 1528], [1632, 1848], [1952, 2300]];
     let s = '';
     for (const [v0, v1] of V) for (const [u0, u1] of U) {
       s += `<polygon ${paint('#c3cdf0', '#4a558f')} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, 6), P(u0, v1, 6)])}"/>`;
@@ -320,6 +338,10 @@
     const [x, y] = P(u, v);
     return `<g><path d="M${f(x)},${f(y)} L${f(x + 10)},${f(y - 46)} L${f(x + 16)},${f(y - 46)} L${f(x + 6)},${f(y)} Z" fill="#8fa0e0"/><path d="M${f(x + 13)},${f(y - 44)} Q${f(x + 40)},${f(y - 30)} ${f(x + 60)},${f(y - 4)}" stroke="#ff8fa8" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
   }
+  // спрайты постоянного размера масштабируются по глубине вокруг точки опоры
+  const sk = fn => (u, v, ...rest) => { const [x, y] = P(u, v), k = PF(v); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${fn(u, v, ...rest)}</g>`; };
+  fir = sk(fir); lamp = sk(lamp); tlight = sk(tlight); bench = sk(bench); pump = sk(pump); snowman = sk(snowman); slide = sk(slide); mound = sk(mound); crane = sk(crane); roundTree = sk(roundTree); fence = fence;
+
   // ---------- город ----------
   function buildCity() {
     layers.L = {};
@@ -338,7 +360,7 @@
     add(160, town(1210, 160, 1300, 236, 128, '#c8f0e4', '#d9876c'));
 
     // ряд 1
-    add(400, box(-210, 400, 20, 536, 74, '#ffd9c4', '#7d86d0', { door: 'wide', id: 'garage', doorColor: '#ffe9a8', badge: '4', badgeColor: '#3a5fd6' }));
+    add(400, box(-210, 400, 20, 536, 74, '#ffd9c4', '#7d86d0', { door: 'wide', id: 'garage', doorColor: '#ffe9a8', badge: String(window.BIP_NUM || 4), badgeColor: '#3a5fd6' }));
     add(560, fence(-210, 20, 560, '#fffaf2'));
     add(420, town(190, 420, 290, 500, 160, '#f3c7c9', '#5b6ac0'));
     add(400, gableV(310, 410, 440, 500, 90, 56, '#e3cdf5', '#3f8a9f', { style: 'rect' }));
@@ -347,13 +369,12 @@
     add(450, mound(1100, 450, 40)); add(520, mound(1190, 520, 30));
     add(420, crane(1250, 420));
     add(470, fence(1060, 1300, 470, '#ffb35c'));
-    add(540, roundTree(470, 548, .8));
 
     // ряд 2
     add(700, box(-200, 700, 40, 850, 80, '#c8f0e4', '#ff9fb4', { door: true, id: 'kita', chimney: false }));
     add(860, slide(-150, 870)); add(870, fence(-210, 50, 880, '#ffd27a'));
     add(640, pond(330, 780, 110, 62));
-    add(700, fir(220, 700, 1.1)); add(690, roundTree(430, 700, 1)); add(880, roundTree(470, 880, .9)); add(880, fir(200, 880, .9)); add(760, roundTree(190, 780, .8));
+    add(700, fir(220, 700, 1.1)); add(680, roundTree(300, 680, .9)); add(880, roundTree(470, 880, .9)); add(880, fir(200, 880, .9)); add(760, roundTree(190, 780, .8));
     add(870, bench(380, 870)); add(860, snowman(270, 860));
     add(700, box(690, 712, 940, 856, 110, '#ffb3bc', '#e2566f', { door: 'wide', id: 'firestation', doorColor: '#ffd0d6', badge: '01' }));
     add(720, box(1080, 720, 1300, 800, 20, '#e9edff', '#e9edff', { flat: true, id: 'station' }));
@@ -467,12 +488,12 @@
           ${Scene.face('happy', 0, -4, 0, 10, .7)}</g>
         <g class="moonbody"><circle r="110" fill="url(#gMoonGlow)"/><circle r="38" fill="url(#gMoon)"/><circle cx="-12" cy="-9" r="6" fill="#f4dcc0" opacity=".6"/>${Scene.face('sleepy', 0, -2, 0, 12, .7)}</g>
       </g>
-      <rect x="-1400" y="168" width="${VW + 2800}" height="3000" fill="url(#cityGround)" class="groundrect"/>
-      <rect x="-1400" y="168" width="${VW + 2800}" height="3000" fill="${NIGHT}" class="groundnight"/>
+      <rect x="-1400" y="140" width="${VW + 2800}" height="3200" fill="url(#cityGround)" class="groundrect"/>
+      <rect x="-1400" y="140" width="${VW + 2800}" height="3200" fill="${NIGHT}" class="groundnight"/>
       ${streets()}
       ${lawns()}
       ${plaza()}
-      ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? bigTree() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
+      ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
       <g pointer-events="none">${flakes}</g>
       <g class="fx"></g>
     </svg>`;
@@ -534,8 +555,8 @@
       const right = p.du + K * p.dv >= 0;
       const view = Math.abs(p.du) >= Math.abs(p.dv) ? 'side' : p.dv > 0 ? 'front' : 'back';
       if (view !== c.view) { c.g.dataset.view = view; c.view = view; }
-      const sx = view === 'side' && !right ? -c.scale : c.scale;
-      c.g.setAttribute('transform', `translate(${f(x)},${f(y)}) scale(${sx},${c.scale})`);
+      const scl = c.scale * PF(p.v), sx = view === 'side' && !right ? -scl : scl;
+      c.g.setAttribute('transform', `translate(${f(x)},${f(y)}) scale(${f(sx * 1000) / 1000},${f(scl * 1000) / 1000})`);
       c.g.querySelector('.sideview .char').classList.toggle('beams', night);
       const band = bucketOf(p.v);
       if (band !== c.band) { svg.querySelector(`.C[data-b="${band}"]`).appendChild(c.g); c.band = band; }
@@ -550,7 +571,7 @@
       const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
       for (const c of cars) {
         const p = posAt(c, c.d);
-        const stop = blocked(c, p) || c.pause > t;
+        const stop = !c.go || blocked(c, p);
         if (!stop && !reduce) c.d += c.speed * dt;
         c.g.querySelector('.sideview .char').classList.toggle('driving', !stop && !reduce);
         c.g.classList.toggle('moving', !stop && !reduce);
@@ -602,7 +623,7 @@
       }
       if (NAMES[id]) {
         const car = cars.find(c => c.id === id);
-        if (car) car.pause = performance.now() + 1600;
+        if (car) { car.go = !car.go; bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!'); id === 'papa' ? Scene.sound.bigHonk() : Scene.sound.honk(); return; }
         id === 'mayak' ? Scene.sound.siren() : id === 'puppy' ? Scene.sound.bark() : id === 'fara' ? Scene.sound.bigHonk() : Scene.sound.honk();
         if (id === 'mayak') { t.classList.add('wail'); setTimeout(() => t.classList.remove('wail'), 1600); }
         bubble(p.x, p.y - 30, NAMES[id]); return;

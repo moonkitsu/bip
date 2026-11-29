@@ -20,17 +20,17 @@ window.STORY = {
       },
       {
         text: 'Мама Капелька была круглая, бирюзовая и пахла печеньем. Папа Буран был большой, с санками на крыше, и гудел басом так, что дрожали сосульки: бу-у-у! А Бип был быстрый и любил всё на свете проверять фарой.',
-        tip: 'Нажми на снегирей',
-        ask: 'Сколько снегирей сидит на крыше?',
-        scene: { set: 'garage', sky: 'sunset', seed: 16, windows: true, traffic: true, birds: [[600, 300], [655, 312], [835, 375]],
-          cast: { papa: { x: 960, face: 'happy', flip: true }, fara: { x: 660, face: 'happy', scale: 1.1, flip: true }, bip: { x: 400, face: 'happy', beams: true } } },
+        tip: 'Нажми на лампу',
+        ask: 'Кто здесь самый большой? А кто самый быстрый?',
+        scene: { set: 'room', roadKind: 'none', stars: false, seed: 16,
+          cast: { papa: { x: 1000, face: 'happy', flip: true, scale: .95 }, fara: { x: 690, face: 'happy', scale: 1.05, flip: true }, bip: { x: 330, face: 'happy' } } },
       },
       {
         text: 'Однажды вечером Бип выглянул из гаража и замер. С неба падали белые пушинки — на крышу, на фары, прямо на нос. — Ой, — шепнул Бип. — Оно щекотное! — Это снег, — засмеялась мама. — Первый в этом году.',
-        tip: 'Нажми на небо',
+        tip: 'Нажми на снежинку',
         find: { id: 'puppy', text: 'Где Пончик?' },
         ask: 'А какой снег на ощупь?',
-        scene: { set: 'garage', sky: 'snowy', seed: 5, snow: 'heavy', windows: true, traffic: true,
+        scene: { set: 'garage', sky: 'snowy', seed: 5, snow: 'heavy', windows: true, snowflake: [520, 330],
           cast: { bip: { x: 330, face: 'surprised' }, fara: { x: 690, face: 'happy', flip: true }, puppy: { x: 1020, y: 610, scale: .9 } } },
       },
       {
@@ -38,7 +38,7 @@ window.STORY = {
         tip: 'Зажги фонари',
         find: { id: 'snowman', text: 'Найди снеговика' },
         ask: 'Что бы ты нарисовал колёсами на снегу?',
-        scene: { set: 'town', sky: 'blue', seed: 6, snow: 'light', lamps: [250, 640, 960], lampsOn: false, garland: 300, birds: [[470, 250]],
+        scene: { set: 'town', roadKind: 'field', tracks: 'eight', sky: 'blue', seed: 6, snow: 'light', lamps: [250, 980], lampsOn: false, birds: [[470, 250]],
           cast: { snowman: { x: 1110, y: 548, face: 'happy', nose: true }, bip: { x: 450, face: 'happy' }, ryzhik: { x: 820, face: 'happy', flip: true, scale: .8 }, puppy: { x: 660, y: 548, scale: .8 } } },
       },
       {
@@ -57,31 +57,31 @@ window.STORY = {
     pages: [
       {
         text: 'На следующий вечер Бип, мама и папа поехали к лесу. Ёлки стояли в белых шапках и молчали. Где-то ухнула сова: у-ху! Бип прижался поближе к папе. Но фару не выключил.',
-        tip: 'Нажми на зайчика',
+        tip: 'Нажми на сову',
         find: { id: 'puppy', text: 'Где спрятался Пончик?' },
         ask: 'Кто живёт в зимнем лесу?',
-        scene: { set: 'forest', sky: 'sunset', seed: 8, snow: 'light', bunny: [700, 545], birds: [[150, 360]],
+        scene: { set: 'forest', roadKind: 'path', sky: 'sunset', seed: 8, snow: 'light', owl: [1090, 410], bunny: [860, 545],
           cast: { papa: { x: 160, face: 'calm', beams: true, scale: .9 }, fara: { x: 400, face: 'calm', beams: true }, bip: { x: 640, face: 'scared', beams: true }, puppy: { x: 1000, y: 610, peek: true, scale: .85 } } },
       },
       {
         text: 'Под самой большой ёлкой что-то светилось. В сугробе сидела крошечная звёздочка, вся в снегу, и тихонько всхлипывала. — Я упала с неба… — сказала она. — Я хочу домой…',
         find: { id: 'iskorka', text: 'Найди, где светится огонёк' },
         ask: 'Как ты думаешь, откуда она упала?',
-        scene: { set: 'bigfir', sky: 'blue', seed: 9, snow: 'light', drift: [780, 652], bunny: [1080, 548],
+        scene: { set: 'bigfir', roadKind: 'field', sky: 'blue', seed: 9, snow: 'light', drift: [780, 652], bunny: [1080, 548],
           cast: { bip: { x: 330, face: 'surprised', beams: true }, iskorka: { x: 780, y: 618, face: 'sad', glow: .15 } } },
       },
       {
         text: 'Бип хотел сказать ей что-нибудь доброе, но все слова куда-то разбежались. Тогда он тихонько мигнул фарой: миг-миг.',
         tip: 'Нажми на Бипа — он мигнёт фарой',
         ask: 'А ты умеешь мигать, как Бип?',
-        scene: { set: 'bigfir', sky: 'blue', seed: 10, snow: 'light', drift: [780, 652], tapAction: { bip: 'blink' }, birds: [[870, 330]],
+        scene: { set: 'bigfir', roadKind: 'field', sky: 'dawn', seed: 10, snow: 'light', drift: [780, 652], tapAction: { bip: 'blink' }, birds: [[870, 330]],
           cast: { bip: { x: 450, face: 'calm' }, iskorka: { x: 780, y: 618, face: 'sad', glow: .2 }, puppy: { x: 140, y: 610, peek: true, scale: .8 } } },
       },
       {
         text: 'Звёздочка подняла глаза и мигнула в ответ: миг-миг. И засветилась чуть-чуть ярче. — Меня зовут Сияна, — сказала она. — А ты тёплый. Можно я посижу у тебя на крыше? Бип кивнул колёсами. Так они и поехали домой: машинка, а на крыше звёздочка.',
-        tip: 'Нажми на Сияну',
+        tip: 'Нажми на Сияну — она полетает',
         ask: 'Где на картинке зайчик?',
-        scene: { set: 'bigfir', sky: 'sunset', seed: 11, snow: 'light', tapAction: { bip: 'blink' }, bunny: [1090, 548], birds: [[860, 360], [900, 330]],
+        scene: { set: 'bigfir', roadKind: 'field', sky: 'sunset', seed: 11, snow: 'light', tapAction: { bip: 'blink' }, bunny: [1090, 548], birds: [[860, 360], [900, 330]],
           cast: { papa: { x: 120, face: 'happy', scale: .85 }, fara: { x: 300, face: 'happy', scale: 1 }, bip: { x: 520, face: 'happy', beams: true }, iskorka: { x: 760, y: 560, face: 'happy', glow: .7 }, puppy: { x: 1000, y: 612, scale: .85 } } },
       },
     ],
@@ -101,14 +101,14 @@ window.STORY = {
       },
       {
         text: '— Светик, как мне вернуться на небо? — спросила Сияна и вдруг заревела на весь перекрёсток. Светик зажёг красный. — Сто-о-оп, — сказал он. — Сначала подуем на снежинку. Фу-у-у. Ещё разок. Фу-у-у. Сияна подула, и рёв стал потише.',
-        tip: 'Подуй на снежинку вместе с Сияной',
+        tip: 'Подуй на снежинку — нажми на неё',
         ask: 'Давай подуем: фу-у-у!',
-        breathe: true,
-        scene: { set: 'crossroad', sky: 'blue', seed: 13, snow: 'light', zebra: 760, lamps: [300], lampsOn: true, windows: true, garland: 270,
+        scene: { set: 'crossroad', sky: 'blue', seed: 13, snowflake: [700, 330], snow: 'light', zebra: 760, lamps: [300], lampsOn: true, windows: true, garland: 270,
           cast: { semyon: { x: 900, light: 'red', face: 'calm' }, bip: { x: 520, face: 'scared', beams: true }, iskorka: { x: 535, y: 470, face: 'sad', glow: .3 } } },
       },
       {
         text: 'Светик зажёг жёлтый, подумал и пошевелил усами. — Я знаю, куда ты летела. Далеко-далеко, за лесом и за горами, стоит город Огоньково. Там растёт Большая ёлка — такая высокая, что макушкой достаёт до самого неба. Каждую зиму к ней спускается звёздочка, и весь город светится до Рождества.',
+        tip: 'Нажми на Светика',
         ask: 'Какие огоньки есть у светофора?',
         scene: { set: 'crossroad', sky: 'blue', seed: 14, snow: 'light', zebra: 760, lamps: [300], lampsOn: true, windows: true, garland: 270, birds: [[300, 330]],
           cast: { semyon: { x: 900, light: 'yellow', face: 'happy' }, bip: { x: 520, face: 'calm', beams: true }, iskorka: { x: 535, y: 470, face: 'calm', glow: .5 }, puppy: { x: 1120, y: 610, scale: .8 } } },
@@ -170,31 +170,39 @@ window.STORY = {
       },
       {
         "text": "Папа Буран подумал, погудел и сказал: — Тогда едем все вместе. — Конечно, вместе, — сказала мама. — Без вас мне дома будет скучно. Мама собрала пирожков и термос, папа привязал санки и большой фонарь. Одну рацию взяли с собой, а вторую отдали старому Светику. — Каждый вечер будем щёлкать, — пообещал Бип. — Щёлк-щёлк, чтобы ты знал, что у нас всё хорошо.",
-        "tip": "Нажми на папу — он загудит",
+        "tip": "Нажми на пирожки",
         "scene": {
           "set": "garage",
-          "sky": "sunset",
+          "sky": "dawn",
           "windows": true,
-          "gifts": [
+          "buns": [
             [
-              560,
-              612
+              520,
+              640
+            ],
+            [
+              556,
+              650
+            ],
+            [
+              590,
+              638
             ]
           ],
           "cast": {
             "papa": {
-              "x": 930,
+              "x": 960,
               "face": "happy",
               "flip": true
             },
             "fara": {
-              "x": 660,
+              "x": 720,
               "face": "happy",
               "flip": true,
               "scale": 1.1
             },
             "bip": {
-              "x": 330,
+              "x": 300,
               "face": "happy",
               "beams": true
             }
@@ -291,37 +299,33 @@ window.STORY = {
     "pages": [
       {
         "text": "За городом машины встали длинной-длинной цепочкой. Пробка! Впереди грузовик с ёлками, сзади автобус с бабушками, а дорога не двигается ни капельки.",
-        "ask": "Сколько машинок стоит в пробке?",
+        "tip": "Нажми на автобус",
+        "ask": "Сколько бабушек в автобусе?",
         "scene": {
-          "set": "town",
+          "set": "river",
           "sky": "blue",
           "snow": "light",
-          "traffic": true,
+          "jam": true,
           "cast": {
-            "papa": {
-              "x": 160,
+            "bus": {
+              "x": 170,
               "face": "calm",
-              "scale": 0.9
+              "scale": 0.85
             },
             "bip": {
-              "x": 470,
+              "x": 560,
               "face": "surprised"
             },
             "iskorka": {
-              "x": 485,
+              "x": 575,
               "y": 470,
               "face": "happy",
               "glow": 0.6
             },
-            "ryzhik": {
-              "x": 820,
+            "truck": {
+              "x": 960,
               "face": "calm",
-              "scale": 0.85
-            },
-            "toycar": {
-              "x": 1080,
-              "face": "calm",
-              "scale": 0.6
+              "scale": 0.9
             }
           },
           "seed": 50
@@ -329,32 +333,32 @@ window.STORY = {
       },
       {
         "text": "Бип подождал. Ещё подождал. Мотор у него заворчал: р-р-р! — Ну когда уже?! — загудел он и подпрыгнул на колёсах так, что Сияна чуть не свалилась с крыши.",
-        "tip": "Нажми на Бипа",
+        "tip": "Нажми на Бипа — он рычит",
         "scene": {
-          "set": "town",
+          "set": "river",
           "sky": "blue",
           "snow": "light",
-          "traffic": true,
+          "jam": true,
           "cast": {
-            "papa": {
-              "x": 160,
+            "bus": {
+              "x": 170,
               "face": "calm",
-              "scale": 0.9
+              "scale": 0.85
             },
             "bip": {
-              "x": 470,
+              "x": 560,
               "face": "angry"
             },
             "iskorka": {
-              "x": 485,
+              "x": 575,
               "y": 470,
               "face": "scared",
               "glow": 0.4
             },
-            "ryzhik": {
-              "x": 820,
+            "truck": {
+              "x": 960,
               "face": "calm",
-              "scale": 0.85
+              "scale": 0.9
             }
           },
           "seed": 51
@@ -362,28 +366,32 @@ window.STORY = {
       },
       {
         "text": "— Красный! — пискнула Сияна, совсем как Светик. — Стоп! Дуем на снежинку! Бип фыркнул. Подул. Ещё подул. И сам не заметил, как мотор перестал ворчать.",
-        "tip": "Подуй на снежинку вместе с Бипом",
+        "tip": "Подуй на снежинку — нажми на неё",
         "breathe": true,
         "scene": {
-          "set": "crossroad",
+          "set": "river",
           "sky": "blue",
           "snow": "light",
-          "windows": true,
+          "jam": true,
+          "snowflake": [
+            820,
+            330
+          ],
           "cast": {
             "bip": {
-              "x": 470,
+              "x": 500,
               "face": "calm"
             },
             "iskorka": {
-              "x": 485,
+              "x": 515,
               "y": 470,
               "face": "happy",
               "glow": 0.6
             },
-            "ryzhik": {
-              "x": 820,
+            "truck": {
+              "x": 1050,
               "face": "calm",
-              "scale": 0.85
+              "scale": 0.8
             }
           },
           "seed": 52
@@ -391,33 +399,31 @@ window.STORY = {
       },
       {
         "text": "— Давайте играть! — сказала Тыковка. — Кто найдёт машину с ёлкой на крыше? А бабушку в красной шапке? А бабушку с котом? Бип нашёл всех. А потом пробка поползла, поползла… и поехала.",
-        "ask": "Найди машинку с ёлкой на крыше",
+        "tip": "Нажми на грузовик с ёлками — он поедет",
         "scene": {
-          "set": "town",
-          "sky": "blue",
+          "set": "river",
+          "sky": "sunset",
           "snow": "light",
-          "traffic": true,
-          "garland": 300,
           "cast": {
-            "papa": {
-              "x": 160,
+            "truck": {
+              "x": 980,
               "face": "happy",
-              "scale": 0.9
+              "scale": 0.85
             },
             "bip": {
-              "x": 470,
+              "x": 560,
               "face": "happy"
             },
             "iskorka": {
-              "x": 485,
+              "x": 575,
               "y": 470,
               "face": "happy",
               "glow": 0.6
             },
             "ryzhik": {
-              "x": 820,
+              "x": 200,
               "face": "happy",
-              "scale": 0.85
+              "scale": 0.8
             }
           },
           "seed": 53
@@ -593,23 +599,27 @@ window.STORY = {
           "set": "forest",
           "sky": "snowy",
           "snow": "heavy",
+          "bigdrift": 700,
           "cast": {
             "hrum": {
-              "x": 880,
+              "x": 940,
               "face": "angry",
               "flip": true,
               "scale": 0.9
             },
             "bip": {
-              "x": 330,
+              "x": 300,
               "face": "scared"
             },
             "iskorka": {
-              "x": 345,
+              "x": 315,
               "y": 470,
               "face": "happy",
               "glow": 0.6
             }
+          },
+          "lines": {
+            "hrum": "Хр-р-рум! Не проехать!"
           },
           "seed": 70
         }
@@ -648,31 +658,32 @@ window.STORY = {
       },
       {
         "text": "— Спасибо! — сразу сказал Бип. — Спасибо! Спасибо! — загудели все. Тыковка дала Хруму тёплый пирожок. Пончик лизнул ему ковш. Хрум покраснел, как фонарик.",
-        "tip": "Нажми на Хрума ещё раз",
+        "tip": "Нажми на Хрума",
         "scene": {
           "set": "forest",
           "sky": "sunset",
           "snow": "light",
-          "gifts": [
+          "bigdrift": 640,
+          "buns": [
             [
               700,
-              616
+              600
             ]
           ],
           "cast": {
             "hrum": {
-              "x": 900,
+              "x": 940,
               "face": "surprised",
               "flip": true,
               "scale": 0.9
             },
             "ryzhik": {
-              "x": 480,
+              "x": 420,
               "face": "happy",
               "scale": 0.8
             },
             "bip": {
-              "x": 220,
+              "x": 160,
               "face": "happy"
             },
             "puppy": {
@@ -681,32 +692,39 @@ window.STORY = {
               "scale": 0.8
             }
           },
+          "lines": {
+            "hrum": "Это мне? Спасибо…"
+          },
           "seed": 72
         }
       },
       {
         "text": "— Ну, раз так, — пробурчал он уже совсем не сердито. — Хр-рум, хр-рум! — и снег полетел в стороны белыми фонтанами. А когда дорога стала чистой, Хрум ещё долго махал им ковшом вслед.",
-        "tip": "Нажми на Хрума — он поедет чистить",
+        "tip": "Нажми на Хрума — он раскидает снег",
         "scene": {
           "set": "forest",
           "sky": "sunset",
           "snow": "heavy",
+          "bigdrift": 1050,
           "cast": {
             "hrum": {
-              "x": 880,
+              "x": 760,
               "face": "happy",
               "scale": 0.9
             },
             "bip": {
-              "x": 330,
+              "x": 260,
               "face": "happy"
             },
             "iskorka": {
-              "x": 345,
+              "x": 275,
               "y": 470,
               "face": "happy",
               "glow": 0.6
             }
+          },
+          "lines": {
+            "hrum": "Хр-рум! Хр-рум!"
           },
           "seed": 73
         }
@@ -770,34 +788,30 @@ window.STORY = {
           "id": "iskorka",
           "text": "Где мигает Сияна?"
         },
+        "tip": "Нажми на лампу",
         "scene": {
-          "set": "station",
-          "sky": "night",
-          "moon": [
-            300,
-            235
-          ],
-          "snow": "light",
+          "set": "room",
+          "roadKind": "none",
+          "stars": false,
           "cast": {
             "ryzhik": {
-              "x": 160,
+              "x": 200,
               "face": "happy",
               "scale": 0.8
             },
             "bip": {
-              "x": 460,
-              "face": "calm",
-              "beams": true
+              "x": 500,
+              "face": "calm"
             },
             "iskorka": {
-              "x": 815,
-              "y": 300,
+              "x": 700,
+              "y": 262,
               "face": "happy",
-              "glow": 0.8
+              "glow": 0.7
             },
             "puppy": {
-              "x": 1080,
-              "y": 610,
+              "x": 820,
+              "y": 640,
               "scale": 0.8
             }
           },
@@ -806,27 +820,30 @@ window.STORY = {
       },
       {
         "text": "Мама разливала всем чай, а папа рассказывал, как однажды в детстве застрял в луже с лягушками. Бип смеялся, смеялся… и сам не заметил, как уснул — прямо посреди лягушек.",
+        "tip": "Выключи лампу — пусть Бип спит",
         "scene": {
-          "set": "station",
-          "sky": "night",
-          "moon": [
-            300,
-            235
-          ],
-          "snow": "light",
+          "set": "room",
+          "roadKind": "none",
+          "stars": false,
           "cast": {
             "papa": {
-              "x": 160,
+              "x": 200,
               "face": "happy",
               "scale": 0.85
             },
             "fara": {
-              "x": 450,
-              "face": "sleepy"
+              "x": 520,
+              "face": "happy"
             },
             "bip": {
-              "x": 700,
+              "x": 820,
               "face": "sleepy"
+            },
+            "iskorka": {
+              "x": 700,
+              "y": 262,
+              "face": "sleepy",
+              "glow": 0.5
             }
           },
           "seed": 83
@@ -843,16 +860,18 @@ window.STORY = {
         "tip": "Нажми на Бипа — он помчится",
         "scene": {
           "set": "forest",
-          "sky": "blue",
+          "roadKind": "path",
+          "sky": "dawn",
           "snow": "light",
           "cast": {
             "bip": {
               "x": 700,
-              "face": "happy"
+              "face": "happy",
+              "y": 650
             },
             "iskorka": {
               "x": 715,
-              "y": 470,
+              "y": 488,
               "face": "happy",
               "glow": 0.6
             }
@@ -900,11 +919,18 @@ window.STORY = {
       },
       {
         "text": "Первым примчался Пыхтик: — Пых-пых! Сейчас откопаем! Он раскопал сугроб ковшом, а папа Буран вытянул Бипа тросом — шлёп! Бип выкатился весь белый, как снеговик на колёсах. Все хохотали. И Бип тоже.",
-        "tip": "Нажми на Пыхтика",
+        "tip": "Нажми на Пыхтика — он покопает",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "sunset",
           "snow": "light",
+          "rope": [
+            250,
+            590,
+            380,
+            600
+          ],
           "cast": {
             "kovshik": {
               "x": 860,
@@ -922,6 +948,9 @@ window.STORY = {
               "face": "happy"
             }
           },
+          "lines": {
+            "kovshik": "Пых-пых! Откопали!"
+          },
           "seed": 93
         }
       },
@@ -929,33 +958,38 @@ window.STORY = {
         "text": "Дальше Бип ехал рядом со всеми. Оказалось, так даже веселее: можно болтать.",
         "scene": {
           "set": "forest",
+          "roadKind": "path",
           "sky": "sunset",
           "snow": "light",
           "cast": {
             "papa": {
               "x": 180,
               "face": "happy",
-              "scale": 0.8
+              "scale": 0.8,
+              "y": 660
             },
             "fara": {
               "x": 430,
               "face": "happy",
-              "scale": 0.9
+              "scale": 0.9,
+              "y": 650
             },
             "bip": {
               "x": 680,
-              "face": "happy"
+              "face": "happy",
+              "y": 645
             },
             "iskorka": {
               "x": 695,
-              "y": 470,
+              "y": 483,
               "face": "happy",
               "glow": 0.6
             },
             "ryzhik": {
               "x": 940,
               "face": "happy",
-              "scale": 0.75
+              "scale": 0.75,
+              "y": 650
             }
           },
           "seed": 94
@@ -969,9 +1003,10 @@ window.STORY = {
     "pages": [
       {
         "text": "На лесной поляне стоял снеговик и горько вздыхал. — Ой-ой-ой. Ветер унёс мою морковку. Как же я без носа? Я даже чихнуть не могу!",
-        "tip": "Нажми на снеговика",
+        "tip": "Нажми на снеговика — он ищет нос",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "blue",
           "snow": "light",
           "bunny": [
@@ -1000,6 +1035,7 @@ window.STORY = {
         },
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "blue",
           "snow": "light",
           "bunny": [
@@ -1036,6 +1072,7 @@ window.STORY = {
         "tip": "Нажми на снеговика — он чихнёт",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "sunset",
           "snow": "heavy",
           "cast": {
@@ -1058,6 +1095,7 @@ window.STORY = {
         "text": "Все хохотали. Снеговик хохотал громче всех. — Теперь у меня самый лучший нос в лесу! Полосатый!",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "sunset",
           "snow": "light",
           "bunny": [
@@ -1365,14 +1403,22 @@ window.STORY = {
           "set": "town",
           "sky": "blue",
           "snow": "light",
-          "gifts": [
+          "buns": [
             [
-              880,
-              640
+              620,
+              650
+            ],
+            [
+              900,
+              664
             ],
             [
               960,
-              646
+              650
+            ],
+            [
+              1030,
+              668
             ]
           ],
           "cast": {
@@ -1392,18 +1438,23 @@ window.STORY = {
       },
       {
         "text": "Но он не уехал. Он подъехал к Тыковке и стал собирать пирожки. Один, второй, пятый. Последний пирожок нашёл Пончик — и, кажется, немножко надкусил.",
-        "find": {
-          "id": "puppy",
-          "text": "Кто нашёл последний пирожок?"
-        },
+        "tip": "Собери пирожки — нажми на каждый",
         "scene": {
           "set": "town",
           "sky": "blue",
           "snow": "light",
-          "gifts": [
+          "buns": [
             [
               600,
-              630
+              650
+            ],
+            [
+              960,
+              660
+            ],
+            [
+              1020,
+              646
             ]
           ],
           "cast": {
@@ -1468,6 +1519,7 @@ window.STORY = {
         "text": "Поднялась метель. Снег летел со всех сторон, ветер свистел: у-у-у! Дорогу совсем замело, и никто уже не понимал, куда ехать.",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "snowy",
           "snow": "heavy",
           "cast": {
@@ -1520,9 +1572,10 @@ window.STORY = {
       },
       {
         "text": "Тогда Бип закричал сквозь ветер: — А помните, как снеговик чихнул?! Тыковка прыснула. — А как Динь-Дон мигал по-бипьи! — А как Бип был снеговиком на колёсах! С каждой смешинкой Сияна светилась ярче.",
-        "tip": "Нажми на Сияну",
+        "tip": "Нажимай на Сияну — она будет светить ярче",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "night",
           "snow": "heavy",
           "cast": {
@@ -1535,7 +1588,7 @@ window.STORY = {
               "x": 465,
               "y": 470,
               "face": "happy",
-              "glow": 0.5
+              "glow": 0.2
             },
             "ryzhik": {
               "x": 800,
@@ -1664,28 +1717,32 @@ window.STORY = {
       },
       {
         "text": "— Мама, пойдём отсюда ненадолго, — сказал Бип. Мама кивнула. За ярмаркой стоял маленький сарайчик с сеном. Там было тихо-тихо. Только снег шуршал по крыше, а в сене кто-то шуршал в ответ. Это была мышка.",
+        "tip": "Кто шуршит в сене? Нажми на мышку",
+        "find": {
+          "id": "mouse",
+          "text": "Найди мышку"
+        },
         "scene": {
-          "set": "garage",
-          "sky": "night",
-          "moon": [
-            860,
-            235
+          "set": "barn",
+          "roadKind": "none",
+          "stars": false,
+          "mouse": [
+            660,
+            610
           ],
-          "snow": "light",
-          "windows": true,
           "cast": {
             "fara": {
-              "x": 800,
+              "x": 950,
               "face": "calm",
               "flip": true
             },
             "bip": {
-              "x": 450,
+              "x": 420,
               "face": "calm"
             },
             "puppy": {
-              "x": 610,
-              "y": 630,
+              "x": 560,
+              "y": 640,
               "scale": 0.8
             }
           },
@@ -1723,22 +1780,23 @@ window.STORY = {
     "pages": [
       {
         "text": "На ночь друзья остановились в чужом гараже. Там пахло по-другому. Лампа гудела по-другому. А тень от вешалки на стене была похожа на жирафа.",
+        "find": {
+          "id": "walllamp",
+          "text": "Найди лампу"
+        },
         "scene": {
-          "set": "garage",
-          "sky": "night",
-          "moon": [
-            880,
-            235
-          ],
-          "windows": false,
+          "set": "room",
+          "roadKind": "none",
+          "stars": false,
+          "giraffe": true,
           "cast": {
             "fara": {
-              "x": 860,
+              "x": 960,
               "face": "sleepy",
               "flip": true
             },
             "bip": {
-              "x": 450,
+              "x": 300,
               "face": "scared"
             }
           },
@@ -1747,17 +1805,15 @@ window.STORY = {
       },
       {
         "text": "Бип ворочался с колеса на колесо и не мог уснуть. — Хочу домой, — прошептал он. — В наш гараж.",
+        "tip": "Нажми на лампу",
         "scene": {
-          "set": "garage",
-          "sky": "night",
-          "moon": [
-            880,
-            235
-          ],
-          "windows": false,
+          "set": "room",
+          "roadKind": "none",
+          "stars": false,
+          "giraffe": true,
           "cast": {
             "bip": {
-              "x": 450,
+              "x": 300,
               "face": "sad"
             }
           },
@@ -1767,21 +1823,18 @@ window.STORY = {
       {
         "text": "Бип взял рацию. Щёлк-щёлк. — Бип, это ты? — раздался скрипучий голос Светика. — А у нас тоже снег идёт. Ваш гараж стоит, ждёт. Тебе привет от фонаря у ворот.",
         "scene": {
-          "set": "garage",
-          "sky": "night",
-          "moon": [
-            880,
-            235
-          ],
-          "windows": true,
+          "set": "room",
+          "roadKind": "none",
+          "stars": false,
+          "giraffe": true,
           "cast": {
             "bip": {
-              "x": 450,
+              "x": 300,
               "face": "surprised"
             },
             "puppy": {
-              "x": 700,
-              "y": 630,
+              "x": 500,
+              "y": 640,
               "scale": 0.8
             }
           },
@@ -1790,22 +1843,20 @@ window.STORY = {
       },
       {
         "text": "Мама подъехала поближе, бампер к бамперу, и тихонько сказала, как дома: — Фары гаснут… Мотор тише… Колёса спят… Бип повторял за ней шёпотом. А жираф на стене опять стал просто вешалкой.",
+        "ask": "На что похожа тень на стене?",
         "scene": {
-          "set": "garage",
-          "sky": "night",
-          "moon": [
-            880,
-            235
-          ],
-          "windows": true,
+          "set": "room",
+          "roadKind": "none",
+          "stars": false,
+          "giraffe": false,
           "cast": {
             "fara": {
-              "x": 720,
+              "x": 560,
               "face": "sleepy",
               "flip": true
             },
             "bip": {
-              "x": 430,
+              "x": 300,
               "face": "sleepy"
             }
           },
@@ -1822,6 +1873,7 @@ window.STORY = {
         "text": "Ночью Сияна разбудила всех: — Смотрите! Скорее! По небу текли зелёные, розовые, фиолетовые ленты. Они переливались и танцевали.",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "night",
           "aurora": true,
           "snow": "light",
@@ -1845,6 +1897,7 @@ window.STORY = {
         "ask": "Какие цвета ты видишь в небе?",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "night",
           "aurora": true,
           "cast": {
@@ -1870,6 +1923,7 @@ window.STORY = {
         "text": "— Это моя семья, — тихо сказала Сияна. — Они танцуют, потому что знают: я скоро вернусь.",
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "night",
           "aurora": true,
           "cast": {
@@ -1895,6 +1949,7 @@ window.STORY = {
         },
         "scene": {
           "set": "forest",
+          "roadKind": "field",
           "sky": "night",
           "aurora": true,
           "snow": "light",
@@ -1933,6 +1988,7 @@ window.STORY = {
         "tip": "Нажми на Деда Мороза",
         "scene": {
           "set": "forest",
+          "roadKind": "path",
           "sky": "blue",
           "snow": "light",
           "bigdrift": 940,
@@ -2094,9 +2150,14 @@ window.STORY = {
       },
       {
         "text": "Машинка перестала плакать и мигнула в ответ — совсем маленькой фарой: миг. Сияна осветила снег, и Пончик нашёл следы от полозьев. — Это сани Деда Мороза! Мы отвезём тебя к нему.",
-        "tip": "Нажми на маленькую машинку",
+        "find": {
+          "id": "puppy",
+          "text": "Кто нашёл следы саней?"
+        },
         "scene": {
           "set": "forest",
+          "roadKind": "field",
+          "tracks": "sled",
           "sky": "blue",
           "snow": "light",
           "cast": {
@@ -2106,18 +2167,18 @@ window.STORY = {
               "scale": 0.42
             },
             "bip": {
-              "x": 470,
+              "x": 420,
               "face": "happy"
             },
             "iskorka": {
-              "x": 485,
+              "x": 435,
               "y": 470,
               "face": "happy",
               "glow": 0.9
             },
             "puppy": {
-              "x": 960,
-              "y": 620,
+              "x": 980,
+              "y": 630,
               "scale": 0.8
             }
           },
@@ -2210,6 +2271,7 @@ window.STORY = {
         "scene": {
           "set": "lake",
           "roadKind": "ice",
+          "tracks": "loops",
           "sky": "sunset",
           "snow": "light",
           "cast": {
@@ -2741,6 +2803,7 @@ window.STORY = {
       },
       {
         "text": "Динь-Дон приставил свою длинную лестницу к самой макушке ёлки. — Сияна поедет наверх только с тобой, — сказал папа Бипу. Бип посмотрел вверх. Высоко! Но он вспомнил ледяной мост: до первого фонарика, до второго…",
+        "ask": "Сколько ступенек у лестницы?",
         "scene": {
           "set": "square",
           "sky": "night",
@@ -2758,9 +2821,15 @@ window.STORY = {
             false
           ],
           "treeDark": true,
+          "ladder": [
+            880,
+            520,
+            650,
+            340
+          ],
           "cast": {
             "mayak": {
-              "x": 900,
+              "x": 940,
               "face": "brave",
               "flip": true,
               "scale": 0.85
@@ -2786,7 +2855,7 @@ window.STORY = {
       },
       {
         "text": "Ступенька. Ещё ступенька. Ещё. Внизу все затаили дыхание. И вот — макушка! Сияна поднялась на самый верх… и вспыхнула! Ёлка засверкала тысячей огней, и весь город засиял разом.",
-        "tip": "Нажми на ёлку",
+        "tip": "Нажми на ёлку — пусть мигает",
         "scene": {
           "set": "square",
           "sky": "night",
@@ -2804,17 +2873,24 @@ window.STORY = {
             true
           ],
           "treeDark": false,
+          "ladder": [
+            880,
+            520,
+            650,
+            340
+          ],
           "cast": {
-            "bip": {
-              "x": 330,
-              "face": "surprised",
-              "beams": true
-            },
             "mayak": {
-              "x": 900,
+              "x": 940,
               "face": "happy",
               "flip": true,
               "scale": 0.85
+            },
+            "bip": {
+              "x": 690,
+              "face": "surprised",
+              "y": 380,
+              "scale": 0.42
             }
           },
           "seed": 242
