@@ -213,12 +213,13 @@
     if (view === 'city') { city && city.start(); } else { city && city.stop(); }
     if (view === 'calendar') render();
   }
-  city = City.mount($('citybox'), {
+  BipGallery.mountDefs(document.body);
+  city = BipGallery.mountCity($('citybox'), {
     onTree: () => show('calendar'),
     onNight: night => {
       $('city-light').textContent = night ? 'Включить день' : 'Включить ночь';
     },
-  });
+  }, Scene.sound);
   $('calendarArt').innerHTML = StoryArt.calendarBackdrop();
   $('city-light').addEventListener('click', () => { city.toggleNight(); Scene.sound.sparkle(); });
   $('city-stars').addEventListener('click', () => { Scene.sound.sparkle(); show('calendar'); });
@@ -314,6 +315,8 @@
       id, bedtime ? { ...actor, face: 'sleepy', beams: false } : { ...actor },
     ]));
     const cfg = { ...props, cast };
+    cfg.plate = BipGallery.page(chNum, index, cfg);
+    if (bedtime && cfg.plate) cfg.plate.face = 'sleepy';
     if (bedtime) Object.assign(cfg, { sky: 'night', snow: 'light', falling: false, moon: props.moon || [1010, 110] });
     if (chNum === 24) {
       if (props.ladder) cfg.ladder = [875, 542, 625, 184];
@@ -333,8 +336,8 @@
     const index = Math.min(page, ch.pages.length - 1);
     const pg = ch.pages[index];
     const cfg = chapterScene(pg, index, last && !ch.party);
-    if (!last) cfg.search = window.StoryArt.search(chNum, cfg);
-    const find = last ? null : (pg.find || cfg.search);
+    if (!last && !cfg.plate) cfg.search = window.StoryArt.search(chNum, cfg);
+    const find = last ? null : (pg.find || cfg.plate?.find || cfg.search);
     currentPage = find ? { find } : null;
     if (scene) scene.setScene(cfg, { step: page, night: last && !ch.party });
     else scene = Scene.mount(box, cfg, { chapter: chNum, onTap: id => onTap(id, currentPage) });

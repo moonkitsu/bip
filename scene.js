@@ -682,6 +682,7 @@
   const localRefs = markup => markup.replace(/(id="|url\(#)([gf][A-Z]\w*)/g, '$1reader-$2');
 
   function layers(cfg, chapter) {
+    if (cfg.plate) return { sky:'', scenery:BipGallery.reader(cfg.plate), street:'', objects:'', weather:'', search:'' };
     const cast = cfg.cast || {};
     const setting = (SETS[cfg.set || 'town'] || SETS.town);
     const background = window.StoryArt?.backdrop(chapter, cfg);
@@ -755,7 +756,10 @@
     }
     function nodeFor(id, o) {
       const tmp = document.createElementNS(svgNS, 'g');
-      tmp.innerHTML = localRefs(CHARS[id](o));
+      const illustration = BipGallery.actor(id, o);
+      const sprite = illustration === null ? CHARS[id](o) :
+        wrap(id, id === 'fara' ? { scale:1.28, ...o } : o, illustration);
+      tmp.innerHTML = localRefs(sprite);
       return tmp.firstElementChild;
     }
     function updateCast(next, animate) {
@@ -809,13 +813,16 @@
         if (animate && name === 'scenery') fade(container[name], oldSetting === next.set ? .78 : .43, 340);
       }
       fx.replaceChildren();
-      updateCast(cfg.cast || {}, animate);
+      updateCast(cfg.plate ? {} : cfg.cast || {}, animate);
       nightLayer.innerHTML = night ? localRefs(`<rect width="${W}" height="${H}" fill="#142743" opacity=".28"/>${cfg.moon ? '' : moon(1020,110)}`) : '';
       if (night && animate) fade(nightLayer, 0, 650);
       if (cfg.falling) later(() => shootingStar(...(cfg.fallTo || [])), 650);
       if (hooks.chapter === 24 && animate && step === 2 && !played.has('tree')) {
         played.add('tree');
-        const tree = svg.querySelector('.bigtree');
+        const tree = svg.querySelector('.bigtree, [data-gallery="tree"]');
+        if (cfg.plate && tree && !reduce) {
+          tree.animate([{filter:'brightness(.68)'},{filter:'brightness(1.16)',offset:.62},{filter:'brightness(1)'}],{duration:860,easing:'ease-out'});
+        }
         if (tree && !reduce) {
           tree.classList.add('tree-lighting');
           [...tree.querySelectorAll('.tl')].sort((a,b)=> +a.getAttribute('cy')- +b.getAttribute('cy'))
@@ -881,13 +888,17 @@
     }
     function semyonLight() { return svg.querySelector('.semyon')?.dataset.light; }
     function setFace(id, expr) {
+      if (cfg.plate && id === 'bip') {
+        cfg.plate.face = expr;
+        const markup = BipGallery.reader(cfg.plate);
+        container.scenery.innerHTML = markup;
+        prior.set('scenery', markup);
+        return;
+      }
       const node = svg.querySelector('.char.' + id + ' .face');
       if (!node) return;
-      const o = { ...(cfg.cast[id] || {}), face: expr };
-      const tmp = document.createElement('div');
-      tmp.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${CHARS[id](o)}</svg>`;
-      const fresh = tmp.querySelector('.face');
-      if (fresh) node.replaceWith(fresh);
+      const next = nodeFor(id, { ...(cfg.cast[id] || {}), face: expr }).querySelector('.face');
+      if (next) node.replaceWith(next);
     }
     function wiggle(node) {
       node.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }],
@@ -923,6 +934,13 @@
     }
 
     svg.addEventListener('click', evt => {
+      const painted = evt.target.closest('[data-gallery]');
+      if (cfg.plate && painted) {
+        const point = toSvg(evt);
+        hooks.onTap?.(painted.dataset.gallery);
+        BipGallery.interact(painted, {sound, sparkle, bubble, x:point.x, y:point.y, reduced:reduce, plate:cfg.plate});
+        return;
+      }
       const t = evt.target.closest('.tap');
       if (!t) return;
       const id = t.dataset.id;
