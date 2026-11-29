@@ -225,6 +225,10 @@
   $('city-stars').addEventListener('click', () => { Scene.sound.sparkle(); show('calendar'); });
 
   // ---------- для кого сказка ----------
+  const ageButtons = $('pages').querySelectorAll('button');
+  function selectAge(age) {
+    ageButtons.forEach(button => button.setAttribute('aria-pressed', String(+button.dataset.age === age)));
+  }
   function openProfile(first) {
     const p = profile() || {};
     $('pname').value = p.name || '';
@@ -232,16 +236,14 @@
     $('pall').checked = !!p.allOpen;
     $('pkicker').textContent = first ? 'Перед первой сказкой' : 'Настройки';
     $('pskip').textContent = first ? 'Пропустить' : 'Отмена';
-    document.querySelectorAll('#pages button').forEach(b => b.classList.toggle('on', +b.dataset.age === (p.age || 4)));
+    selectAge(p.age || 4);
     $('profile').classList.add('show');
   }
-  document.querySelectorAll('#pages button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#pages button').forEach(x => x.classList.toggle('on', x === b));
-  }));
+  ageButtons.forEach(button => button.addEventListener('click', () => selectAge(+button.dataset.age)));
   $('psave').addEventListener('click', () => {
     const name = $('pname').value.trim().slice(0, 30);
     const bday = /^\d{4}-\d{2}-\d{2}$/.test($('pbday').value) ? $('pbday').value : '';
-    let age = +(document.querySelector('#pages button.on') || {}).dataset?.age || 4;
+    let age = Number($('pages').querySelector('[aria-pressed="true"]')?.dataset.age) || 4;
     if (bday) age = ageOn({ bday }, new Date());
     const allOpen = $('pall').checked;
     try { localStorage.setItem(PROFILE, JSON.stringify({ name, age, bday, allOpen })); } catch { /* приватный режим */ }
@@ -255,8 +257,7 @@
   $('settings').addEventListener('click', () => openProfile(false));
   $('pbday').addEventListener('change', () => {
     if (!$('pbday').value) return;
-    const a = ageOn({ bday: $('pbday').value }, new Date());
-    document.querySelectorAll('#pages button').forEach(x => x.classList.toggle('on', +x.dataset.age === a));
+    selectAge(ageOn({ bday: $('pbday').value }, new Date()));
   });
   if (!prof) openProfile(true);
   else setTimeout(maybeBirthday, 600);

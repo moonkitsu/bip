@@ -108,8 +108,9 @@ button { font: inherit; color: inherit; }
 .plabel { font-size: 16px; color: rgba(253,248,243,.75); margin: 14px 0 8px; }
 #pname, #pbday { width: 100%; min-height: 52px; -webkit-appearance: none; appearance: none; border: 0; border-radius: 16px; padding: 14px 16px; font: inherit; font-size: 22px; color: #22305f; background: #fffdf8; -webkit-user-select: text; user-select: text; }
 .ages { display: flex; flex-wrap: wrap; gap: 10px; }
-.ages button { width: 52px; height: 52px; border: 0; border-radius: 50%; font-size: 22px; font-weight: 800; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
-.ages button.on { background: linear-gradient(180deg, #8ec5ff, #3a5fd6); box-shadow: 0 0 18px rgba(140, 190, 255, .7); }
+.ages .goodnight { width: 52px; height: 52px; margin: 0; padding: 0; }
+.ages .goodnight[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #453867, 0 0 0 1px #fff0d2; }
+.ages .goodnight:focus-visible { outline: 2px solid #fff0d2; outline-offset: 3px; }
 .ptoggle { display: flex; gap: 14px; align-items: center; margin-top: 18px; font-size: 17px; cursor: pointer; }
 .ptoggle small { font-size: 13px; color: rgba(253,248,243,.6); }
 .ptoggle input { position: absolute; opacity: 0; pointer-events: none; }
@@ -420,11 +421,20 @@ button { font: inherit; color: inherit; }
     <div class="kicker" id="pkicker">Перед первой сказкой</div>
     <h2 id="ptitle">Для кого эта сказка?</h2>
     <label class="plabel" for="pname">Имя ребёнка — оно прозвучит в вечернем пожелании</label>
-    <input id="pname" type="text" autocomplete="off" autocapitalize="words" maxlength="30" placeholder="Например, Саша">
+    <input id="pname" type="text" autocomplete="off" autocapitalize="words" maxlength="30" placeholder="Саша">
     <label class="plabel" for="pbday">День рождения — в этот день откроется праздничная страничка, а цифра на двери у Бипа сама станет на один больше</label>
     <input id="pbday" type="date">
-    <div class="plabel">Сколько лет сейчас? Эта цифра будет на двери у Бипа</div>
-    <div class="ages" id="pages"><button data-age="2">2</button><button data-age="3">3</button><button data-age="4">4</button><button data-age="5">5</button><button data-age="6">6</button><button data-age="7">7</button><button data-age="8">8</button><button data-age="9">9</button></div>
+    <div class="plabel" id="age-label">Сколько лет сейчас? Эта цифра будет на двери у Бипа</div>
+    <div class="ages" id="pages" role="group" aria-labelledby="age-label">
+      <button type="button" class="goodnight" data-age="2" aria-pressed="false">2</button>
+      <button type="button" class="goodnight" data-age="3" aria-pressed="false">3</button>
+      <button type="button" class="goodnight" data-age="4" aria-pressed="false">4</button>
+      <button type="button" class="goodnight" data-age="5" aria-pressed="false">5</button>
+      <button type="button" class="goodnight" data-age="6" aria-pressed="false">6</button>
+      <button type="button" class="goodnight" data-age="7" aria-pressed="false">7</button>
+      <button type="button" class="goodnight" data-age="8" aria-pressed="false">8</button>
+      <button type="button" class="goodnight" data-age="9" aria-pressed="false">9</button>
+    </div>
     <label class="ptoggle"><input type="checkbox" id="pall"><span class="sw"></span><span>Открыть все сказки сразу<br><small>Чтобы посмотреть заранее. Выключено — каждая сказка открывается в свой день.</small></span></label>
     <p class="pnote">Имя хранится только на этом устройстве. Его никто не видит и никуда не отправляется.</p>
     <div class="prow"><button class="pill" id="pskip">Пропустить</button><button class="goodnight" id="psave">Готово</button></div>
