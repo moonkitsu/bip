@@ -4,9 +4,55 @@
   const W = 1200, H = 700, ROAD = 560, BASE = 632;
   const INK = '#22305f';
 
-  // ---------- звук (WebAudio, без файлов) ----------
+  // ---------- звук (короткие живые эффекты Mixkit + мягкий WebAudio fallback) ----------
   let ac, volume, noiseBuffer, muted = false, unlocked = false;
   const lastSound = new Map();
+  const sampleFiles = {
+    hornSmall: 'sounds/horn-small.mp3', hornClassic: 'sounds/horn-classic.mp3',
+    hornDouble: 'sounds/horn-double.mp3', hornTruck: 'sounds/horn-truck.mp3',
+    star: 'sounds/star.mp3', sparkle: 'sounds/sparkle.mp3', crunch: 'sounds/crunch.mp3',
+    dog: 'sounds/dog.mp3', birdMelodic: 'sounds/bird-melodic.mp3', birdDouble: 'sounds/bird-double.mp3',
+    mouse: 'sounds/mouse.mp3', pageForward: 'sounds/page-forward.mp3', pageBack: 'sounds/page-back.mp3',
+    click: 'sounds/click.mp3', whoosh: 'sounds/whoosh.mp3', paper: 'sounds/paper.mp3',
+  };
+  const sampleBuffers = new Map(), sampleFetches = new Map(), sampleDecodes = new Map();
+  let birdTurn = 0;
+
+  function requestSample(name) {
+    if (!sampleFiles[name]) return Promise.resolve(null);
+    if (!sampleFetches.has(name)) {
+      const job = fetch(sampleFiles[name])
+        .then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error(`sound ${response.status}`)))
+        .catch(() => { sampleFetches.delete(name); return null; });
+      sampleFetches.set(name, job);
+    }
+    return sampleFetches.get(name);
+  }
+  function decodeSample(name) {
+    if (!ac || sampleBuffers.has(name)) return Promise.resolve(sampleBuffers.get(name));
+    if (!sampleDecodes.has(name)) {
+      const job = requestSample(name).then(data => data ? ac.decodeAudioData(data.slice(0)) : null)
+        .then(buffer => { if (buffer) sampleBuffers.set(name, buffer); return buffer; })
+        .catch(() => { sampleDecodes.delete(name); return null; });
+      sampleDecodes.set(name, job);
+    }
+    return sampleDecodes.get(name);
+  }
+  function playSample(name, { level = .28, rate = 1, delay = 0 } = {}) {
+    if (muted || !ac || !volume) return false;
+    const buffer = sampleBuffers.get(name);
+    if (!buffer) { decodeSample(name); return false; }
+    const source = ac.createBufferSource(), gain = ac.createGain();
+    const start = ac.currentTime + delay;
+    source.buffer = buffer;
+    source.playbackRate.setValueAtTime(rate, start);
+    gain.gain.setValueAtTime(level, start);
+    source.connect(gain).connect(volume);
+    source.onended = () => { source.disconnect(); gain.disconnect(); };
+    source.start(start);
+    return true;
+  }
+  Object.keys(sampleFiles).forEach(requestSample);
   // iPad/iPhone: без этого WebAudio молчит в беззвучном режиме и до первого «настоящего» касания.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
   function unlockAudio() {
@@ -26,6 +72,7 @@
       if (ac.state !== 'running') ac.resume().catch(() => {});
       const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource();
       src.buffer = b; src.connect(volume); src.start(0);
+      Object.keys(sampleFiles).forEach(decodeSample);
       unlocked = true;
     } catch { }
   }
@@ -73,6 +120,11 @@
     ryzhik: [494, 587, .26], toycar: [554, 659, .24], bus: [262, 220, .34],
     truck: [220, 165, .35], hrum: [233, 175, .33], kovshik: [294, 196, .30],
   };
+  const hornSamples = {
+    bip: ['hornSmall', 1.04, .30], fara: ['hornClassic', .97, .27], papa: ['hornTruck', .88, .26],
+    ryzhik: ['hornSmall', 1.14, .27], toycar: ['hornSmall', 1.28, .22], bus: ['hornClassic', .84, .30],
+    truck: ['hornTruck', .94, .29], hrum: ['hornDouble', .86, .27], kovshik: ['hornDouble', .98, .26],
+  };
   const starTunes = [[523, 659, 784], [587, 740, 880], [494, 622, 740]];
   const flakeNotes = [440, 494, 523, 587, 659, 698, 784];
   const feelTunes = { happy: [523, 659, 784], sad: [523, 440], scared: [494, 415, 466], angry: [294, 247], surprised: [440, 740, 880] };
@@ -102,21 +154,53 @@
         this.tone(pitch * 2, delay, .12, 'sine', .022);
       });
     },
-    chapter(day = 0) { if (ready('chapter', .22)) this.chime(starTunes[day % starTunes.length]); },
-    locked() { if (ready('chapter', .22)) this.chime([440, 349], .095, .075); },
-    sparkle() { if (ready('sparkle')) this.chime([659, 784, 988, 1319], .06, .075); },
-    found() { if (ready('found', .22)) this.chime([523, 784, 1047], .10, .105); },
-    dayNight(night) { if (ready('dayNight', .22)) this.chime(night ? [587, 440, 349] : [392, 523, 659], .095, .085); },
-    feel(emotion) { if (ready('feel', .22)) this.chime(feelTunes[emotion], .085, .085); },
-    ping() { if (ready('ping')) this.chime([698, 932], .065, .085); },
-    page(back) { if (ready('page')) this.tone(back ? 415 : 523, 0, .11, 'sine', .07, back ? 330 : 622); },
-    click() { if (ready('click')) this.tone(392, 0, .085, 'triangle', .075, 311); },
+    chapter(day = 0) {
+      if (!ready('chapter', .22)) return;
+      if (!playSample('star', { level: .20, rate: [.96, 1, 1.05][day % 3] })) this.chime(starTunes[day % starTunes.length]);
+    },
+    locked() {
+      if (!ready('chapter', .22)) return;
+      if (!playSample('pageBack', { level: .15, rate: .88 })) this.chime([440, 349], .095, .075);
+    },
+    sparkle() {
+      if (!ready('sparkle')) return;
+      if (!playSample('sparkle', { level: .16, rate: 1.06 })) this.chime([659, 784, 988, 1319], .06, .075);
+    },
+    found() {
+      if (!ready('found', .22)) return;
+      if (playSample('star', { level: .22, rate: 1.05 })) playSample('sparkle', { level: .10, rate: 1.12, delay: .18 });
+      else this.chime([523, 784, 1047], .10, .105);
+    },
+    dayNight(night) {
+      if (!ready('dayNight', .22)) return;
+      if (!playSample('star', { level: .14, rate: night ? .80 : 1.12 })) this.chime(night ? [587, 440, 349] : [392, 523, 659], .095, .085);
+    },
+    feel(emotion) {
+      if (!ready('feel', .22)) return;
+      const rate = { happy: 1.12, sad: .78, scared: .91, angry: .70, surprised: 1.22 }[emotion] || 1;
+      if (!playSample(emotion === 'happy' || emotion === 'surprised' ? 'sparkle' : 'star', { level: .13, rate })) this.chime(feelTunes[emotion], .085, .085);
+    },
+    ping() {
+      if (!ready('ping')) return;
+      if (!playSample('sparkle', { level: .095, rate: 1.28 })) this.chime([698, 932], .065, .085);
+    },
+    page(back) {
+      if (!ready('page')) return;
+      if (!playSample(back ? 'pageBack' : 'pageForward', { level: .13, rate: 1.08 })) this.tone(back ? 415 : 523, 0, .11, 'sine', .07, back ? 330 : 622);
+    },
+    click() {
+      if (!ready('click')) return;
+      if (!playSample('click', { level: .12, rate: 1.05 })) this.tone(392, 0, .085, 'triangle', .075, 311);
+    },
     light(state) {
-      if (ready('light')) this.chime([{ red: 330, yellow: 466, green: 587 }[state]], .08, .08);
+      if (!ready('light')) return;
+      if (!playSample('click', { level: .11, rate: { red: .88, yellow: 1.03, green: 1.18 }[state] })) this.chime([{ red: 330, yellow: 466, green: 587 }[state]], .08, .08);
     },
     vehicle(id = 'bip') {
       if (id === 'mayak') { this.siren(); return; }
       if (!ready('vehicle', .16)) return;
+      const sampled = hornSamples[id] || hornSamples.bip;
+      if (playSample(sampled[0], { rate: sampled[1], level: sampled[2] })) return;
       const [pitch, answer, duration] = horns[id] ?? horns.bip;
       this.tone(pitch, 0, duration * .48, 'triangle', .13, pitch * .94);
       this.tone(answer, duration * .49, duration * .56, 'triangle', .12, answer * .92);
@@ -129,6 +213,7 @@
     },
     bark() {
       if (!ready('bark', .22)) return;
+      if (playSample('dog', { level: .24, rate: 1.06 })) return;
       this.tone(244, 0, .12, 'triangle', .16, 140);
       this.tone(296, .135, .13, 'triangle', .13, 165);
       breath(800, 0, .10, .31, .012);
@@ -136,25 +221,52 @@
     },
     bird() {
       if (!ready('bird', .21)) return;
+      const name = birdTurn++ % 2 ? 'birdDouble' : 'birdMelodic';
+      if (playSample(name, { level: name === 'birdDouble' ? .20 : .17, rate: 1.04 })) return;
       this.tone(932, 0, .10, 'sine', .10, 1397);
       this.tone(1319, .085, .16, 'sine', .09, 988);
     },
     mouse() {
       if (!ready('mouse')) return;
+      if (playSample('mouse', { level: .18, rate: 1.06 })) return;
       this.tone(1020, 0, .075, 'sine', .09, 1400);
       this.tone(1110, .083, .055, 'sine', .066, 1540);
     },
-    hop() { if (ready('hop')) this.tone(330, 0, .22, 'triangle', .10, 659); },
+    hop() {
+      if (!ready('hop')) return;
+      if (!playSample('click', { level: .10, rate: 1.42 })) this.tone(330, 0, .22, 'triangle', .10, 659);
+    },
     owl() { if (ready('owl', .35)) this.chime([349, 294], .20, .13); },
     whoosh() {
       if (!ready('whoosh', .23)) return;
+      if (playSample('whoosh', { level: .17, rate: 1.10 })) return;
       breath(850, 0, .36, .28, .08);
       this.tone(220, 0, .26, 'sine', .045, 480);
     },
-    balloon() { if (ready('balloon', .2)) this.tone(440, 0, .33, 'sine', .105, 988); },
-    gift() { if (ready('gift', .28)) this.chime([392, 523, 659, 784], .095, .10); },
+    balloon() {
+      if (!ready('balloon', .2)) return;
+      if (!playSample('whoosh', { level: .11, rate: 1.42 })) this.tone(440, 0, .33, 'sine', .105, 988);
+    },
+    gift() {
+      if (!ready('gift', .28)) return;
+      if (playSample('paper', { level: .12, rate: 1.18 })) playSample('star', { level: .17, rate: 1.08, delay: .16 });
+      else this.chime([392, 523, 659, 784], .095, .10);
+    },
+    crunch() {
+      if (!ready('crunch', .25)) return;
+      if (!playSample('crunch', { level: .22, rate: .98 })) { breath(1350, 0, .16, .24, .01); breath(920, .14, .18, .20, .01); }
+    },
+    goodnight() {
+      if (!ready('goodnight', .5)) return;
+      if (!playSample('star', { level: .14, rate: .72 })) {
+        this.tone(523, .2, .6, 'sine', .08); this.tone(392, .8, .8, 'sine', .07); this.tone(330, 1.5, 1.2, 'sine', .06);
+      }
+    },
     snow() { if (ready('snow', .2)) breath(690, 0, .25, .28, .025); },
-    snowflake(count) { if (ready('snowflake', .1)) this.chime([flakeNotes[(count - 1) % flakeNotes.length]], .08, .09); },
+    snowflake(count) {
+      if (!ready('snowflake', .1)) return;
+      if (!playSample('sparkle', { level: .075, rate: .94 + (count % 7) * .055 })) this.chime([flakeNotes[(count - 1) % flakeNotes.length]], .08, .09);
+    },
   };
 
   // ---------- маленькие помощники ----------
@@ -1249,7 +1361,7 @@
         else sound.snowflake(got);
         return;
       }
-      if (id === 'cookie') { sparkle(p.x, p.y, 10, '#ffe0a8'); sound.click(); bubble(p.x, p.y - 30, 'Печенье!'); return; }
+      if (id === 'cookie') { sparkle(p.x, p.y, 10, '#ffe0a8'); sound.crunch(); bubble(p.x, p.y - 30, 'Хрум-хрум!'); return; }
       if (id === 'fallen') { sparkle(p.x, p.y, 10, '#fff3b0'); sound.chapter(1); bubble(p.x, p.y - 40, 'Дзынь!'); return; }
       if (id === 'wimmel') { sparkle(p.x, p.y, 10, '#ffe1a6'); sound.ping(); return; }
       if (id === 'bird') {
@@ -1335,7 +1447,7 @@
         t.classList.remove('hoot'); void t.getBBox(); t.classList.add('hoot');
         bubble(cfg.owl[0], cfg.owl[1] - 50, 'У-ху!'); return;
       }
-      if (id === 'bun') { sound.click(); t.animate([{ transform: t.getAttribute('data-t') }, { transform: t.getAttribute('data-t') + ' translateY(-30px) scale(0)', opacity: 0 }], { duration: 500, fill: 'forwards' }); bubble(p.x, p.y - 20, 'Ням!'); return; }
+      if (id === 'bun') { sound.crunch(); t.animate([{ transform: t.getAttribute('data-t') }, { transform: t.getAttribute('data-t') + ' translateY(-30px) scale(0)', opacity: 0 }], { duration: 500, fill: 'forwards' }); bubble(p.x, p.y - 20, 'Хрум!'); return; }
       if (id === 'mouse') { sound.mouse(); t.classList.remove('peek'); void t.getBBox(); t.classList.add('peek'); bubble(cfg.mouse[0], cfg.mouse[1] - 40, 'Пи!'); return; }
       if (id === 'walllamp') { t.classList.toggle('off'); sound.click(); return; }
       if (id === 'santa' && (cfg.cast.santa.y ?? BASE) < 500) {

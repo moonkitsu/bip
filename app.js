@@ -399,7 +399,7 @@
         nf.innerHTML = '<div class="nf-dark"></div><div class="nf-moon"></div>' + Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 23) % 60}%;animation-delay:${1.2 + (i % 9) * .12}s"></i>`).join('');
         stage.appendChild(nf);
         $('panel').classList.add('fadeout');
-        Scene.sound.tone(523, .2, .6, 'sine', .08); Scene.sound.tone(392, .8, .8, 'sine', .07); Scene.sound.tone(330, 1.5, 1.2, 'sine', .06);
+        Scene.sound.goodnight();
         bedtimeTimer = setTimeout(closeChapter, reducedMotion.matches ? 850 : 3600);
       });
     }
@@ -512,13 +512,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v17';
+    const reloadKey = 'bip-sw-v18';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=17', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=18', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }
