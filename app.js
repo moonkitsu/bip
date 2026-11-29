@@ -25,7 +25,6 @@
     ['#f4ddeb', '#d4b8da', '#9489bf', '#e2caeb'],
     ['#fff3c3', '#ffd583', '#e8a475', '#ffe29f'],
   ];
-  const STAR_SVG = '<svg class="star" viewBox="-12 -12 24 24"><path d="M0,-11 L3,-3.5 L11,-3.4 L4.8,1.6 L7,9.6 L0,5 L-7,9.6 L-4.8,1.6 L-11,-3.4 L-3,-3.5 Z" fill="#ffe58a" stroke="#ffe58a" stroke-width="2" stroke-linejoin="round"/></svg>';
 
   // ---------- хранение ----------
   const mem = new Map();
@@ -61,59 +60,59 @@
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; d += (i ? 'L' : 'M') + (Math.cos(a) * rad).toFixed(1) + ',' + (Math.sin(a) * rad).toFixed(1); }
     return d + 'Z';
   }
+  const dormantStar = ['#896d76', '#57799f', '#8a745d', '#4d7b83', '#796e91', '#9a7647'];
+  const cakeMark = `<g transform="translate(0,4) scale(1.25)"><path d="M-15 -2H15V12Q15 15 11 15H-11Q-15 15-15 12Z" fill="#fff2cf"/>
+    <path d="M-15 -2H15V3Q9 7 4 3Q-2 7-7 3Q-10 6-15 3Z" fill="#c0797a"/>
+    <rect x="-2" y="-13" width="4" height="10" rx="1" fill="#4a8993"/><path d="M0 -24Q7 -16 0 -15Q-6 -17 0 -24Z" fill="#de8e53"/></g>`;
+  function starButton({day, label, open, today: current, read, mark, caption, id}, index) {
+    const hue = day === 25 ? 5 : day ? (day * 5) % PALETTE.length : 4;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'stardoor' + (caption ? ' special' : '') + (open ? ' open' : '') + (current ? ' today' : '') + (read ? ' read' : '');
+    button.setAttribute('aria-label', label);
+    if (current) button.setAttribute('aria-current', 'date');
+    if (id) button.id = id;
+    button.style.setProperty('--tilt', caption ? '0deg' : `${(index * 11 % 19) - 9}deg`);
+    button.style.setProperty('--scale', caption ? '.98' : .81 + (index * 13 % 20) / 100);
+    if (!caption) {
+      button.style.setProperty('--shift-x', `${(index * 7 % 23) - 11}px`);
+      button.style.setProperty('--shift-y', `${(index * 13 % 23) - 11}px`);
+    }
+    button.innerHTML = `<span class="star-icon">
+      <svg aria-hidden="true" viewBox="-60 -60 120 120">
+        <circle class="glowc" r="58" fill="url(#sgl${hue})"/>
+        <path class="sd" fill="${open ? `url(#sg${hue})` : dormantStar[hue]}" d="${starD(52, 25)}"/>
+        ${mark || ''}
+      </svg>${day ? `<span class="n">${day}</span>` : ''}
+      </span>${caption ? `<span class="cap">${caption}</span>` : ''}`;
+    return button;
+  }
+
   function render() {
     const t = today();
     const grid = $('grid');
-    const W = grid.clientWidth || 900, H = grid.clientHeight || 500;
-    const cols = W > H * 1.1 ? 6 : 4, rows = 24 / cols;
-    const cw = W / cols, ch = H / rows;
-    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    grid.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>' + PALETTE.map((p, i) => `<linearGradient id="sg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset=".55" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient><radialGradient id="sgl${i}"><stop offset="0" stop-color="${p[3]}" stop-opacity=".9"/><stop offset="1" stop-color="${p[3]}" stop-opacity="0"/></radialGradient>`).join('') + '</defs></svg>';
-    ORDER.forEach((n, i) => {
-      const c = i % cols, r = Math.floor(i / cols);
-      const size = Math.min(cw, ch) * (.78 + rnd() * .34);
-      const x = (c + .5 + (rnd() - .5) * .34) * cw, y = (r + .5 + (rnd() - .5) * .3) * ch;
-      const pi = (n * 5) % PALETTE.length;
-      const b = document.createElement('button');
-      b.className = 'stardoor';
-      b.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
-      b.innerHTML = `<svg viewBox="-60 -60 120 120"><circle class="glowc" r="58" fill="url(#sgl${pi})"/><path class="sd" style="${n <= t ? `fill:url(#sg${pi})` : ''}" d="${starD(50, 24)}" stroke-linejoin="round"/></svg><span class="n" style="font-size:${size * .3}px">${n}</span>`;
-      b.setAttribute('aria-label', 'Сказка ' + n);
-      b.style.transform = `translate(-50%,-50%) rotate(${((rnd() - .5) * 24).toFixed(1)}deg)`;
-      if (n <= t) b.classList.add('open');
-      if (n === t) { b.classList.add('today'); b.style.transform = ''; }
-      if (get('read:' + n, false)) b.classList.add('read');
-      b.addEventListener('click', () => tap(n, b));
-      grid.appendChild(b);
+    const defs = '<svg width="0" height="0" aria-hidden="true" class="star-defs"><defs>' +
+      PALETTE.map((p, i) => `<linearGradient id="sg${i}" x2=".35" y2="1"><stop stop-color="${p[0]}"/><stop offset=".6" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient>
+        <radialGradient id="sgl${i}"><stop stop-color="${p[3]}" stop-opacity=".85"/><stop offset="1" stop-color="${p[3]}" stop-opacity="0"/></radialGradient>`).join('') + '</defs></svg>';
+    grid.innerHTML = defs;
+    const buttons = ORDER.map((n, i) => {
+      const button = starButton({day:n, label:'Сказка ' + n, open:n <= t, today:n === t, read:get('read:' + n, false)}, i);
+      button.addEventListener('click', () => tap(n, button));
+      return button;
     });
-    // 25 — Рождественское утро, большая золотая звезда
-    const x = $('xmas');
-    x.innerHTML = '';
-    const b25 = document.createElement('button');
-    b25.className = 'stardoor big' + (t >= 25 ? ' open' : '') + (t === 25 ? ' today' : '') + (get('read:25', false) ? ' read' : '');
-    b25.style.cssText = 'width:150px;height:150px';
-    b25.innerHTML = `<svg viewBox="-60 -60 120 120"><defs><linearGradient id="sgx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a8a"/></linearGradient></defs><circle class="glowc" r="58" fill="url(#sgl5)"/><path class="sd" style="${t >= 25 ? 'fill:url(#sgx)' : ''}" d="${starD(52, 25)}" stroke-linejoin="round"/></svg><span class="n" style="font-size:44px">25</span><span class="cap">Рождество</span>`;
-    b25.setAttribute('aria-label', 'Рождественское утро');
-    b25.addEventListener('click', () => tap(25, b25));
-    x.appendChild(b25);
-    const nb = nextBday();
-    if (nb) {
-      const allOpen = (profile() || {}).allOpen, isOpen = allOpen || nb.days === 0;
-      const bb = document.createElement('button');
-      bb.className = 'stardoor big' + (isOpen ? ' open' : '') + (nb.days === 0 ? ' today' : '');
-      bb.style.cssText = 'width:150px;height:150px';
-      const dd = String(nb.occ.getDate()).padStart(2, '0') + '.' + String(nb.occ.getMonth() + 1).padStart(2, '0');
-      bb.innerHTML = `<svg viewBox="-60 -60 120 120"><defs><linearGradient id="sgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe1f0"/><stop offset=".5" stop-color="#ff9fc4"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><circle class="glowc" r="58" fill="url(#sgl3)"/><path class="sd" style="${isOpen ? 'fill:url(#sgb)' : ''}" d="${starD(52, 25)}" stroke-linejoin="round"/>
-        <g transform="translate(0,6)"><rect x="-20" y="-6" width="40" height="18" rx="5" fill="#fffdf8"/><rect x="-20" y="-6" width="40" height="6" rx="3" fill="#ff8fa8"/><rect x="-2" y="-20" width="4" height="14" fill="#8fd0ff"/><ellipse cx="0" cy="-23" rx="3" ry="5" fill="#ffd27a"/></g></svg><span class="cap">${dd} · день рождения</span>`;
-      bb.setAttribute('aria-label', 'День рождения');
-      bb.addEventListener('click', () => {
-        if (isOpen) { openChapter('bday'); return; }
-        bb.classList.remove('nope'); void bb.offsetWidth; bb.classList.add('nope');
-        gnome(nb.days === 1 ? 'Ещё 1 день! Завтра!' : `Ещё ${days(nb.days)}!`);
-      });
-      x.appendChild(bb);
-    }
-    $('bdaybtn').hidden = true;
+    const christmas = starButton({day:25, label:'Рождественское утро', id:'christmas-star', open:t >= 25,
+      today:t === 25 && !(profile() || {}).allOpen, read:get('read:25', false), caption:'Рождество'});
+    christmas.addEventListener('click', () => tap(25, christmas));
+    const next = nextBday();
+    const birthday = starButton({label:'День рождения', id:'birthday-star', open:!!next && ((profile() || {}).allOpen || next.days === 0),
+      today:next?.days === 0, mark:cakeMark, caption:'День рождения'});
+    birthday.addEventListener('click', () => {
+      if (!next) { openProfile(false); return; }
+      if (birthday.classList.contains('open')) { openChapter('bday'); return; }
+      birthday.classList.remove('nope'); void birthday.offsetWidth; birthday.classList.add('nope');
+      gnome(next.days === 1 ? 'Ещё 1 день! Завтра!' : `Ещё ${days(next.days)}!`);
+    });
+    grid.append(...buttons, christmas, birthday);
     $('status').textContent = statusText(t);
     if (testMode) {
       $('test').hidden = false;
@@ -207,11 +206,22 @@
   // ---------- город и переходы ----------
   let city = null;
   function show(view) {
-    for (const v of ['city', 'calendar']) $(v).classList.toggle('hidden', v !== view);
+    for (const v of ['city', 'calendar']) {
+      $(v).classList.toggle('hidden', v !== view);
+      $(v).inert = v !== view;
+    }
     if (view === 'city') { city && city.start(); } else { city && city.stop(); }
     if (view === 'calendar') render();
   }
-  city = City.mount($('citybox'), { onTree: () => show('calendar') });
+  city = City.mount($('citybox'), {
+    onTree: () => show('calendar'),
+    onNight: night => {
+      $('city-light').textContent = night ? 'Включить день' : 'Включить ночь';
+    },
+  });
+  $('calendarArt').innerHTML = StoryArt.calendarBackdrop();
+  $('city-light').addEventListener('click', () => { city.toggleNight(); Scene.sound.sparkle(); });
+  $('city-stars').addEventListener('click', () => { Scene.sound.sparkle(); show('calendar'); });
 
   // ---------- для кого сказка ----------
   function openProfile(first) {
@@ -242,7 +252,6 @@
     $('profile').classList.remove('show');
   });
   $('settings').addEventListener('click', () => openProfile(false));
-  $('bdaybtn').addEventListener('click', () => openChapter('bday'));
   $('pbday').addEventListener('change', () => {
     if (!$('pbday').value) return;
     const a = ageOn({ bday: $('pbday').value }, new Date());
@@ -251,7 +260,6 @@
   if (!prof) openProfile(true);
   else setTimeout(maybeBirthday, 600);
   $('home').addEventListener('click', () => show('city'));
-  addEventListener('resize', () => { if (!$('calendar').classList.contains('hidden')) render(); });
 
   // ---------- книга ----------
   let ch = null, chNum = 0, page = 0, scene = null, currentPage = null;
@@ -466,6 +474,10 @@
     size(); addEventListener('resize', size);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function frame(tm) {
+      if ($('calendar').classList.contains('hidden') || reader.classList.contains('show')) {
+        requestAnimationFrame(frame);
+        return;
+      }
       x.clearRect(0, 0, w, h);
       for (const p of list) {
         if (!reduce && !reader.classList.contains('show')) { p.y += p.v; p.x += Math.sin(tm / 1600 + p.s) * .3; if (p.y > h + 5) { p.y = -5; p.x = Math.random() * w; } }

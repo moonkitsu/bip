@@ -376,5 +376,37 @@ function mainTree(lit) {
 function forestTree(glimmer) {
   return sprite('bigfir', glow(821,550,102+glimmer*43,122)+fir(879,664,2.2,'dark'));
 }
-window.StoryArt = { backdrop: art, defs, mainTree, forestTree, search };
+function namespaced(markup, prefix) {
+  return markup.replace(/(\sid="|url\(#)([A-Za-z][\w-]*)/g, (_match, opening, id) => opening + prefix + id);
+}
+function mapTree(x,y,scale) {
+  const height = 384 * scale;
+  const body = `<g pointer-events="none">${glow(x,y-height*.56,height*.66,height*.73)}</g>` +
+    tree(x,y,scale,true).replaceAll('class="tl"','class="tbulb"') +
+    g(x,y-height,scale*1.12,glow(0,0,53,46)+p('M0 -22L6 -8L22 -7L10 3L14 20L0 12L-14 20L-10 3L-22 -7L-6 -8Z','url(#gold)'),-8);
+  return namespaced(sprite('tree', body, 'map-tree'), 'cityArt-');
+}
+function mapFir(x,y,scale) {
+  return namespaced(`<g class="map-fir">${fir(x,y,scale,'warm')}</g>`, 'cityArt-');
+}
+function calendarBackdrop() {
+  const ridge = p('M-40 430L95 366L152 391L229 337L329 401L428 353L514 411L606 381L738 416L835 355L1002 427V564H-40Z','#385c81');
+  const distant = snowField({ridge:463,near:521,hue:'#50769b'});
+  const band = houses([[46,521,.79,'#8ea6c0',darkRoof,0],[138,525,.56,pink,darkRoof,1],[212,530,.56,lilac,darkRoof,2],
+    [320,534,.42,teal,darkRoof,0],[374,534,.36,pink,darkRoof,1],[591,535,.40,teal,darkRoof,1],
+    [655,532,.48,lilac,darkRoof,2],[731,529,.62,pink,darkRoof,0],[816,526,.72,teal,darkRoof,1],[917,528,1.03,'#a09dbc',darkRoof,0]]);
+  const snowbank = p('M-20 547Q141 522 268 546Q438 554 566 543Q729 530 983 547V569H-20Z','#b5cde2');
+  const snowTrail=bootTracks('M-10 554Q130 541 172 555T402 557m263 4q101-33 219-8');
+  const firs=trees([[8,559,1.33,'dark'],[105,554,.66,'dark'],[257,544,.5,'dark'],[437,545,.48,'dark'],
+    [543,550,.44,'dark'],[695,554,.52,'dark'],[873,552,.70,'dark'],[968,560,1.31,'dark']]);
+  const sparkles=Array.from({length:24},(_,i)=>c((i*167.35+31)%948,(i*87.6+42)%414,i%5===0?1.64:.78,'#e3eefa')).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    ${namespaced(`<defs>${defs()}${grad('skywash','#142b4d','#4c7296')}${grad('edgeShade','#183153','#16315000')}</defs>
+    ${r(0,0,960,560,'url(#skywash)')}${sparkles}${ridge}${distant}${band}${snowbank}${snowTrail}${firs}
+    ${postbox(234,553,.62)}${gifts(836,553,.47,'#cc8896')}${bird(111,528,.61)}
+    ${r(0,0,960,480,'url(#edgeShade)')}<g opacity=".14">${r(0,0,960,560,'url(#storybookTexture)')}</g>`, 'calArt-')}
+  </svg>`;
+}
+window.StoryArt = { backdrop: art, defs, mainTree, forestTree, search, calendarBackdrop, mapTree, mapFir,
+  cityDefs: () => namespaced(defs(), 'cityArt-') };
 })();
