@@ -6,13 +6,24 @@
 
   // ---------- звук (WebAudio, без файлов) ----------
   let ac = null;
+  // iPad/iPhone: без этого WebAudio молчит в беззвучном режиме и до первого «настоящего» касания.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
+  function unlockAudio() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state !== 'running') ac.resume();
+      const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource();
+      src.buffer = b; src.connect(ac.destination); src.start(0);
+    } catch { }
+  }
+  ['touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, unlockAudio, true));
   const sound = {
     muted: false,
     tone(freq, t0, dur, type = 'sine', vol = .18, slideTo = null) {
       if (this.muted) return;
       try {
         ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-        if (ac.state === 'suspended') ac.resume();
+        if (ac.state !== 'running') ac.resume();
         const o = ac.createOscillator(), g = ac.createGain();
         const s = ac.currentTime + t0;
         o.type = type; o.frequency.setValueAtTime(freq, s);
