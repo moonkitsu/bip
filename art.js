@@ -401,7 +401,7 @@ function calendarBackdrop() {
     [543,550,.44,'dark'],[695,554,.52,'dark'],[873,552,.70,'dark'],[968,560,1.31,'dark']]);
   const sparkles=Array.from({length:24},(_,i)=>c((i*167.35+31)%948,(i*87.6+42)%414,i%5===0?1.64:.78,'#e3eefa')).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    ${namespaced(`<defs>${defs()}${grad('skywash','#142b4d','#4c7296')}${grad('edgeShade','#183153','#16315000')}</defs>
+    ${namespaced(`<defs>${defs()}${grad('skywash','#241c39','#655485')}${grad('edgeShade','#2d2145','#36284e00')}</defs>
     ${r(0,0,960,560,'url(#skywash)')}${sparkles}${ridge}${distant}${band}${snowbank}${snowTrail}${firs}
     ${postbox(234,553,.62)}${gifts(836,553,.47,'#cc8896')}${bird(111,528,.61)}
     ${r(0,0,960,480,'url(#edgeShade)')}<g opacity=".14">${r(0,0,960,560,'url(#storybookTexture)')}</g>`, 'calArt-')}

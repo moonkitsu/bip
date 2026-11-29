@@ -1,4 +1,4 @@
-const CACHE = 'bip-v13';
+const CACHE = 'bip-v14';
 const FILES = ['./', './index.html', './app.js', './scene.js', './art.js', './story.js', './gallery.js', './city.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const urls = new Set(FILES.map(file => new URL(file, self.registration.scope).href));

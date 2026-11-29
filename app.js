@@ -18,11 +18,11 @@
   const childName = () => ((profile() || {}).name || '').trim();
   const KEY = 'bip-advent-' + YEAR + (testMode ? '-test' : '');
   const PALETTE = [
-    ['#ffe4b0', '#edac89', '#c97175', '#ffba92'],
-    ['#d0ebf5', '#9fc6e1', '#668fbf', '#b4daec'],
-    ['#ffedb4', '#f5c388', '#d38e74', '#ffd29a'],
-    ['#d6f0dd', '#a5d7c2', '#5b979a', '#a9e3d7'],
-    ['#f4ddeb', '#d4b8da', '#9489bf', '#e2caeb'],
+    ['#fff0c0', '#efba94', '#d9908b', '#ffc99d'],
+    ['#f4e2fc', '#d6b7ec', '#b49bdb', '#dfc6f4'],
+    ['#ffebbd', '#edbe78', '#d99974', '#ffd39b'],
+    ['#ffe2e7', '#f1aec3', '#d88cae', '#ffc2cd'],
+    ['#eedff7', '#ceb3e2', '#a893ce', '#ddc4ed'],
     ['#fff3c3', '#ffd583', '#e8a475', '#ffe29f'],
   ];
 
@@ -60,10 +60,10 @@
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; d += (i ? 'L' : 'M') + (Math.cos(a) * rad).toFixed(1) + ',' + (Math.sin(a) * rad).toFixed(1); }
     return d + 'Z';
   }
-  const dormantStar = ['#896d76', '#57799f', '#8a745d', '#4d7b83', '#796e91', '#9a7647'];
+  const dormantStar = ['#89646f', '#73608d', '#8a6b49', '#895d7b', '#78668d', '#947047'];
   const cakeMark = `<g transform="translate(0,4) scale(1.25)"><path d="M-15 -2H15V12Q15 15 11 15H-11Q-15 15-15 12Z" fill="#fff2cf"/>
     <path d="M-15 -2H15V3Q9 7 4 3Q-2 7-7 3Q-10 6-15 3Z" fill="#c0797a"/>
-    <rect x="-2" y="-13" width="4" height="10" rx="1" fill="#4a8993"/><path d="M0 -24Q7 -16 0 -15Q-6 -17 0 -24Z" fill="#de8e53"/></g>`;
+    <rect x="-2" y="-13" width="4" height="10" rx="1" fill="#8969b5"/><path d="M0 -24Q7 -16 0 -15Q-6 -17 0 -24Z" fill="#de8e53"/></g>`;
   function starButton({day, label, open, today: current, read, mark, caption, id}, index) {
     const hue = day === 25 ? 5 : day ? (day * 5) % PALETTE.length : 4;
     const button = document.createElement('button');
@@ -225,10 +225,7 @@
   $('city-stars').addEventListener('click', () => { Scene.sound.sparkle(); show('calendar'); });
 
   // ---------- для кого сказка ----------
-  const ageButtons = $('pages').querySelectorAll('button');
-  function selectAge(age) {
-    ageButtons.forEach(button => button.setAttribute('aria-pressed', String(+button.dataset.age === age)));
-  }
+  const ageField = $('p-age');
   function openProfile(first) {
     const p = profile() || {};
     $('pname').value = p.name || '';
@@ -236,15 +233,14 @@
     $('pall').checked = !!p.allOpen;
     $('pkicker').textContent = first ? 'Перед первой сказкой' : 'Настройки';
     $('pskip').textContent = first ? 'Пропустить' : 'Отмена';
-    selectAge(p.age || 4);
+    ageField.value = ageOn(p, new Date());
     $('profile').classList.add('show');
   }
-  ageButtons.forEach(button => button.addEventListener('click', () => selectAge(+button.dataset.age)));
   $('psave').addEventListener('click', () => {
     const name = $('pname').value.trim().slice(0, 30);
     const bday = /^\d{4}-\d{2}-\d{2}$/.test($('pbday').value) ? $('pbday').value : '';
-    let age = Number($('pages').querySelector('[aria-pressed="true"]')?.dataset.age) || 4;
-    if (bday) age = ageOn({ bday }, new Date());
+    if (!bday && !ageField.reportValidity()) return;
+    const age = bday ? ageOn({ bday }, new Date()) : Number(ageField.value) || 4;
     const allOpen = $('pall').checked;
     try { localStorage.setItem(PROFILE, JSON.stringify({ name, age, bday, allOpen })); } catch { /* приватный режим */ }
     $('profile').classList.remove('show');
@@ -257,7 +253,7 @@
   $('settings').addEventListener('click', () => openProfile(false));
   $('pbday').addEventListener('change', () => {
     if (!$('pbday').value) return;
-    selectAge(ageOn({ bday: $('pbday').value }, new Date()));
+    ageField.value = ageOn({ bday: $('pbday').value }, new Date());
   });
   if (!prof) openProfile(true);
   else setTimeout(maybeBirthday, 600);
@@ -380,7 +376,7 @@
         <div class="feelline" id="feelline"></div></div>
         <div><div class="ritual">Фары гаснут. Мотор тише. Колёса спят.<br>Спокойной ночи, Бип. Спокойной ночи, ${esc(childName() || 'малыш')}.</div>
         <button class="goodnight" id="goodnight">⭐ Спокойной ночи</button></div></div>
-        <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="mini" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ff"/><stop offset="1" stop-color="#3a5fd6"/></linearGradient></defs></svg>`;
+        <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="mini" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead6fa"/><stop offset="1" stop-color="#8969b5"/></linearGradient></defs></svg>`;
       text.querySelectorAll('.feel button').forEach(b => b.addEventListener('click', () => {
         text.querySelectorAll('.feel button').forEach(x => x.classList.toggle('on', x === b));
         const e = b.dataset.e;
