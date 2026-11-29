@@ -516,5 +516,15 @@
   refresh();
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const reloadKey = 'bip-sw-v16';
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (sessionStorage.getItem(reloadKey)) return;
+      sessionStorage.setItem(reloadKey, '1');
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js?v=16', { updateViaCache: 'none' })
+      .then(registration => registration.update())
+      .catch(() => {});
+  }
 })();

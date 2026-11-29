@@ -1,4 +1,4 @@
-const CACHE = 'bip-v15';
+const CACHE = 'bip-v16';
 const FILES = ['./', './index.html', './app.js', './scene.js', './art.js', './story.js', './gallery.js', './city.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const urls = new Set(FILES.map(file => new URL(file, self.registration.scope).href));
@@ -16,7 +16,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (e.request.mode === 'navigate') url.search = '';
+  if (url.origin === self.location.origin) url.search = '';
   if (urls.has(url.href)) e.respondWith(networkFirst(e.request, url.href));
 });
 async function networkFirst(request, key) {
