@@ -37,9 +37,9 @@
   const PLAZA = [560, 620];
   function streets() {
     let s = '';
-    const ROAD = '#abc0d7', ROADN = '#48658b', SIDE = '#dce9f2';
-    for (const v of HSTREETS) s += quad(-1600, v - 52, 3200, v + 52, SIDE, '#6484a4');
-    for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2300, SIDE, '#6484a4');
+    const ROAD = '#abc0d7', ROADN = '#456486', SIDE = '#deebf4';
+    for (const v of HSTREETS) s += quad(-1600, v - 52, 3200, v + 52, SIDE, '#6d8ca9');
+    for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2300, SIDE, '#6d8ca9');
     for (const v of HSTREETS) s += quad(-1600, v - 40, 3200, v + 40, ROAD, ROADN);
     for (const u of VSTREETS) s += quad(u - 40, -60, u + 40, 2300, ROAD, ROADN);
     for (const v of HSTREETS) s += `<polyline points="${pts([P(-1600, v), P(3200, v)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/>`;
@@ -52,7 +52,7 @@
     return s;
   }
   function plaza() {
-    let s = circle(PLAZA[0], PLAZA[1], 152, '#dce9f2', '#6484a4') + circle(PLAZA[0], PLAZA[1], 140, '#abc0d7', '#48658b');
+    let s = circle(PLAZA[0], PLAZA[1], 152, '#deebf4', '#6d8ca9') + circle(PLAZA[0], PLAZA[1], 140, '#abc0d7', '#456486');
     s += `<polygon fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="18 16" opacity=".6" points="${pts(Array.from({ length: 48 }, (_, i) => { const t = i / 48 * Math.PI * 2; return P(PLAZA[0] + Math.cos(t) * 112, PLAZA[1] + Math.sin(t) * 112); }))}"/>`;
     s += circle(PLAZA[0], PLAZA[1], 86, '#c8daea', '#54718f') + circle(PLAZA[0], PLAZA[1], 84, '#ecf4fa', '#799ab9', 5);
     return s;
@@ -83,11 +83,10 @@
       s += `<polygon ${paint(mix(roof, '#ffffff', .1))} points="${pts([P(u0, vm, h + rh), P(u1, vm, h + rh), P(u1, v1, h), P(u0, v1, h)])}"/>`;
       s += `<polygon ${paint(dark(roof, .2))} points="${pts([P(u0, v0, h), P(u0, v1, h), P(u0, vm, h + rh)])}"/>`;
       s += `<polyline points="${pts([P(u0, v1, h), P(u1, v1, h)])}" stroke="#f6f8ff" stroke-width="5" stroke-linecap="round" fill="none" class="snowline"/>`;
-      if (o.chimney) s += quad2(u1 - 40, vm - 10, u1 - 24, vm + 6, h + rh - 4, h + rh + 26, '#b98aa8');
+      if (o.chimney) s += quad2(u1 - 40, vm - 10, u1 - 24, vm + 6, h + rh - 4, h + rh + 26, '#ac8da2');
     } else {
       s += `<polygon ${paint('#f2f5ff', '#7f89c4')} points="${pts([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)])}"/>`;
     }
-    if (o.badge) { const [bx, by] = P((u0 + u1) / 2, v1, h - 14); s += `<circle cx="${f(bx)}" cy="${f(by)}" r="14" fill="#fffdf8"/><text x="${f(bx)}" y="${f(by + 6)}" text-anchor="middle" font-size="17" font-weight="800" fill="${o.badgeColor || '#c93a5e'}">${o.badge}</text>`; }
     return s + '</g>';
   }
   function quad2(u0, v0, u1, v1, z0, z1, c) { // маленький столбик-труба
@@ -115,7 +114,7 @@
   }
   function sprite(id, u, v, sc, o = {}, flip = false) {
     const [x, y] = P(u, v); sc *= PF(v);
-    const inner = Scene.CHARS[id]({ x: 0, y: 0, ...o });
+    const inner = Scene.CHARS[id]({ x: 0, y: 0, hideNumber: true, ...o });
     return `<g class="sprite" data-sid="${id}" transform="translate(${f(x)},${f(y)}) scale(${flip ? -sc : sc},${sc})">${inner}</g>`;
   }
   function semyonSprite(u, v) {
@@ -226,7 +225,7 @@
     s += `<polygon ${paint(mix(wall, '#92a9be', .3), dark(wall, .72))} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, h), P(u0, v0, h)])}"/>`;
     s += `<polygon ${paint(wall)} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)])}"/>`;
     s += `<polygon ${paint('#f2f5ff', '#7f89c4')} points="${pts([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)])}"/>`;
-    s += `<polygon fill="#dce9f2" points="${pts([P(u0 + 6, v0 + 6, h + 4), P(u1 - 6, v0 + 6, h + 4), P(u1 - 6, v1 - 6, h + 4), P(u0 + 6, v1 - 6, h + 4)])}" opacity=".7"/>`;
+    s += `<polygon fill="#deebf4" points="${pts([P(u0 + 6, v0 + 6, h + 4), P(u1 - 6, v0 + 6, h + 4), P(u1 - 6, v1 - 6, h + 4), P(u0 + 6, v1 - 6, h + 4)])}" opacity=".7"/>`;
     // витрина — у каждого магазина своя
     const k = PF(v1), [x0, yb] = P(u0, v1), [x1] = P(u1, v1), w = x1 - x0;
     const vx = x0 + 10 * k, vy = yb - 48 * k, vw = w - 52 * k, vh = 36 * k, cy = vy + vh;
@@ -294,7 +293,7 @@
     let s = '';
     for (const [v0, v1] of V) for (const [u0, u1] of U) {
       s += `<polygon ${paint('#c8daea', '#54718f')} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, 6), P(u0, v1, 6)])}"/>`;
-      s += `<polygon ${paint('#cedfec', '#6484a4')} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, 6), P(u0, v0, 6)])}"/>`;
+      s += `<polygon ${paint('#cedfec', '#6d8ca9')} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, 6), P(u0, v0, 6)])}"/>`;
       s += `<polygon ${paint('#ecf4fa', '#799ab9')} points="${pts([P(u0, v0, 6), P(u1, v0, 6), P(u1, v1, 6), P(u0, v1, 6)])}"/>`;
     }
     return s;
@@ -336,12 +335,12 @@
     add(150, gableV(220, 150, 340, 236, 66, 52, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff9fb4', doorColor: '#ff6b7d', trim: '#ffffff', id: 'ginger' }));
     add(244, fence(210, 350, 244, '#ffb3c6'));
     add(150, tower(770, 196, 44, 104, '#d9c8ff', '#7d6fd8', { flag: '#ffd27a' }));
-    add(160, gableV(850, 160, 940, 236, 84, 48, '#cfe4ff', '#e2566f', { style: 'arch' }));
+    add(160, gableV(850, 160, 940, 236, 84, 48, '#cfe4ff', '#c66d75', { style: 'arch' }));
     add(160, town(1100, 160, 1190, 236, 150, '#ffd6b8', '#6f83cf', { timber: '#c98b65' }));
     add(160, town(1210, 160, 1300, 236, 128, '#c8f0e4', '#d9876c'));
 
     // ряд 1
-    add(400, box(-210, 400, 20, 536, 74, '#ffd9c4', '#7d86d0', { door: 'wide', id: 'garage', doorColor: '#ffe9a8', badge: String(window.BIP_NUM || 4), badgeColor: '#3a5fd6' }));
+    add(400, box(-210, 400, 20, 536, 74, '#eec9b2', '#7d86d0', { door: 'wide', id: 'garage', doorColor: '#ffe9a8' }));
     add(560, fence(-210, 20, 560, '#fffaf2'));
     add(420, town(190, 420, 290, 500, 160, '#f3c7c9', '#5b6ac0'));
     add(400, gableV(310, 410, 440, 500, 90, 56, '#e3cdf5', '#3f8a9f', { style: 'rect' }));
@@ -357,14 +356,14 @@
     add(640, pond(330, 780, 110, 62));
     add(700, fir(220, 700, 1.1)); add(680, roundTree(300, 680, .9)); add(880, roundTree(470, 880, .9)); add(880, fir(200, 880, .9)); add(760, roundTree(190, 780, .8));
     add(870, bench(380, 870)); add(860, snowman(270, 860));
-    add(700, box(690, 712, 940, 856, 110, '#ffb3bc', '#e2566f', { door: 'wide', id: 'firestation', doorColor: '#ffd0d6', badge: '01' }));
+    add(700, box(690, 712, 940, 856, 110, '#eab2b4', '#c66d75', { door: 'wide', id: 'firestation', doorColor: '#ffd0d6' }));
     add(720, box(1080, 720, 1300, 800, 20, '#e9edff', '#e9edff', { flat: true, id: 'station' }));
     add(860, pump(1130, 860) + pump(1220, 860));
     add(700, shop(1310, 720, 1440, 860, 70, '#e3f1ff', '#3f8a9f', 'Тёплый бак', { id: 'station' }));
 
     // южные кварталы — разные дома
     const kinds = ['gable', 'town', 'shop', 'ginger', 'tower', 'box', 'town2'];
-    const walls = [['#ffe0bd', '#d9876c'], ['#cfd8fb', '#e2566f'], ['#f3c7c9', '#5b6ac0'], ['#e3cdf5', '#3f8a9f'], ['#c8f0e4', '#c7748d'], ['#fff0c2', '#6f83cf']];
+    const walls = [['#ffe0bd', '#d9876c'], ['#cfd8fb', '#c66d75'], ['#f3c7c9', '#5b6ac0'], ['#e3cdf5', '#3f8a9f'], ['#c8f0e4', '#c7748d'], ['#fff0c2', '#6f83cf']];
     const labels = ['Игрушки', 'Цветы', 'Почта', 'Кафе'];
     const U = [[-480, 68], [172, 508], [612, 948], [1052, 1720]];
     let k = 0;
@@ -436,8 +435,7 @@
       s += `<rect x="${-W + 8}" y="-52" width="16" height="12" rx="4" fill="#ff6b7d"/><rect x="${W - 24}" y="-52" width="16" height="12" rx="4" fill="#ff6b7d"/>`;
       s += `<g class="puffs"><circle cx="${-W + 30}" cy="-8" r="8" fill="#eef2ff"/><circle cx="${-W + 22}" cy="-18" r="11" fill="#eef2ff"/></g>`;
     }
-    if (kind === 'bip') s += `<rect x="-17" y="-28" width="34" height="18" rx="5" fill="#fffdf8"/><text x="0" y="-14" text-anchor="middle" font-size="15" font-weight="800" fill="#3a5fd6">${window.BIP_NUM || 4}</text>`;
-    else s += `<rect x="-17" y="-28" width="34" height="14" rx="4" fill="#fffdf8" opacity=".9"/>`;
+    s += `<rect x="-17" y="-28" width="34" height="14" rx="4" fill="#fffdf8" opacity=".9"/>`;
     s += `<rect x="${-W + 6}" y="-66" width="${2 * W - 12}" height="5" rx="2.5" fill="#fff" opacity=".22"/>`;
     return `<g class="fb ${view}">${s}</g>`;
   }
@@ -445,7 +443,7 @@
   function mount(el, hooks = {}) {
     buildCity();
     const sky = `<defs>
-      <linearGradient id="cityDay" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="-600" y2="200"><stop offset="0" stop-color="#7094bc"/><stop offset=".6" stop-color="#a4c8e2"/><stop offset=".85" stop-color="#d7e8f3"/><stop offset="1" stop-color="#ffdebd"/></linearGradient>
+      <linearGradient id="cityDay" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="-600" y2="200"><stop offset="0" stop-color="#7094bc"/><stop offset=".6" stop-color="#9dbedb"/><stop offset=".85" stop-color="#d4e4f1"/><stop offset="1" stop-color="#f7d6b1"/></linearGradient>
       <linearGradient id="cityNight" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="-600" y2="200"><stop offset="0" stop-color="#102b4c"/><stop offset=".6" stop-color="#213f62"/><stop offset=".9" stop-color="#3e6187"/><stop offset="1" stop-color="#6482a8"/></linearGradient>
       <linearGradient id="cityGround" x1="0" x2="0" gradientUnits="userSpaceOnUse" y1="170" y2="900"><stop offset="0" stop-color="#e1edf5"/><stop offset="1" stop-color="#f6f8ff"/></linearGradient>
     </defs>`;
@@ -510,7 +508,7 @@
       g.setAttribute('class', 'mapcar tap');
       g.dataset.id = c.id;
       const kind = c.char || c.id;
-      g.innerHTML = `<g class="sideview">${Scene.CHARS[kind]({ x: 0, y: 0, face: c.face })}</g>${carFB(kind, 'front', c.face)}${carFB(kind, 'back', c.face)}`;
+      g.innerHTML = `<g class="sideview">${Scene.CHARS[kind]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${carFB(kind, 'front', c.face)}${carFB(kind, 'back', c.face)}`;
       const lens = []; let total = 0;
       for (let i = 0; i < c.route.length; i++) { const a = c.route[i], b = c.route[(i + 1) % c.route.length]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); lens.push(l); total += l; }
       return { ...c, g, lens, total, d: c.at, band: -1 };

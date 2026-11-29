@@ -214,12 +214,12 @@
     if (view === 'calendar') render();
   }
   BipGallery.mountDefs(document.body);
-  city = BipGallery.mountCity($('citybox'), {
+  city = City.mount($('citybox'), {
     onTree: () => show('calendar'),
     onNight: night => {
       $('city-light').textContent = night ? 'Включить день' : 'Включить ночь';
     },
-  }, Scene.sound);
+  });
   $('calendarArt').innerHTML = StoryArt.calendarBackdrop();
   $('city-light').addEventListener('click', () => { city.toggleNight(); Scene.sound.sparkle(); });
   $('city-stars').addEventListener('click', () => { Scene.sound.sparkle(); show('calendar'); });
@@ -273,6 +273,7 @@
   const box = stage.querySelector('.scenebox');
   const chipsEl = $('chips');
   chipsEl.setAttribute('aria-live', 'polite');
+  chipsEl.style.cssText = 'top:calc(env(safe-area-inset-top) + 84px);bottom:auto';
 
   function openChapter(n) {
     if (scene) closeChapter();

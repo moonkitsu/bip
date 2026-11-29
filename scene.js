@@ -338,7 +338,7 @@
       ${wheel(-50, -18, 22)}${wheel(58, -18, 22)}`;
   }
   const CHARS = {
-    bip: o => wrap('bip', o, roundCar(o, 'url(#gBip)', o.num ?? (window.BIP_NUM || 4), false)),
+    bip: o => wrap('bip', o, roundCar(o, 'url(#gBip)', o.hideNumber ? undefined : (o.num ?? (window.BIP_NUM || 4)), false)),
     fara: o => wrap('fara', { scale: 1.28, ...o }, roundCar(o, 'url(#gFara)', undefined, false)),
     papa: o => wrap('papa', o, `${shadow(124)}${beam(122, -52)}${puffs()}
       <g class="sled"><path d="M-96,-150 L20,-150 Q34,-150 36,-160" fill="none" stroke="#ff6b7d" stroke-width="5" stroke-linecap="round"/><rect x="-92" y="-166" width="110" height="10" rx="4" fill="#ffb35c"/></g>
@@ -722,6 +722,7 @@
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="${svgNS}" class="scene">
       ${localRefs(defs(SKIES[initial.sky] || SKIES.blue))}
       <defs><clipPath id="reader-frame"><rect width="${W}" height="${H}"/></clipPath>${window.StoryArt?.defs() || ''}</defs>
+      <rect class="stage-fill" x="0" y="-2400" width="${W}" height="2400" pointer-events="none"/>
       <g clip-path="url(#reader-frame)">
         ${stages.map(name => `<g data-layer="${name}" class="${name}"></g>`).join('')}
         <g class="chapter-night" pointer-events="none"></g>
@@ -733,6 +734,25 @@
     const skyGradient = svg.querySelector('#reader-gSky');
     const nightLayer = svg.querySelector('.chapter-night');
     const fx = svg.querySelector('.fx');
+    const stageFill = svg.querySelector('.stage-fill');
+    let camera = { top: 0, height: H };
+    function fit() {
+      const { width, height } = el.getBoundingClientRect();
+      if (!width || !height) return;
+      const naturalHeight = W * height / width;
+      // Keep the illustration edge to edge. Reserve its high and low focal points
+      // together when the tall Christmas tree or the aurora fills the composition.
+      const tallPicture = cfg.plate?.name === '24-treetop' || cfg.cast?.iskorka?.atTop || cfg.aurora;
+      const visibleHeight = tallPicture ? Math.max(725, naturalHeight) : naturalHeight;
+      const top = H - visibleHeight;
+      camera = { top, height: visibleHeight };
+      svg.setAttribute('viewBox', `0 ${top} ${W} ${visibleHeight}`);
+      svg.setAttribute('preserveAspectRatio', 'none');
+    }
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (resize) resize.observe(el);
+    else window.addEventListener('resize', fit);
+
     const prior = new Map();
     const renderedCast = new Map();
 
@@ -805,6 +825,9 @@
       const oldSetting = cfg.set;
       cfg = next;
       const stops = SKIES[cfg.sky] || SKIES.blue;
+      const indoor = cfg.set === 'room' || cfg.set === 'barn';
+      stageFill.setAttribute('fill', cfg.plate?.skyColor || (indoor ? '#3a425c' : stops[0]));
+      fit();
       for (let i = 0; i < stops.length; i++) skyGradient.children[i].setAttribute('stop-color', stops[i]);
       for (const [name, content] of Object.entries(layers(cfg, hooks.chapter))) {
         if (prior.get(name) === content) continue;
@@ -836,7 +859,7 @@
       const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY;
       return p.matrixTransform(svg.getScreenCTM().inverse());
     }
-    function visBox() { return { x0: 0, y0: 42, x1: W, y1: H }; }
+    function visBox() { return { x0: 0, y0: Math.max(42, camera.top + 42), x1: W, y1: Math.min(H, camera.top + camera.height) }; }
     function bubble(x, y, text) {
       const w = Math.max(90, text.length * 17 + 40);
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -1063,6 +1086,8 @@
       destroyed = true;
       clearTimers();
       for (const record of renderedCast.values()) driveAnimations.get(record.node)?.cancel();
+      if (resize) resize.disconnect();
+      else window.removeEventListener('resize', fit);
       svg.remove();
     }
 

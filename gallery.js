@@ -198,31 +198,6 @@ function defs() {
   </defs></svg>`;
 }
 
-const cityRoutes = [
-  'M-30 368C123 340 178 374 300 361S526 255 670 270Q825 262 990 308',
-  'M319 594Q366 491 527 422T687 273Q712 240 789 193',
-  'M-20 441Q163 477 390 445T980 407',
-];
-save('01-city','Снежный город с гирляндами, разными улицами и звёздочками календаря',['#183b5e','#779dbc'], state =>
-  touch('sun',moon(135,71,1)+c(135,71,17,'transparent'),135,71)+dust(153,92,.95,86)+glow(453,229,278,163)+hills('#6083a8','#a2b9d4')+
-  p('M0 260Q106 209 243 249Q347 278 451 239Q584 192 694 232Q825 276 960 209V560H0Z','url(#snow)')+
-  Array.from({length:21},(_,i)=>fir(4+i*47,244+Math.sin(i*.7)*22,.22+(i%4)*.08,'blue')).join('')+
-  line(cityRoutes[0],'#b9cbe0',72)+line(cityRoutes[0],'#7e98b7',44)+
-  line(cityRoutes[1],'#a9bfd7',65)+line(cityRoutes[1],'#819cbb',39)+
-  line(cityRoutes[2],'#d0deec',49)+line(cityRoutes[2],'#9bb1cb',30)+
-  houseRow([[55,328,.65,'#bd899d','#76587d',1],[130,325,.67,'#e9ab97','#88617b',0],[211,338,.77,'#b483a2','#665b8b',2],[324,312,.59,'#a3a3bd','#665b86',0],[402,276,.55,'#bd8da5','#765381',1],[516,244,.51,'#cb9c9b','#7c6087',0],[607,230,.47,'#c89eab','#5d5885',2],[785,265,.60,'#ab8eaa','#775779',1],[878,254,.75,'#d698a4','#6c557c',0],[921,382,.83,'#9a9db3','#675883',2],[779,380,.82,'#c798a7','#82577d',0],[701,465,.86,'#bd8da3','#785e8a',1],[824,498,1.03,'#d89d9d','#6c5176',0],[125,525,1.10,'#c390ac','#795983',1],[230,531,.98,'#dca494','#76577f',2],[53,424,.85,'#a99bc1','#675b86',0]])+
-  [[31,483,.65],[286,486,.72],[900,522,.80],[645,464,.55],[619,377,.42],[349,359,.49],[725,325,.55],[918,284,.50],[265,276,.38],[346,531,.87]].map(args=>fir(...args)).join('')+
-  touch('tree',el(466,391,100,27,'#b0c7df')+fir(466,382,1.27,'warm')+bulbs(430,345,9,9,8)+bulbs(440,315,7,8,9)+bulbs(452,283,4,8,7)+star(466,210,.65,false),466,321)+
-  [[156,377,.48,'van'],[295,357,.51,'bip'],[580,325,.45,'bus'],[689,273,.29,'mom'],[742,426,.58,'dad'],[548,441,.58,'fire'],[89,462,.44,'truck'],[924,435,.4,'bip']].map(a=>car(...a,{beam:true})).join('')+
-  [[200,397,.66],[379,383,.63],[621,351,.57],[686,398,.66],[856,423,.67],[314,457,.66]].map(a=>lamp(...a)).join('')+
-  tracks('M60 407Q109 415 140 397M668 470q40 49 93 38M267 546q32 -23 63 -18','#797fa77a',3)+pup(673,470,.65)+
-  postbox(179,370,.83)+snowman(279,329,.62)+snowman(900,418,.66)+mitten(597,391,.8,-28)+
-  car(794,487,.37,'van',{flip:true})+gifts(773,490,.29,'#a987ac')+gifts(763,493,.21,'#e69a96')+
-  tracks('M175 365q-12 30 -12 57M765 493q-32 -8 -42 -25M283 331l9 22','#727a9a8a',2)+birds([[102,295,.67],[300,460,.68],[920,342,.65]])+
-  [ [86,272,8],[236,269,19],[362,251,2],[572,186,11],[742,207,5],[873,173,16],[95,405,23],[370,512,14],[611,489,1],[908,466,24] ].map(([x,y,n],i)=>touch('tree',star(x,y,.70+(i%3)*.10,false)+`<text x="${x}" y="${y+4}" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#734559">${n}</text>`,x,y,17)).join('')+
-  sparkleField+cityRoutes.map((d,i)=>p(d,'none',null,1,`data-route="${i}" pointer-events="none"`)).join('')
-);
-
 save('05-traffic','Пробка на снежной дороге, автобус с бабушками и грузовик с ёлками',['#2b5177','#9db8d0'], state =>
   moon(721,88,1.17)+dust(733,106,.97,72)+glow(617,224,259,131)+hills('#789abd','#aac2d9')+
   Array.from({length:24},(_,i)=>fir(-9+i*44,275+Math.sin(i*.73)*20,.42+(i%4)*.12,i<6?'dark':'blue')).join('')+
@@ -381,7 +356,7 @@ function page(chapter, part, cfg) {
     name = 'birthday-cake';
   }
   if (!name) return null;
-  return { name, find, part, age:ageNumber(cfg.cast?.bip?.num ?? window.BIP_NUM), lowLight:chapter===2 && part===1 };
+  return { name, find, part, skyColor: skyColors.get(name)[0], age:ageNumber(cfg.cast?.bip?.num ?? window.BIP_NUM), lowLight:chapter===2 && part===1 };
 }
 
 function reader(plate) {
@@ -460,130 +435,8 @@ function interact(target, {sound, sparkle, bubble, x, y, reduced, plate}) {
   }
 }
 
-const buildingNames = {
-  55:'Игрушки',130:'Гараж Бипа',211:'Почта',324:'Цветы',402:'Пекарня',516:'Кафе',607:'Тёплый бак',785:'Мастерская',
-  878:'Школа',921:'Часы',779:'Пожарная часть',701:'Почта',824:'Гараж',125:'Пекарня',230:'Башня',53:'Магазин',
-};
-const roadSignal = (x,y,track) => `<g class="gallery-signal" data-gallery="light" data-x="${x}" data-y="${y}" data-track="${track}" data-light="green">
-  ${c(x,y-20,13,'transparent')}${r(x-1,y-26,2,26,'#3d536a',1)}${r(x-4,y-30,8,15,'#34465f',3)}
-  ${['#f39a95','#ffcd7e','#91d7aa'].map((color,i)=>el(x,y-27+i*4,1.38,1.38,color)).join('')}
-</g>`;
-
-function mountCity(el, hooks, sound) {
-  el.innerHTML = `<svg class="city gallery-city" xmlns="${svgNS}" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" aria-label="Снежный город Бипа">
-    <defs><clipPath id="city-cover-frame"><rect width="960" height="560"/></clipPath></defs>
-    <g clip-path="url(#city-cover-frame)">${shot('01-city')}${roadSignal(385,354,0)}${roadSignal(637,432,2)}
-      <g class="city-fx" pointer-events="none"></g></g>
-  </svg>`;
-  const svg=el.querySelector('svg'), fx=svg.querySelector('.city-fx');
-  const routes = [...svg.querySelectorAll('[data-route]')].map(path => ({
-    path, length:path.getTotalLength(),
-  }));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let night=false, raf=0, clock=0, visible=false;
-  const cars = new Map();
-  const keys = [...svg.querySelectorAll('[data-gallery]')].filter(node => node.dataset.gallery in models);
-  function nearest(x,y, track = null) {
-    let distance=Infinity, choice;
-    routes.forEach((route,index)=>{
-      if (track !== null && index !== track) return;
-      for (let i=0;i<=100;i++) {
-        const along=route.length*i/100, p=route.path.getPointAtLength(along);
-        const d=(p.x-x)**2+(p.y-y)**2;
-        if (d<distance) { distance=d; choice={index,along,offsetX:x-p.x,offsetY:y-p.y,x,y}; }
-      }
-    });
-    return choice;
-  }
-  for (const node of keys) {
-    cars.set(node,{...nearest(+node.dataset.x,+node.dataset.y),go:false,node:node.querySelector('.gallery-motion'),direction:1});
-  }
-  const signals = [...svg.querySelectorAll('[data-track]')].map(node => {
-    const track = +node.dataset.track;
-    return { node, track, along:nearest(+node.dataset.x,+node.dataset.y,track).along };
-  });
-  function crossed(p, next, mark) {
-    return (p <= mark && next >= mark) || (p >= mark && next <= mark);
-  }
-  function frame(time) {
-    raf=0;
-    if (!visible) return;
-    const dt=clock ? Math.min((time-clock)/1000,.05) : 0;
-    clock=time;
-    let moving=false;
-    for (const car of cars.values()) {
-      if (!car.go) continue;
-      moving=true;
-      const route=routes[car.index];
-      const next=car.along+car.direction*38*dt;
-      let blocked=false;
-      for (const signal of signals) {
-        if (signal.track !== car.index || signal.node.dataset.light==='green') continue;
-        if (crossed(car.along,next,signal.along)) { blocked=true; break; }
-      }
-      if (blocked) continue;
-      if (next<0 || next>route.length) car.direction *= -1;
-      car.along=Math.max(0,Math.min(route.length,next));
-      const p=route.path.getPointAtLength(car.along);
-      const q=route.path.getPointAtLength(Math.min(route.length,car.along+2));
-      const angle=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
-      car.node.setAttribute('transform',`translate(${p.x+car.offsetX} ${p.y+car.offsetY}) rotate(${angle}) scale(${car.direction} 1) translate(${-car.x} ${-car.y})`);
-    }
-    if (moving) raf=requestAnimationFrame(frame);
-    else clock=0;
-  }
-  function start() { visible=true; if (!reduced && !raf && [...cars.values()].some(car=>car.go)) raf=requestAnimationFrame(frame); }
-  function stop() { visible=false; cancelAnimationFrame(raf); raf=0; clock=0; }
-  function toggleNight() { night=!night; svg.classList.toggle('night',night); hooks.onNight?.(night); }
-  function bubble(x,y,text) {
-    const w=Math.max(60,text.length*7.5+25), left=Math.max(7,Math.min(953-w,x-w/2)), top=Math.max(14,y-44);
-    const label=document.createElementNS(svgNS,'g');
-    label.innerHTML=`<rect x="${left}" y="${top}" width="${w}" height="28" rx="13" fill="#fff2d6"/><text x="${left+w/2}" y="${top+19}" text-anchor="middle" font-size="14" font-weight="700" fill="#203c56">${text}</text>`;
-    fx.replaceChildren(label);
-    setTimeout(()=>label.remove(),1600);
-  }
-  const shortNames={bip:'Би-би! Я Бип!',fara:'Капелька',papa:'Буран',ryzhik:'Тыковка',mayak:'Динь-Дон',bus:'Автобус',truck:'Грузовик'};
-  svg.addEventListener('click',evt=>{
-    const node=evt.target.closest('[data-gallery]');
-    if (!node) return;
-    const {gallery:id}=node.dataset;
-    const x=+node.dataset.x, y=+node.dataset.y;
-    if (id==='sun') { toggleNight(); sound.sparkle(); return; }
-    if (id==='tree') { sound.sparkle(); hooks.onTree?.(); return; }
-    if (id==='house') {
-      node.classList.toggle('windows-out');
-      bubble(x,y,buildingNames[x] || 'Дом с огоньками');
-      sound.click();
-      return;
-    }
-    if (id==='light') {
-      const order=['green','yellow','red'];
-      const next=order[(order.indexOf(node.dataset.light)+1)%order.length];
-      node.dataset.light=next;
-      sound.click();
-      bubble(x,y-29,{green:'Можно ехать',yellow:'Подожди',red:'Стоп'}[next]);
-      return;
-    }
-    const car=cars.get(node);
-    if (car) {
-      car.go=!car.go;
-      bubble(x,y,car.go?shortNames[id] || 'Поехали!':'Стоп!');
-      (id==='papa'||id==='truck') ? sound.bigHonk() : sound.honk();
-      start();
-    } else if (id==='puppy') {
-      bubble(x,y,'Пончик!');
-      sound.bark();
-      animateItem(node,[{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],400,reduced);
-    } else {
-      sound.tone(1568,0,.12,'sine',.08);
-      animateItem(node,[{transform:'translateY(0)'},{transform:'translateY(-14px)'},{transform:'translateY(0)'}],600,reduced);
-    }
-  });
-  return { start, stop, toggleNight };
-}
-
 function mountDefs(container) {
   container.insertAdjacentHTML('afterbegin',namespaced(defs()));
 }
-window.BipGallery = { mountDefs, mountCity, page, reader, actor, interact };
+window.BipGallery = { mountDefs, page, reader, actor, interact };
 })();
