@@ -77,7 +77,7 @@
         <circle class="glowc" r="58" fill="url(#sgl${hue})"/>
         <path class="star-shape" fill="${open ? `url(#sg${hue})` : dormantStar[hue]}" d="${starOutline}"/>
         ${day ? `<text class="n" x="0" y="-4.25" text-anchor="middle" dominant-baseline="central">${day}</text>` : mark || ''}
-      </g></svg>${read ? `<span class="star-read">${uiIcon('check')}</span>` : ''}
+      </g></svg>
       </span>`;
     return button;
   }
