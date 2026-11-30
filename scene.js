@@ -446,10 +446,20 @@
     }
     let s = `<rect x="0" y="${ROAD}" width="${W}" height="96" fill="url(#gRoad)"/>
       <path d="M0,${ROAD} C300,${ROAD - 8} 900,${ROAD - 8} 1200,${ROAD}" fill="none" stroke="#f6f9ff" stroke-width="10" stroke-linecap="round" opacity=".9"/>
-      <line x1="0" y1="${ROAD + 50}" x2="${W}" y2="${ROAD + 50}" stroke="#eef1ff" stroke-width="5" stroke-dasharray="46 34" opacity=".55"/>
+      ${(zebra ? [[0, zebra - 40], [zebra + 184, W]] : [[0, W]]).map(([a, b]) => `<line x1="${a}" y1="${ROAD + 50}" x2="${b}" y2="${ROAD + 50}" stroke="#eef1ff" stroke-width="5" stroke-dasharray="46 34" stroke-dashoffset="${a % 80}" opacity=".55"/>`).join('')}
       <path d="M0,${ROAD + 96} L1200,${ROAD + 96} L1200,700 L0,700 Z" fill="url(#gSnow)"/>`;
     if (zebra) {
-      for (let i = 0; i < 6; i++) s += `<rect x="${zebra + i * 26}" y="${ROAD + 6}" width="15" height="84" rx="4" fill="#f6f9ff" opacity=".8"/>`;
+      // переход поперёк дороги: полосы вдоль движения, уходят вглубь и сужаются к дальнему краю
+      const cx = zebra + 72, y0 = ROAD + 5, y1 = ROAD + 91, n = 5, k = .62;
+      const at = t => {
+        const y = y0 + (y1 - y0) * t ** 1.25, near = (y - y0) / (y1 - y0);
+        const half = 66 + 26 * near, c = 600 + (cx - 600) * (.9 + .1 * near);
+        return [y, c - half, c + half];
+      };
+      for (let i = 0; i < n; i++) {
+        const [ya, la, ra] = at(i / n), [yb, lb, rb] = at((i + k) / n);
+        s += `<path d="M${f(la)},${f(ya)} L${f(ra)},${f(ya)} L${f(rb)},${f(yb)} L${f(lb)},${f(yb)} Z" fill="#f6f9ff" stroke="#f6f9ff" stroke-width="3" stroke-linejoin="round" opacity=".85"/>`;
+      }
     }
     return s;
   }
