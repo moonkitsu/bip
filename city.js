@@ -603,15 +603,20 @@
       svg.querySelectorAll('.sprite .char').forEach(ch => ch.classList.toggle('beams', on));
       hooks.onNight?.(on);
     }
-    const NAMES = { bip: 'Би-би! Я Бип!', papa: 'Бу-у! Папа Буран!', ryzhik: 'Привет, я Тыковка!', fara: 'Мама Капелька', mayak: 'Динь-дон! Пожарный Динь-Дон!', kovshik: 'Пых-пых! Я Пыхтик!', puppy: 'Гав! Я Пончик!', snowman: 'Брр!' };
+    const NAMES = { bip: 'Би-би! Я Бип!', papa: 'Бу-у! Папа Буран!', ryzhik: 'Привет, я Тыковка!', fara: 'Мама Капелька', mayak: 'Динь-дон! Пожарный Динь-Дон!', puppy: 'Гав! Я Пончик!', snowman: 'Брр!' };
     svg.addEventListener('click', evt => {
       const t = evt.target.closest('[data-id]');
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
-      Scene.reactToTap(t.closest('.mapcar') || t, evt);
+      if (id !== 'kovshik') Scene.reactToTap(t.closest('.mapcar') || t, evt);
       hooks.onTap && hooks.onTap(id);
       if (id === 'sun') { setNight(!night); return; }
       Scene.sound.object(id);
+      if (id === 'kovshik') {
+        const digging = t.classList.toggle('digging');
+        bubble(p.x, p.y - 30, digging ? 'Копаем!' : 'Стоп!');
+        return;
+      }
       if (id === 'tree') { sparkle(p.x, p.y, 12, '#ffe0a8'); setTimeout(() => hooks.onTree && hooks.onTree(), 450); return; }
       if (id === 'light' || id === 'semyon') {
         const order = ['green', 'yellow', 'red'];

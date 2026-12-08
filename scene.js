@@ -712,7 +712,7 @@
     ryzhik: o => wrap('ryzhik', o, toonVan(o)),
     kovshik: o => wrap('kovshik', o, `${shadow(120)}
       <g class="arm"><path d="M40,-96 L118,-170 L170,-80" fill="none" stroke="url(#gKovsh)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M150,-90 L196,-90 L188,-52 Q176,-40 158,-48 Z" fill="#e9a23c"/></g>
+      <path class="bucket" d="M150,-90 L196,-90 L188,-52 Q176,-40 158,-48 Z" fill="#e9a23c"/></g>
       <rect x="-104" y="-38" width="190" height="34" rx="17" fill="#3b3f78"/>
       ${[-80, -40, 0, 40, 70].map(x => `<circle cx="${x}" cy="-21" r="9" fill="#8f96d0"/>`).join('')}
       <rect x="-92" y="-88" width="150" height="54" rx="14" fill="url(#gKovsh)"/>

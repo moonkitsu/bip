@@ -87,6 +87,21 @@ button { font: inherit; color: inherit; }
 .city .treestar { animation: bulb 2.4s ease-in-out infinite; }
 .city .beacon { animation: bulb 1s steps(2) infinite; }
 .city .mapcar, .city [data-id] { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .city .kovshik .arm { transform-origin: left 63%; animation: dig-arm 2.2s ease-in-out infinite paused; }
+  .city .kovshik .bucket { transform-box: fill-box; transform-origin: 43% 22%; animation: dig-bucket 2.2s ease-in-out infinite paused; }
+  #city:not(.hidden) .kovshik.digging :is(.arm, .bucket) { animation-play-state: running; }
+}
+@keyframes dig-arm {
+  0%, 100% { transform: rotate(0deg); }
+  32%, 43% { transform: rotate(19deg); }
+  72%, 78% { transform: rotate(-18deg); }
+}
+@keyframes dig-bucket {
+  0%, 26%, 100% { transform: rotate(0deg); }
+  53%, 72% { transform: rotate(35deg); }
+  88% { transform: rotate(-15deg); }
+}
 .mapcar .fb, .mapcar .sideview { display: none; }
 .mapcar[data-view="side"] .sideview, .mapcar[data-view="front"] .fb.front, .mapcar[data-view="back"] .fb.back { display: inline; }
 .mapcar.moving .fb { animation: fbbob .32s ease-in-out infinite alternate; }
@@ -520,8 +535,8 @@ button { font: inherit; color: inherit; }
 
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
-<script src="scene.js?v=33"></script>
-<script src="city.js?v=35"></script>
+<script src="scene.js?v=36"></script>
+<script src="city.js?v=36"></script>
 <script src="tasks.js?v=25"></script>
 <script src="app.js?v=33"></script>
 </body>
