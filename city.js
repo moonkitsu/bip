@@ -400,10 +400,8 @@
     for (const [u, v] of lights) add(v - 60, tlight(u + 56, v - 56, u + ',' + v));
     add(244, semyonSprite(616, 244));
     // стоящие герои
-    add(885, sprite('mayak', 810, 890, .34, { face: 'happy' }));
     add(560, sprite('kovshik', 1160, 560, .34, { face: 'happy' }, true));
     add(850, sprite('puppy', 420, 850, .5));
-    add(575, sprite('fara', -60, 590, .36, { face: 'calm' }));
   }
 
   // ---------- маршруты ----------
@@ -413,13 +411,17 @@
     { id: 'bip', route: rect(138, 318, 982, 922, true), speed: 70, scale: .42, at: 0, face: 'happy' },
     { id: 'ryzhik', route: ring(PLAZA[0], PLAZA[1], 112), speed: 55, scale: .36, at: 0, face: 'happy', ring: true },
     { id: 'papa', route: rect(102, 282, 1018, 958, false), speed: 50, scale: .36, at: 900, face: 'happy' },
+    { id: 'fara', route: rect(138, 318, 982, 922, true), speed: 60, scale: .36, at: 2190, face: 'calm' },
+    { id: 'mayak', route: rect(138, 318, 982, 922, true), speed: 75, scale: .34, at: 1620, face: 'happy' },
   ];
 
   // вид спереди и сзади — когда машинка едет к нам или от нас
   function carFB(kind, view, face) {
-    const grad = { bip: 'url(#gBip)', papa: 'url(#gPapa)', ryzhik: 'url(#gRyzhik)', fara: 'url(#gFara)' }[kind];
-    const boxy = kind === 'papa' || kind === 'ryzhik';
-    const W = kind === 'papa' ? 80 : boxy ? 72 : 66, top = kind === 'papa' ? -136 : boxy ? -132 : -124;
+    const grad = { bip: 'url(#gBip)', papa: 'url(#gPapa)', ryzhik: 'url(#gRyzhik)', fara: 'url(#gFara)', mayak: 'url(#gMayak)' }[kind];
+    const fireTruck = kind === 'mayak';
+    const boxy = kind === 'papa' || kind === 'ryzhik' || fireTruck;
+    const W = fireTruck ? 86 : kind === 'papa' ? 80 : boxy ? 72 : 66;
+    const top = fireTruck ? -152 : kind === 'papa' ? -136 : boxy ? -132 : -124;
     const body = boxy
       ? `M${-W},-16 L${-W},${top + 30} Q${-W},${top} ${-W + 24},${top} L${W - 24},${top} Q${W},${top} ${W},${top + 30} L${W},-16 Q${W},-6 ${W - 10},-6 L${-W + 10},-6 Q${-W},-6 ${-W},-16 Z`
       : `M${-W},-18 Q${-W - 4},-64 ${-W + 20},-72 L${-W + 32},-110 Q${-W + 38},-124 ${-W + 54},-124 L${W - 54},-124 Q${W - 38},-124 ${W - 32},-110 L${W - 20},-72 Q${W + 4},-64 ${W},-18 Q${W},-6 ${W - 12},-6 L${-W + 12},-6 Q${-W},-6 ${-W},-18 Z`;
@@ -430,6 +432,7 @@
     let s = `<ellipse cx="0" cy="4" rx="${W + 10}" ry="12" fill="#4c5aa6" opacity=".35"/>`;
     s += `<rect x="${-W + 4}" y="-26" width="20" height="28" rx="7" fill="#2b2f63"/><rect x="${W - 24}" y="-26" width="20" height="28" rx="7" fill="#2b2f63"/>`;
     if (kind === 'papa') s += `<rect x="-56" y="${top - 16}" width="112" height="10" rx="4" fill="#ffb35c"/><rect x="-60" y="${top - 6}" width="120" height="6" rx="3" fill="#4b3fa6"/>`;
+    if (fireTruck) s += `<rect x="-19" y="${top - 18}" width="38" height="18" rx="8" fill="#8fd0ff"/><circle class="sirenglow" cy="${top - 10}" r="30" fill="#8fd0ff" opacity="0" filter="url(#fBokeh)"/>`;
     s += `<path d="${body}" fill="${grad}"/>${win}`;
     if (view === 'front') {
       s += Scene.face(face || 'happy', 0, wy, 0, -40, .85);
@@ -620,8 +623,16 @@
       }
       if (NAMES[id]) {
         const car = cars.find(c => c.id === id);
-        if (car) { car.go = !car.go; bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!'); return; }
-        if (id === 'mayak') { t.classList.add('wail'); setTimeout(() => t.classList.remove('wail'), 1600); }
+        if (car) {
+          if (id === 'mayak') {
+            car.g.classList.add('wail');
+            clearTimeout(car.wailTimer);
+            car.wailTimer = setTimeout(() => car.g.classList.remove('wail'), 1600);
+          }
+          car.go = !car.go;
+          bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!');
+          return;
+        }
         bubble(p.x, p.y - 30, NAMES[id]); return;
       }
       if (['house', 'garage', 'kita', 'firestation', 'station'].includes(id)) {
