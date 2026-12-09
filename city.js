@@ -35,7 +35,7 @@
   const HSTREETS = [300, 620, 940, 1260, 1580];
   const VSTREETS = [-1200, -760, -320, 120, 560, 1000, 1600, 2040, 2480, 2920];
   const WORLD = { x: -1450, y: -220, w: 6300, h: 2200 };
-  const HOSPITAL = [1820, 470], MARKET = [-550, 470];
+  const HOSPITAL = [1820, 470], MARKET = [-550, 470], OLDTOWN = [-760, 205];
   const PLAZA = [560, 620];
   const CROSSING = { u: 375, v: 940, north: 882, south: 996 };
   const SNOWBANK = [1006, 530], PUMP = [1068, 820];
@@ -393,6 +393,85 @@
   function supermarket() {
     return shop(-690,365,-390,490,93,'#fff0c2','#60ad97','Супермаркет',{id:'supermarket'});
   }
+  // Altstadt: тесный ряд оштукатуренных домов, разные готические и барочные фронтоны.
+  // Деревянная резьба принадлежит ставням, дверям и балконам.
+  function oldTownHouse(u0, width, v1, h, rh, wall, kind, n) {
+    const u1=u0+width, um=(u0+u1)/2, v0=v1-112, k=PF(v1), [x,y]=P(u0,v1);
+    const roof='#a8736c', wood=['#866251','#537f79','#875f62','#69769a'][n%4], cream='#fff1d9';
+    let body=`<polygon ${paint(mix(wall,'#8e9da8',.3))} points="${pts([P(u0,v0),P(u0,v1),P(u0,v1,h),P(u0,v0,h)])}"/>`;
+    body+=`<polygon ${paint(dark(roof,.2))} points="${pts([P(um,v0,h+rh-10),P(um,v1,h+rh-10),P(u1,v1,h),P(u1,v0,h)])}"/>
+      <polygon ${paint(roof)} points="${pts([P(u0,v0,h),P(u0,v1,h),P(um,v1,h+rh-10),P(um,v0,h+rh-10)])}"/>
+      <polygon ${paint('#f5ece6','#b0a7ca')} points="${pts([P(um,v0,h+rh-10),P(um,v1,h+rh-10),P(um-13,v1,h+rh-28),P(um-13,v0,h+rh-28)])}"/>`;
+    const w=width, mid=w/2;
+    let top;
+    if(kind==='stepped') {
+      top=`M0,${-h}`;
+      for(let i=0;i<4;i++) top+=` H${i*w/10} V${-h-(i+1)*rh/4} H${(i+1)*w/10}`;
+      top+=` H${w*.6}`;
+      for(let i=3;i>=0;i--) top+=` H${w-i*w/10} V${-h-i*rh/4}`;
+      top+=` H${w}`;
+    } else if(kind==='curved') {
+      top=`M0,${-h} C${w*.3},${-h-2} ${w*.04},${-h-rh*.48} ${w*.29},${-h-rh*.5} C${w*.42},${-h-rh*.5} ${w*.26},${-h-rh} ${mid},${-h-rh} C${w*.74},${-h-rh} ${w*.58},${-h-rh*.5} ${w*.71},${-h-rh*.5} C${w*.96},${-h-rh*.48} ${w*.7},${-h-2} ${w},${-h}`;
+    } else if(kind==='pinnacle') {
+      top=`M0,${-h} L0,${-h-22} L8,${-h-12} L${w*.2},${-h-rh*.35} L${w*.2},${-h-rh*.55} L${w*.27},${-h-rh*.42} L${mid-6},${-h-rh+6} L${mid},${-h-rh-8} L${mid+6},${-h-rh+6} L${w*.73},${-h-rh*.42} L${w*.8},${-h-rh*.55} L${w*.8},${-h-rh*.35} L${w-8},${-h-12} L${w},${-h-22} L${w},${-h}`;
+    } else top=`M0,${-h} L${mid-8},${-h-rh+8} V${-h-rh-6} H${mid+8} V${-h-rh+8} L${w},${-h}`;
+    let front=`<path d="${top} V0 H0Z" ${paint(wall)} stroke="${cream}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="${top}" stroke="${cream}" stroke-width="4" stroke-linejoin="round" fill="none"/>
+      <path d="M3,-49 H${w-3} M3,${-h+5} H${w-3}" stroke="${cream}" stroke-width="3" opacity=".8"/>
+      <rect x="3" y="-46" width="${w-6}" height="46" ${paint(mix(wall,'#9b8c81',.13))}/>`;
+    // Три этажа с тонкими белыми наличниками, резные ставни у части окон.
+    for(let row=0;row<3;row++)for(let col=0;col<3;col++) {
+      const cx=16+col*(w-32)/2, wy=-h+18+row*(h-62)/3, ww=13,wh=23;
+      front+=winSvg(cx-ww/2,wy,ww,wh,'rect',(row+col+n)%4!==0,cream);
+      if((n+row+col)%3===0)for(const side of [-1,1]) {
+        const sx=cx+side*12-3;
+        front+=`<rect x="${sx}" y="${wy}" width="6" height="24" rx="1" fill="${wood}"/><path d="M${sx+3},${wy+7} l2,3 -2,3 -2,-3Z" fill="${cream}"/><path d="M${sx+1},${wy+17} h4 M${sx+1},${wy+20} h4" stroke="${cream}" stroke-width=".7" opacity=".6"/>`;
+      }
+      if(kind==='curved')front+=`<path d="M${cx-9},${wy-3} Q${cx-6},${wy-10} ${cx},${wy-7} Q${cx+6},${wy-10} ${cx+9},${wy-3}" stroke="${cream}" stroke-width="2" fill="none"/>`;
+    }
+    front+=winSvg(mid-8,-h-rh*.5,16,19,kind==='curved'?'arch':'rect',true,cream);
+    // Арочные порталы и резная филёнчатая дверь.
+    front+=`<path d="M${mid-12},0 V-25 A12,12 0 0 1 ${mid+12},-25 V0Z" fill="${wood}" stroke="${cream}" stroke-width="3"/>
+      <path d="M${mid},-35 V-3 M${mid-8},-24 l6,6 -6,6 -3,-6Z M${mid+8},-24 l-6,6 6,6 3,-6Z" stroke="${cream}" stroke-width="1" fill="none" opacity=".8"/>
+      <circle cx="${mid+4}" cy="-13" r="1.7" fill="#e9bb71"/>`;
+    for(const cx of [16,w-16])front+=`<path class="win p" style="--d:#b7d4e5;--n:#ffd98a" d="M${cx-8},-4 V-26 A8,8 0 0 1 ${cx+8},-26 V-4Z" stroke="${cream}" stroke-width="2"/>`;
+    if(n===1||n===5) {
+      const by=-57;
+      front+=`<path d="M9,${by} H${w-9} V${by+12} H9Z" fill="${wood}"/><path d="M8,${by-3} H${w-8}" stroke="${cream}" stroke-width="3"/>`;
+      for(let i=0;i<9;i++){const bx=14+i*(w-28)/8;front+=`<path d="M${bx},${by+2} l2,3 -2,3 -2,-3Z" fill="${cream}"/>`;}
+      front+=`<path d="M15,${by+12} q-3,10 9,13 M${w-15},${by+12} q3,10 -9,13" stroke="${wood}" stroke-width="4" fill="none"/>`;
+    }
+    // Пара резных завитков под карнизом, снежные шапки и тёплый фонарик.
+    front+=`<path d="M10,${-h+8} q7,0 5,7 q-2,4 -5,0 M${w-10},${-h+8} q-7,0 -5,7 q2,4 5,0" stroke="${wood}" stroke-width="2" fill="none"/>
+      <circle class="nightdot" cx="${mid+18}" cy="-28" r="7" fill="#ffdf94"/><rect x="${mid+15}" y="-33" width="6" height="10" rx="2" fill="#e9be73"/>`;
+    body+=`<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">${front}</g>`;
+    return `<g class="tap house oldtown-house map-control" data-id="old-house" role="button" tabindex="0" aria-label="Старый город: дом ${n+1}">${body}</g>`;
+  }
+  function oldTown() {
+    const palette=['#d9aa8b','#e2c76f','#9fbca5','#c68786','#b8cbd7','#e8c29a','#b8c88d','#dbadbd'];
+    const kinds=['gothic','stepped','pinnacle','curved','curved','gothic','stepped','pinnacle'];
+    const heights=[146,165,155,148,158,142,170,152];
+    let n=0;
+    for(const u0 of [-1148,-708]) {
+      let ground=quad(u0-4,164,u0+340,248,'#ddd3cd','#8581a4');
+      // Камни мостовой в проекции, со сдвигом рядов.
+      for(let v=172;v<247;v+=13)for(let u=u0+((v-172)/13%2)*14;u<u0+332;u+=28)
+        ground+=`<polygon points="${pts([P(u,v),P(u+24,v),P(u+24,v+10),P(u,v+10)])}" ${paint((u-u0)%3?'#ece2d7':'#d7c9bd','#8c88aa')} stroke="#b6a8ad" stroke-width=".4"/>`;
+      add(25,ground);
+      for(let i=0;i<4;i++,n++) add(46,oldTownHouse(u0+i*84,84,160,heights[n],55+(n%3)*10,palette[n],kinds[n],n));
+    }
+    const [x,y]=P(-540,210),k=PF(210);
+    add(205,`<g class="tap map-control" data-id="old-fountain" role="button" tabindex="0" aria-label="Фонтан старого города" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
+      <ellipse cy="4" rx="32" ry="13" fill="#797b9c" opacity=".35"/>
+      <ellipse rx="31" ry="13" fill="#b2afc1"/><ellipse cy="-4" rx="28" ry="10" fill="#dceaf5"/>
+      <path d="M-7,-3 V-28 H7 V-3Z" fill="#ae9fa6"/><ellipse cy="-28" rx="18" ry="7" fill="#ccc1bd"/><ellipse cy="-31" rx="16" ry="5" fill="#e8f1f8"/>
+      <circle cy="-47" r="8" fill="#cbb8a4"/><path class="fountain-water" d="M0,-45 Q-22,-48 -22,-10 M0,-45 Q22,-48 22,-10" fill="none" stroke="#b6e0f0" stroke-width="3"/>
+      <path d="M-28,-5 Q0,-18 28,-5" fill="none" stroke="#fff5f0" stroke-width="3"/>
+    </g>`);
+    add(220,bench(-1020,220));add(220,bench(-420,220));add(220,lamp(-1125,220));add(220,lamp(-392,220));
+    add(246,placeSign(-970,246,'Старый город','#79566b'));
+  }
+
   function extraDistricts() {
     const blocks=[[-1148,-812],[-708,-372],[1652,1988],[2092,2428],[2532,2868]];
     const colors=[['#ffccaf','#bc84b4'],['#bde7dd','#579ba9'],['#d5c8f6','#8c8ed1'],['#f5c2d4','#ab759c'],['#f9dfa6','#6c9ebd']];
@@ -435,7 +514,7 @@
     // север: лес и сказочные домики
     for (let i = 0; i < 30; i++) {
       const u = -560 + i * 80 + r() * 40, v = 30 + r() * 120;
-      if ((u > 200 && u < 360) || (u > 700 && u < 960) || (u > 1080 && u < 1320) || VSTREETS.some(x => Math.abs(x - u) < 70)) continue;
+      if ((u > -1210 && u < -340) || (u > 200 && u < 360) || (u > 700 && u < 960) || (u > 1080 && u < 1320) || VSTREETS.some(x => Math.abs(x - u) < 70)) continue;
       add(v, r() > .3 ? fir(u, v, .9 + r() * .5) : roundTree(u, v, .9));
     }
     add(150, gableV(220, 150, 340, 236, 66, 52, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff8db9', doorColor: '#ff6b7d', trim: '#ffffff', id: 'ginger' }));
@@ -495,6 +574,7 @@
       }
     }
     extraDistricts();
+    oldTown();
     // фонари вдоль улиц
     for (const v of HSTREETS) for (let u = -1300; u < 3100; u += 220) if (!VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170 && !(v === 620 && ((u > 1700 && u < 1940) || (u > -720 && u < -380)))) add(v - 56, lamp(u, v - 56));
     // светофоры
@@ -710,11 +790,12 @@
     nav.innerHTML = `<svg class="city-minimap" viewBox="${WORLD.x} ${WORLD.y} ${WORLD.w} ${WORLD.h}" role="img" aria-label="Мини-карта города. Нажми, чтобы перейти в другой район">
       <rect x="${WORLD.x}" y="${WORLD.y}" width="${WORLD.w}" height="${WORLD.h}" rx="100" fill="#dce4ef"/>
       <g fill="none" stroke="#9aaed1" stroke-width="34">${miniRoads}</g>
-      ${miniPoint(PLAZA,'Ё','#766399')}${miniPoint(HOSPITAL,'+','#43868d')}${miniPoint(MARKET,'М','#658d71')}
+      ${miniPoint(PLAZA,'Ё','#766399')}${miniPoint(HOSPITAL,'+','#43868d')}${miniPoint(MARKET,'М','#658d71')}${miniPoint(OLDTOWN,'С','#a36b76')}
       <rect class="city-miniview" fill="#fff1b83d" stroke="#553c70" stroke-width="22" rx="25"/>
     </svg>
     <div class="city-zoomrow"><button type="button" data-camera="out" aria-label="Отдалить карту">${icon('M5 12h14')}</button><output class="city-zoom" aria-live="polite">100%</output><button type="button" data-camera="in" aria-label="Приблизить карту">${icon('M5 12h14M12 5v14')}</button></div>
     <div class="city-panrow"><button type="button" data-camera="left" aria-label="Посмотреть левее">${icon('m14 5-7 7 7 7')}</button><button type="button" data-camera="home" aria-label="Вернуться к ёлке">К ёлке</button><button type="button" data-camera="right" aria-label="Посмотреть правее">${icon('m10 5 7 7-7 7')}</button></div>
+    <button class="city-oldtown" type="button" data-camera="oldtown" aria-label="Показать старый город">Старый город</button>
     <p>Тяни карту пальцем</p>`;
     el.appendChild(nav);
     const mini = nav.querySelector('.city-minimap'), miniView=nav.querySelector('.city-miniview'), zoomLabel=nav.querySelector('.city-zoom');
@@ -750,6 +831,7 @@
       if(action==='in')zoomBy(1.25); if(action==='out')zoomBy(.8);
       if(action==='left')camera.x-=camera.w*.55; if(action==='right')camera.x+=camera.w*.55;
       if(action==='home'){camera.x=750;camera.y=520;camera.zoom=1;}
+      if(action==='oldtown'){const [x,y]=P(...OLDTOWN);camera.x=x;camera.y=y-75;camera.zoom=camera.ratio>1.2?1.55:1.05;}
       updateCamera();
     });
     svg.setAttribute('tabindex','0'); svg.setAttribute('aria-label','Карта города Бипа. Стрелки перемещают карту, плюс и минус меняют масштаб.');
@@ -1196,6 +1278,8 @@
       const t = evt.target.closest('[data-id]');
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
+      if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
+      if (id === 'old-fountain') { t.classList.toggle('flowing'); Scene.sound.object('fish'); bubble(p.x,p.y-40,t.classList.contains('flowing')?'Фонтан журчит!':'Тихий фонтан'); return; }
       if (id === 'hospital' || isAmbulance(id)) { dispatchAmbulance(cars.find(c => c.id === id)); return; }
       if (id === 'supermarket') { Scene.sound.object('shop'); t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); bubble(p.x,p.y-25,'Супермаркет открыт!'); return; }
       if (id !== 'kovshik') Scene.reactToTap(t.closest('.mapcar') || t, evt);
