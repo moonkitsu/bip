@@ -865,9 +865,8 @@
     const fx = svg.querySelector('.fx');
 
     // Камера меняет только viewBox: все касания и слои продолжают жить в координатах города.
-    const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
     const nav = document.createElement('aside');
-    nav.className = 'city-mapnav'; nav.setAttribute('aria-label','Обзор и масштаб города');
+    nav.className = 'city-mapnav'; nav.setAttribute('aria-label','Обзор города');
     // Здесь u/v — обычная карта сверху: улицы параллельны, крыши видны в плане.
     const MAP = { u0: -1400, v0: -40, u1: 3200, v1: 1880, scale: .07, pad: 9, w: 340, h: 153 };
     const mapPoint = ([u,v]) => [MAP.pad+(u-MAP.u0)*MAP.scale, MAP.pad+(v-MAP.v0)*MAP.scale];
@@ -904,13 +903,9 @@
       ${roofs}
       <polygon class="city-miniview" fill="#674e8230" stroke="#5d3b7c" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
       ${placeArt}
-    </svg>
-    <div class="city-zoomrow"><button type="button" data-camera="out" aria-label="Отдалить карту">${icon('M5 12h14')}</button><output class="city-zoom" aria-live="polite">100%</output><button type="button" data-camera="in" aria-label="Приблизить карту">${icon('M5 12h14M12 5v14')}</button></div>
-    <div class="city-panrow"><button type="button" data-camera="left" aria-label="Посмотреть левее">${icon('m14 5-7 7 7 7')}</button><button type="button" data-camera="home" aria-label="Вернуться к ёлке">К ёлке</button><button type="button" data-camera="right" aria-label="Посмотреть правее">${icon('m10 5 7 7-7 7')}</button></div>
-    <button class="city-oldtown" type="button" data-camera="oldtown" aria-label="Показать старый город">Старый город</button>
-    <p>Нажми на район на карте</p>`;
+    </svg>`;
     el.appendChild(nav);
-    const mini = nav.querySelector('.city-minimap'), miniView=nav.querySelector('.city-miniview'), zoomLabel=nav.querySelector('.city-zoom');
+    const mini = nav.querySelector('.city-minimap'), miniView=nav.querySelector('.city-miniview');
     const camera = { x: 750, y: 520, zoom: 1, base: 1500, ratio: 1, w: 1500, h: 900 };
     let drag = null, suppressMapClick = 0;
     const minimumZoom = () => Math.max(.35, camera.base / Math.min(WORLD.w, WORLD.h * camera.ratio));
@@ -935,9 +930,6 @@
         footprint=clipped;
       }
       miniView.setAttribute('points',pts(footprint.map(mapPoint)));
-      zoomLabel.textContent = Math.round(camera.base/camera.w*100)+'%';
-      nav.querySelector('[data-camera="out"]').disabled=camera.zoom<=minimumZoom()+.001;
-      nav.querySelector('[data-camera="in"]').disabled=camera.zoom>=2;
     }
     function fit() {
       const r=el.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -949,14 +941,6 @@
       camera.zoom=Math.max(.35,Math.min(2,camera.zoom*factor)); updateCamera();
       camera.x+=(nx-.5)*(oldW-camera.w);camera.y+=(ny-.5)*(oldH-camera.h);updateCamera();
     }
-    nav.addEventListener('click',evt=>{
-      const action=evt.target.closest('[data-camera]')?.dataset.camera; if (!action) return;
-      if(action==='in')zoomBy(1.25); if(action==='out')zoomBy(.8);
-      if(action==='left')camera.x-=camera.w*.55; if(action==='right')camera.x+=camera.w*.55;
-      if(action==='home'){camera.x=750;camera.y=520;camera.zoom=1;}
-      if(action==='oldtown'){const [x,y]=P(...OLDTOWN);camera.x=x;camera.y=y-75;camera.zoom=camera.ratio>1.2?1.55:1.05;}
-      updateCamera();
-    });
     svg.setAttribute('tabindex','0'); svg.setAttribute('aria-label','Карта города Бипа. Стрелки перемещают карту, плюс и минус меняют масштаб.');
     svg.addEventListener('keydown',evt=>{
       if(evt.target!==svg)return;
