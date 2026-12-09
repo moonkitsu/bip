@@ -35,6 +35,8 @@
   const HSTREETS = [300, 620, 940, 1260];
   const VSTREETS = [120, 560, 1000];
   const PLAZA = [560, 620];
+  const CROSSING = { u: 375, v: 940, north: 882, south: 996 };
+  const SNOWBANK = [1006, 530], PUMP = [1068, 820];
   function streets() {
     let s = '';
     const ROAD = '#aab9e8', ROADN = '#635f9f', SIDE = '#e5edff';
@@ -49,6 +51,10 @@
       if (u === PLAZA[0] && v === PLAZA[1]) continue;
       for (let i = 0; i < 5; i++) s += quad(u - 34 + i * 15, v - 64, u - 26 + i * 15, v - 46, '#f4f6ff', '#8f98cc');
     }
+    const { u, v } = CROSSING;
+    s += quad(u - 23, v - 40, u + 23, v + 40, ROAD, ROADN);
+    for (let dv = -36; dv < 40; dv += 15) s += quad(u - 23, v + dv, u + 23, v + dv + 8, '#fffaf2', '#d2d7fa');
+    s += quad(1010, PUMP[1] - 18, 1140, 892, SIDE, '#8686c0');
     return s;
   }
   function plaza() {
@@ -67,6 +73,7 @@
   function box(u0, v0, u1, v1, h, wall, roof, o = {}) {
     const vm = (v0 + v1) / 2, rh = o.flat ? 0 : (o.rh ?? 34);
     const west = dark(wall, .25);
+    const firestation = o.id === 'firestation';
     let s = `<g class="tap house" data-id="${o.id || 'house'}">`;
     s += `<polygon ${paint(mix(wall, '#92a9be', .28), dark(west, .6))} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, h), P(u0, v0, h)])}"/>`;
     s += sunlitWall(wall, [P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)]);
@@ -80,8 +87,10 @@
       const lit = r() > .25;
       s += `<rect class="win p" style="--d:#d6e4ff;--n:${lit ? '#ffd98a' : '#456387'}" x="${f(fx0 + 10 + c * step + step / 2 - 9)}" y="${f(fy - h + 12 + rr * 40)}" width="18" height="22" rx="4"/>`;
     }
+    if (firestation) s += `<g class="map-control" data-id="fire-gate" role="button" tabindex="0" aria-label="Вызвать Динь-Дона"><rect x="${f(fx0 + w / 2 - 34)}" y="${f(fy - 52)}" width="68" height="52" rx="6" fill="#4a3d70"/><g class="fire-gate">`;
     if (o.door) s += `<rect ${paint(o.doorColor || '#6c7fa2')} x="${f(fx0 + w / 2 - (o.door === 'wide' ? 34 : 11))}" y="${f(fy - (o.door === 'wide' ? 52 : 34))}" width="${o.door === 'wide' ? 68 : 22}" height="${o.door === 'wide' ? 52 : 34}" rx="${o.door === 'wide' ? 6 : 10}"/>`;
     if (o.door === 'wide') for (let i = 1; i < 5; i++) s += `<line x1="${f(fx0 + w / 2 - 32)}" x2="${f(fx0 + w / 2 + 32)}" y1="${f(fy - 52 + i * 10)}" y2="${f(fy - 52 + i * 10)}" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>`;
+    if (firestation) s += '</g></g>';
     // крыша
     if (rh) {
       s += `<polygon ${paint('#fff4fa', '#8a93c8')} points="${pts([P(u0, v0, h), P(u1, v0, h), P(u1, vm, h + rh), P(u0, vm, h + rh)])}"/>`;
@@ -148,8 +157,39 @@
       <rect x="${f(x + 128)}" y="${f(y - 152)}" width="24" height="16" rx="3" ${paint('#ff9a5c')}/>
       <circle class="beacon" cx="${f(x)}" cy="${f(y - 236)}" r="5" fill="#ff6b7d"/></g>`;
   }
-  function pump(u, v) {
+  function crossingButton() {
+    const [x, y] = P(CROSSING.u + 37, CROSSING.north);
+    return `<g class="crossing-button map-control" data-id="crossing" role="button" tabindex="0" aria-label="Попросить зелёный для Пончика" data-state="idle" transform="translate(${f(x)},${f(y)})">
+      <rect x="-20" y="-75" width="40" height="75" fill="transparent"/>
+      <rect x="-3" y="-47" width="6" height="47" rx="3" fill="#586192"/>
+      <rect x="-15" y="-73" width="30" height="34" rx="8" fill="#454578"/>
+      <circle class="crossing-lamp" cy="-56" r="10" fill="#ffd46f"/>
+      <g fill="#4c3b64" pointer-events="none"><ellipse cy="-54" rx="4" ry="3"/><circle cx="-4.4" cy="-58" r="1.5"/><circle cy="-61" r="1.6"/><circle cx="4.4" cy="-58" r="1.5"/></g>
+    </g>`;
+  }
+  function roadSnow() {
+    const [u, v] = SNOWBANK;
+    const [x, y] = P(u + 37, v);
+    return `<g class="road-snow map-control" data-id="road-snow" data-cleared="false" tabindex="0" role="button" aria-label="Сугроб на дороге">
+      <g class="snow-chunk">${mound(u - 21, v + 4, 33)}</g>
+      <g class="snow-chunk">${mound(u + 1, v - 4, 42)}</g>
+      <g class="snow-chunk">${mound(u + 22, v + 8, 27)}</g>
+      <g transform="translate(${f(x)},${f(y)})">
+        <rect x="-17" y="-34" width="34" height="40" fill="transparent"/>
+        <path d="M-13 0 L-4 -28 Q0 -34 4 -28 L13 0 Z" fill="#ff9a5c"/><path d="M-8 -14 H8 L10 -8 H-10 Z" fill="#fff3e1"/><rect x="-17" y="-3" width="34" height="6" rx="3" fill="#a86778"/>
+      </g>
+    </g>`;
+  }
+  function pump(u, v, interactive = false) {
     const [x, y] = P(u, v);
+    if (interactive) return `<g class="fuel-pump map-control" data-id="pump" data-state="idle" tabindex="0" role="button" aria-label="Заправить ближайшую машинку" transform="translate(${f(x)},${f(y)})">
+      <rect x="-24" y="-62" width="52" height="66" fill="transparent"/>
+      <path d="M15 -8 C32 -9 30 -32 19 -31" fill="none" stroke="#4e4b7f" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-16" y="-56" width="32" height="56" rx="8" fill="#dc8397"/>
+      <rect x="-11" y="-49" width="22" height="16" rx="4" fill="#4f497e"/>
+      ${[-6, 0, 6].map(dx => `<circle class="fuel-light" cx="${dx}" cy="-41" r="2.4" fill="#d2ffe3"/>`).join('')}
+      <path d="M0 -27 Q-13 -13 0 -12 Q13 -13 0 -27Z" fill="#fff3dd"/>
+    </g>`;
     return `<g><rect x="${f(x - 12)}" y="${f(y - 44)}" width="24" height="44" rx="6" ${paint('#ed9fa2')}/><rect x="${f(x - 7)}" y="${f(y - 38)}" width="14" height="10" rx="2" class="p" style="--d:#e9f2ff;--n:#bfffe0"/></g>`;
   }
   function bench(u, v) {
@@ -158,7 +198,9 @@
   }
   function snowman(u, v) {
     const [x, y] = P(u, v);
-    return `<g class="tap" data-id="snowman"><circle cx="${f(x)}" cy="${f(y - 14)}" r="15" ${paint('#fff4fa', '#a9b2e0')}/><circle cx="${f(x)}" cy="${f(y - 38)}" r="11" ${paint('#fff4fa', '#a9b2e0')}/><path d="M${f(x)},${f(y - 38)} l12,2 l-12,2 Z" fill="#ff9a5c"/><circle cx="${f(x - 4)}" cy="${f(y - 42)}" r="1.8" fill="#22305f"/><circle cx="${f(x + 4)}" cy="${f(y - 42)}" r="1.8" fill="#22305f"/><rect x="${f(x - 9)}" y="${f(y - 56)}" width="18" height="8" rx="2" fill="#5b6ac0"/></g>`;
+    return `<g class="tap" data-id="snowman"><circle cx="${f(x)}" cy="${f(y - 14)}" r="15" ${paint('#fff4fa', '#a9b2e0')}/><circle cx="${f(x)}" cy="${f(y - 38)}" r="11" ${paint('#fff4fa', '#a9b2e0')}/><path d="M${f(x)},${f(y - 38)} l12,2 l-12,2 Z" fill="#ff9a5c"/><circle cx="${f(x - 4)}" cy="${f(y - 42)}" r="1.8" fill="#22305f"/><circle cx="${f(x + 4)}" cy="${f(y - 42)}" r="1.8" fill="#22305f"/>
+      <g transform="translate(${f(x)},${f(y - 49)})"><g class="snowman-bucket"><path d="M-8 -12 H8 L6 0 H-6Z" fill="#687bd1"/><path d="M-9 -12 H9 M-7 -8 Q0 -1 7 -8" fill="none" stroke="#a9c5ff" stroke-width="2" stroke-linecap="round"/></g></g>
+    </g>`;
   }
 
   // ---------- разные дома ----------
@@ -363,7 +405,7 @@
     add(870, bench(380, 870)); add(860, snowman(270, 860));
     add(700, box(690, 712, 940, 856, 110, '#ff9fad', '#e97896', { door: 'wide', id: 'firestation', doorColor: '#ffd0d6' }));
     add(720, box(1080, 720, 1300, 800, 20, '#e9edff', '#e9edff', { flat: true, id: 'station' }));
-    add(860, pump(1130, 860) + pump(1220, 860));
+    add(PUMP[1], pump(...PUMP, true)); add(860, pump(1220, 860));
     add(700, shop(1310, 720, 1440, 860, 70, '#e3f1ff', '#419fae', 'Тёплый бак', { id: 'station' }));
 
     // южные кварталы — разные дома
@@ -400,20 +442,52 @@
     for (const [u, v] of lights) add(v - 60, tlight(u + 56, v - 56, u + ',' + v));
     add(244, semyonSprite(616, 244));
     // стоящие герои
-    add(560, sprite('kovshik', 1160, 560, .34, { face: 'happy' }, true));
-    add(850, sprite('puppy', 420, 850, .5));
+    add(SNOWBANK[1], roadSnow());
+    add(530, sprite('kovshik', 1100, 530, .43, { face: 'happy' }, true));
+    add(CROSSING.north, crossingButton());
+    add(CROSSING.north, sprite('puppy', CROSSING.u, CROSSING.north, .64));
   }
 
   // ---------- маршруты ----------
-  function rect(u0, v0, u1, v1, cw) { return cw ? [[u0, v0], [u1, v0], [u1, v1], [u0, v1]] : [[u0, v0], [u0, v1], [u1, v1], [u1, v0]]; }
   function ring(cu, cv, r, n = 32) { const a = []; for (let i = 0; i < n; i++) { const t = -i / n * Math.PI * 2; a.push([cu + Math.cos(t) * r, cv + Math.sin(t) * r]); } return a; }
+  const MAIN = [[138, 318], [982, 318], [982, 922], [138, 922]];
+  const CIRCLE = ring(...PLAZA, 112);
   const CARS = [
-    { id: 'bip', route: rect(138, 318, 982, 922, true), speed: 70, scale: .42, at: 0, face: 'happy' },
-    { id: 'ryzhik', route: ring(PLAZA[0], PLAZA[1], 112), speed: 55, scale: .36, at: 0, face: 'happy', ring: true },
-    { id: 'papa', route: rect(102, 282, 1018, 958, false), speed: 50, scale: .36, at: 900, face: 'happy' },
-    { id: 'fara', route: rect(138, 318, 982, 922, true), speed: 60, scale: .36, at: 2190, face: 'calm' },
-    { id: 'mayak', route: rect(138, 318, 982, 922, true), speed: 75, scale: .34, at: 1620, face: 'happy' },
+    { id: 'bip', speed: 84, scale: .42, at: 0, face: 'happy' },
+    { id: 'ryzhik', speed: 55, scale: .36, at: 0, face: 'happy', ring: true },
+    { id: 'papa', speed: 66, scale: .36, at: 1810, face: 'happy' },
+    { id: 'fara', speed: 74, scale: .36, at: 2190, face: 'calm' },
+    { id: 'mayak', speed: 78, scale: .34, at: 1505, face: 'happy' },
   ];
+
+  function makePath(points, loop = false) {
+    let length = 0;
+    const ends = loop ? [...points.slice(1), points[0]] : points.slice(1);
+    const segments = ends.flatMap(([u, v], i) => {
+      const [x, y] = points[i], size = Math.hypot(u - x, v - y);
+      if (!size) return [];
+      const segment = { u: x, v: y, du: (u - x) / size, dv: (v - y) / size, from: length, size };
+      length += size;
+      return [segment];
+    });
+    return { segments, length, loop };
+  }
+  const road = makePath(MAIN, true), circleRoad = makePath(CIRCLE, true);
+  const wrapDistance = (d, length) => ((d % length) + length) % length;
+  function posAt(path, distance) {
+    const d = path.loop ? wrapDistance(distance, path.length) : Math.min(distance, path.length);
+    const s = path.segments.find(seg => d < seg.from + seg.size) || path.segments.at(-1);
+    return { u: s.u + (d - s.from) * s.du, v: s.v + (d - s.from) * s.dv, du: s.du, dv: s.dv, path, d };
+  }
+  function distanceAt(path, [u, v]) {
+    let distance = 0, best = Infinity;
+    for (const s of path.segments) {
+      const offset = Math.max(0, Math.min(s.size, (u - s.u) * s.du + (v - s.v) * s.dv));
+      const error = Math.hypot(u - s.u - offset * s.du, v - s.v - offset * s.dv);
+      if (error < best) { best = error; distance = s.from + offset; }
+    }
+    return distance;
+  }
 
   // вид спереди и сзади — когда машинка едет к нам или от нас
   function carFB(kind, view, face) {
@@ -514,74 +588,351 @@
     const lightState = {};
     svg.querySelectorAll('.tlight').forEach(t => { lightState[t.dataset.k] = 'green'; });
     lightState['560,300'] = 'green';
-    const lightPts = Object.keys(lightState).map(k => k.split(',').map(Number));
-    const cars = CARS.filter(c => !c.hidden).map(c => {
+    const lightPts = Object.keys(lightState).map(key => ({ key, point: key.split(',').map(Number) }));
+    const roadLayers = new Map([...svg.querySelectorAll('.C')].map(g => [Number(g.dataset.b), g]));
+    const cars = CARS.map(c => {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', 'mapcar tap');
       g.dataset.id = c.id;
-      const kind = c.char || c.id;
-      g.innerHTML = `<g class="sideview">${Scene.CHARS[kind]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${carFB(kind, 'front', c.face)}${carFB(kind, 'back', c.face)}`;
-      const lens = []; let total = 0;
-      for (let i = 0; i < c.route.length; i++) { const a = c.route[i], b = c.route[(i + 1) % c.route.length]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); lens.push(l); total += l; }
-      return { ...c, g, lens, total, d: c.at, band: -1 };
+      g.innerHTML = `<g class="sideview">${Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${carFB(c.id, 'front', c.face)}${carFB(c.id, 'back', c.face)}
+        ${c.id === 'ryzhik' ? '<g class="bread-load" pointer-events="none"><path d="M-25 -166 Q-26 -197 4 -203 Q27 -209 25 -189 Q21 -171 -25 -166Z" fill="#ffdb9a" stroke="#ae705d" stroke-width="4"/><path d="M-14 -187 l9 11 M-2 -193 l9 11 M11 -198 l7 10" stroke="#ae705d" stroke-width="3" stroke-linecap="round"/></g>' : ''}`;
+      const loop = c.ring ? circleRoad : road;
+      return { ...c, g, loop, pos: posAt(loop, c.at), d: c.at, band: -1, velocity: 0, curb: parkingOffset(c), queueDelay: 0 };
     });
-    function posAt(c, d) {
-      d = ((d % c.total) + c.total) % c.total;
-      for (let i = 0; i < c.route.length; i++) {
-        if (d <= c.lens[i]) { const a = c.route[i], b = c.route[(i + 1) % c.route.length], t = d / c.lens[i]; return { u: a[0] + (b[0] - a[0]) * t, v: a[1] + (b[1] - a[1]) * t, du: (b[0] - a[0]) / c.lens[i], dv: (b[1] - a[1]) / c.lens[i] }; }
-        d -= c.lens[i];
-      }
-      return { u: c.route[0][0], v: c.route[0][1], du: 1, dv: 0 };
-    }
-    function blocked(c, p) {
-      if (c.ring) return false;
-      for (const [lu, lv] of lightPts) {
-        if (lightState[lu + ',' + lv] === 'green') continue;
-        const du = lu - p.u, dv = lv - p.v, dist = Math.hypot(du, dv);
-        const ahead = du * p.du + dv * p.dv;
-        if (ahead > 30 && ahead < 95 && Math.abs(du * p.dv - dv * p.du) < 40) return true;
-      }
-      return false;
-    }
+    const fireTruck = cars.find(c => c.id === 'mayak');
+    const deliveryVan = cars.find(c => c.id === 'ryzhik');
+    const firestation = svg.querySelector('[data-id="firestation"]');
+    const snowmanNode = svg.querySelector('[data-id="snowman"]');
+    const pumpNode = svg.querySelector('.fuel-pump');
+    const fuelLights = [...pumpNode.querySelectorAll('.fuel-light')];
+    const snowNode = svg.querySelector('.road-snow');
+    const chunks = [...snowNode.querySelectorAll('.snow-chunk')];
+    const excavator = svg.querySelector('.kovshik');
+    const crossingButton = svg.querySelector('.crossing-button');
+    const puppy = svg.querySelector('[data-sid="puppy"]');
+    let walking = 0, puppySide = 0, crossing = 'idle', crossingWait = 0;
+    let cutSnow = 0, diggingTime = 0;
+    let fireRequested = false, deliveryRequested = false;
     let night = false;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function parkingOffset(car) {
+      if (car.ring) return 0;
+      return car.id === 'mayak' ? 26 : -24;
+    }
+    function aheadOf(p, [u, v]) { return (u - p.u) * p.du + (v - p.v) * p.dv; }
+    function acrossFrom(p, [u, v]) { return Math.abs((u - p.u) * p.dv - (v - p.v) * p.du); }
+    function approaching(p, point, near = 36, far = 96) {
+      const ahead = aheadOf(p, point);
+      return ahead > near && ahead < far && acrossFrom(p, point) < 43;
+    }
+    const zebra = [CROSSING.u, CROSSING.v], zebraClearance = 64;
+    function onZebra(p) {
+      return Math.abs(p.u - CROSSING.u) <= zebraClearance && Math.abs(p.v - CROSSING.v) < 40;
+    }
+    function roadSpeed(car, p, priorityJunction, speed) {
+      if (p.path === circleRoad) return speed;
+      const brakeFor = (point, clearAt, stopAt) => {
+        if (approaching(p, point, clearAt, stopAt + 55)) {
+          const gap = aheadOf(p, point) - stopAt;
+          speed = Math.min(speed, gap > 1 ? gap * 3 : 0);
+        }
+      };
+      if (crossing !== 'idle') brakeFor(zebra, zebraClearance, 88);
+      if (cutSnow < chunks.length && p.dv > .7) brakeFor(SNOWBANK, 20, 76);
+      if (car.job?.type !== 'fire') {
+        for (const { point, key } of lightPts) {
+          if (lightState[key] !== 'green' || point === priorityJunction) brakeFor(point, 36, 80);
+        }
+      }
+      return speed;
+    }
+    function followingSpeed(car, p, traffic, speed) {
+      if (p.path === circleRoad) return speed;
+      for (const { other, next, active } of traffic) {
+        if (other === car || !active) continue;
+        const sameLoop = p.path === road && next.path === road;
+        // На выезде пожарная перестраивается из очереди на свободную полосу.
+        if (car.job?.type === 'fire' && p.path !== road && p.dv > .35 && next.path === road) continue;
+        const point = [next.u, next.v];
+        const ahead = sameLoop ? wrapDistance(next.d - p.d, road.length) : aheadOf(p, point);
+        const sameLane = sameLoop || (acrossFrom(p, point) < 24 && p.du * next.du + p.dv * next.dv > .55);
+        if (sameLane && ahead > 0 && ahead < 160) speed = Math.min(speed, Math.max(0, (ahead - 103) * 2));
+      }
+      return speed < 2 ? 0 : speed;
+    }
     function place(c) {
-      const p = posAt(c, c.d);
-      const [x, y] = P(p.u, p.v);
+      const p = c.pos, v = p.v + p.du * c.curb;
+      const [x, y] = P(p.u - p.dv * c.curb, v);
       const right = p.du + K * p.dv >= 0;
       const view = Math.abs(p.du) >= Math.abs(p.dv) ? 'side' : p.dv > 0 ? 'front' : 'back';
       if (view !== c.view) { c.g.dataset.view = view; c.view = view; }
-      const scl = c.scale * PF(p.v), sx = view === 'side' && !right ? -scl : scl;
+      const scl = c.scale * PF(v), sx = view === 'side' && !right ? -scl : scl;
       c.g.setAttribute('transform', `translate(${f(x)},${f(y)}) scale(${f(sx * 1000) / 1000},${f(scl * 1000) / 1000})`);
       c.g.querySelector('.sideview .char').classList.toggle('beams', night);
-      const band = bucketOf(p.v);
-      if (band !== c.band) { svg.querySelector(`.C[data-b="${band}"]`).appendChild(c.g); c.band = band; }
-      return p;
+      const band = bucketOf(v);
+      if (band !== c.band) { roadLayers.get(band).appendChild(c.g); c.band = band; }
     }
     cars.forEach(place);
     Scene.prepareTapMotion(svg);
 
     let raf = 0, last = 0, running = false;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function frame(t) {
       if (!running) return;
       const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
+      updateCrossing(dt);
+      updateSnow(dt);
+      if (fireRequested && !fireTruck.job) dispatchFire();
+      if (deliveryRequested && !deliveryVan.job) startDelivery();
+      const priorityJunction = fireTruck.job?.type === 'fire'
+        ? lightPts.find(({ point }) => approaching(fireTruck.pos, point, -27, 145))?.point : null;
+      const traffic = cars.map(other => ({ other, next: other.pos, active: other.go || other.job?.steps[0]?.path }));
       for (const c of cars) {
-        const p = posAt(c, c.d);
-        const stop = !c.go || blocked(c, p);
-        if (!stop && !reduce) c.d += c.speed * dt;
-        c.g.querySelector('.sideview .char').classList.toggle('driving', !stop && !reduce);
-        c.g.classList.toggle('moving', !stop && !reduce);
-        place(c);
+        const step = c.job?.steps[0], p = c.pos;
+        if (step && !step.path) {
+          step.elapsed += dt;
+          step.tick?.(Math.min(1, step.elapsed / step.seconds));
+          if (step.elapsed >= step.seconds) finishStep(c);
+          continue;
+        }
+        const clearing = crossing === 'waiting' && onZebra(p);
+        const active = step || c.go || clearing;
+        const targetCurb = active ? 0 : parkingOffset(c);
+        c.curb = reduce ? targetCurb : c.curb + (targetCurb - c.curb) * Math.min(1, dt * 5);
+        const streetLimit = active ? roadSpeed(c, p, priorityJunction, step?.speed ?? c.speed) : 0;
+        let limit = followingSpeed(c, p, traffic, streetLimit);
+        if (streetLimit > 0 && !limit) c.queueDelay = .24;
+        if (limit > 0 && c.queueDelay > 0) {
+          c.queueDelay = Math.max(0, c.queueDelay - dt);
+          limit = 0;
+        }
+        c.velocity = Math.min(limit, c.velocity + dt * 270);
+        const moving = c.velocity > 0 && !reduce;
+        if (step && reduce) {
+          step.elapsed += dt;
+          if (step.elapsed > .3) {
+            c.pos = posAt(step.path, step.end);
+            finishStep(c);
+          }
+        } else if (moving) {
+          const delta = c.velocity * dt;
+          if (step) {
+            step.d = Math.min(step.end, step.d + delta);
+            c.pos = posAt(step.path, step.d);
+            if (step.d >= step.end) finishStep(c);
+          } else {
+            c.d = wrapDistance(c.d + delta, c.loop.length);
+            c.pos = posAt(c.loop, c.d);
+          }
+        }
+        showDriving(c, moving);
       }
       raf = requestAnimationFrame(frame);
+    }
+    function showDriving(c, moving) {
+      c.g.querySelector('.sideview .char').classList.toggle('driving', moving);
+      c.g.classList.toggle('moving', moving);
+      place(c);
     }
     function start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); }
     function stop() { running = false; cancelAnimationFrame(raf); }
 
+    // У каждого выезда есть участки дороги и остановки. Тот же кадр, что ведёт
+    // обычные машинки, проводит их через светофоры и возвращает на круг.
+    function loopTo(car, point, speed) {
+      const path = car.loop, d = wrapDistance(car.d, path.length);
+      return { path, d, end: d + wrapDistance(distanceAt(path, point) - d, path.length), speed, elapsed: 0 };
+    }
+    function drive(points, speed) {
+      const path = makePath(points);
+      return { path, d: 0, end: path.length, speed, elapsed: 0 };
+    }
+    function dwell(seconds, begin, tick) { return { seconds, begin, tick, elapsed: 0 }; }
+    function beginTrip(car, type, steps, rejoin) {
+      car.job = { type, steps, rejoin };
+      car.g.dataset.trip = type;
+      beginStep(car);
+    }
+    function beginStep(car) {
+      const step = car.job.steps[0];
+      if (step.path) {
+        car.pos = posAt(step.path, step.d);
+        if (step.d === step.end) finishStep(car);
+      } else {
+        car.velocity = 0;
+        showDriving(car, false);
+        step.begin?.();
+      }
+    }
+    function finishStep(car) {
+      const job = car.job;
+      job.steps.shift();
+      if (job.steps.length) {
+        beginStep(car);
+      } else {
+        car.d = distanceAt(car.loop, job.rejoin);
+        car.pos = posAt(car.loop, car.d);
+        car.job = null;
+        delete car.g.dataset.trip;
+        car.g.classList.remove('responding', 'carrying-bread');
+        if (job.type === 'fuel') {
+          pumpNode.dataset.state = 'idle';
+          fuelLights.forEach(light => light.classList.remove('lit'));
+        }
+      }
+    }
+
+    function placePuppy(v, north) {
+      const [x, y] = P(CROSSING.u, v), k = .64 * PF(v);
+      puppy.setAttribute('transform', `translate(${f(x)},${f(y)}) scale(${north ? -k : k},${k})`);
+      const layer = roadLayers.get(bucketOf(v));
+      if (puppy.parentNode !== layer) layer.appendChild(puppy);
+    }
+    function setCrossing(state) {
+      crossing = state;
+      crossingButton.dataset.state = state;
+      puppy.classList.toggle('puppy-walking', state === 'walking');
+    }
+    function updateCrossing(dt) {
+      if (crossing === 'waiting') {
+        crossingWait += dt;
+        if (crossingWait < .45 || (!reduce && cars.some(c => onZebra(c.pos)))) return;
+        walking = 0;
+        setCrossing('walking');
+        sayAt(zebra, 'Пончик, иди!');
+      }
+      if (crossing !== 'walking') return;
+      walking = Math.min(1, walking + dt / (reduce ? .5 : 1.65));
+      const { north, south } = CROSSING;
+      const from = puppySide ? south : north, to = puppySide ? north : south;
+      if (!reduce || walking === 1) placePuppy(lerp(from, to, walking), puppySide);
+      if (walking === 1) {
+        puppySide = 1 - puppySide;
+        setCrossing('idle');
+      }
+    }
+
+    function updateSnow(dt) {
+      if (cutSnow === chunks.length || !excavator.classList.contains('digging')) return;
+      diggingTime += dt;
+      if (diggingTime < .95 + 2.2 * cutSnow) return;
+      chunks[cutSnow++].classList.add('scooped');
+      if (cutSnow === chunks.length) {
+        snowNode.dataset.cleared = 'true';
+        snowNode.setAttribute('aria-label', 'Вернуть сугроб на дорогу');
+        sayAt(SNOWBANK, 'Дорога свободна!');
+      }
+    }
+    function resetSnow() {
+      if (cutSnow !== chunks.length) return;
+      diggingTime = cutSnow = 0;
+      excavator.classList.remove('digging');
+      chunks.forEach(chunk => chunk.classList.remove('scooped'));
+      snowNode.dataset.cleared = 'false';
+      snowNode.setAttribute('aria-label', 'Сугроб на дороге');
+      sayAt(SNOWBANK, 'Снова снег!');
+    }
+
+    function dispatchFire() {
+      const car = fireTruck, home = [810, 922], stopBySnowman = [269, 958], rejoin = [138, 922];
+      const onSouth = car.pos.v === 922 && car.pos.du < 0;
+      const start = onSouth ? [car.pos.u, car.pos.v] : home;
+      fireRequested = false;
+      car.g.classList.add('responding');
+      firestation.classList.add('gate-open');
+      Scene.sound.object('mayak');
+      const steps = [dwell(.4)];
+      if (!onSouth) steps.push(loopTo(car, home, 165));
+      const mergeU = Math.max(275, start[0] - 48);
+      const approach = start[0] >= 285
+        ? [start, [mergeU, 958], stopBySnowman]
+        : [start, [start[0] + 30, 958], stopBySnowman];
+      steps.push(
+        drive(approach, 165),
+        dwell(1.05, () => {
+          snowmanNode.classList.remove('bucket-lost');
+          car.g.classList.remove('responding');
+          firestation.classList.remove('gate-open');
+          sayAt([260, 867], 'Ведро нашлось!');
+        }),
+        drive([stopBySnowman, [175, 958], rejoin], 90)
+      );
+      beginTrip(car, 'fire', steps, rejoin);
+    }
+
+    function startFuel() {
+      if (pumpNode.dataset.state !== 'idle') return;
+      const available = cars.filter(car => !car.job && !(car === fireTruck && fireRequested));
+      const distance = car => Math.hypot(car.pos.u - PUMP[0], car.pos.v - PUMP[1]);
+      const car = available.sort((a, b) => distance(a) - distance(b))[0];
+      if (!car) return;
+      const bay = [1050, 873];
+      const roundabout = [672, 620], rejoin = car.ring ? roundabout : [958, 922];
+      const approach = [982, 806];
+      const onSouth = car.pos.v === 922 && car.pos.u >= 685;
+      const steps = [];
+      if (car.ring) {
+        steps.push(loopTo(car, roundabout, 108),
+          drive([roundabout, [982, 620], [982, 806], [1020, 851], bay], 142));
+      } else if (onSouth) {
+        steps.push(drive([[car.pos.u, 922], [Math.min(car.pos.u + 26, 968), 962],
+          [976, 962], [1000, 911], bay], 125));
+      } else {
+        steps.push(loopTo(car, approach, 155), drive([approach, [1017, 842], bay], 112));
+      }
+      steps.push(dwell(2.4, () => {
+        pumpNode.dataset.state = 'filling';
+        sayAt(PUMP, 'Заправляемся!');
+      }, progress => {
+        fuelLights.forEach((light, i) => light.classList.toggle('lit', progress >= (i + 1) / 4));
+      }), dwell(.5, () => {
+        pumpNode.dataset.state = 'full';
+        sayAt(PUMP, 'Бак полон!');
+      }));
+      const exit = car.ring ? [bay, [1007, 850], [982, 814], [982, 644], [947, 620], rejoin]
+        : [bay, [1024, 906], [997, 922], rejoin];
+      steps.push(drive(exit, 122));
+      pumpNode.dataset.state = 'waiting';
+      sayAt(PUMP, 'К заправке!');
+      beginTrip(car, 'fuel', steps, rejoin);
+    }
+
+    function startDelivery() {
+      const car = deliveryVan, roundaboutEast = [672, 620], roundaboutSouth = [560, 732];
+      const bakery = [762, 566], firePorch = [817, 880], kindergarten = [68, 894];
+      deliveryRequested = false;
+      beginTrip(car, 'bread', [
+        loopTo(car, roundaboutEast, 112),
+        drive([roundaboutEast, [715, 617], bakery], 110),
+        dwell(.85, () => {
+          car.g.classList.add('carrying-bread');
+          sayAt(bakery, 'Хлеб готов!');
+        }),
+        drive([bakery, [808, 615], [982, 615], [982, 922], [888, 922], firePorch], 148),
+        dwell(.9, () => sayAt(firePorch, 'Хлеб для пожарных!')),
+        drive([firePorch, [753, 922], [175, 922], [123, 890], kindergarten], 152),
+        dwell(.9, () => {
+          car.g.classList.remove('carrying-bread');
+          sayAt(kindergarten, 'Хлеб для детского сада!');
+        }),
+        drive([kindergarten, [152, 949], [525, 949], [557, 916], roundaboutSouth], 142),
+      ], roundaboutSouth);
+    }
+
     // ---------- касания ----------
     function toSvg(evt) { const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+    function sayAt(point, text) {
+      const [x, y] = P(...point);
+      bubble(x, y - 45, text);
+    }
     function bubble(x, y, text) {
       const w = Math.max(80, text.length * 15 + 36);
+      const bounds = svg.getBoundingClientRect(), matrix = svg.getScreenCTM();
+      if (matrix) {
+        const left = (bounds.left - matrix.e) / matrix.a + w / 2 + 8;
+        const right = (bounds.right - matrix.e) / matrix.a - w / 2 - 8;
+        x = Math.max(left, Math.min(right, x));
+      }
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', 'bubble');
       g.innerHTML = `<rect x="${f(x - w / 2)}" y="${f(y - 54)}" width="${f(w)}" height="46" rx="23" fill="#fffdf8" opacity=".95"/><path d="M${f(x - 8)},${f(y - 10)} L${f(x)},${f(y + 4)} L${f(x + 8)},${f(y - 10)} Z" fill="#fffdf8" opacity=".95"/><text x="${f(x)}" y="${f(y - 24)}" text-anchor="middle" font-size="24" font-weight="700" fill="#22305f">${text}</text>`;
@@ -596,6 +947,8 @@
       }
     }
     function setNight(on) {
+      if (night && !on && deliveryVan.job?.type !== 'bread') deliveryRequested = true;
+      if (on) deliveryRequested = false;
       night = on;
       Scene.sound.object('sun');
       svg.classList.toggle('night', on);
@@ -611,6 +964,30 @@
       if (id !== 'kovshik') Scene.reactToTap(t.closest('.mapcar') || t, evt);
       hooks.onTap && hooks.onTap(id);
       if (id === 'sun') { setNight(!night); return; }
+      if (id === 'crossing') {
+        if (crossing === 'idle') {
+          crossingWait = 0;
+          setCrossing('waiting');
+          Scene.sound.click();
+          sayAt(zebra, 'Машинки, стоп!');
+        }
+        return;
+      }
+      if (id === 'road-snow') {
+        if (cutSnow === chunks.length) resetSnow();
+        else sayAt(SNOWBANK, 'Пыхтик, помоги!');
+        return;
+      }
+      if (id === 'pump') { startFuel(); return; }
+      if (id === 'fire-gate') {
+        if (!fireRequested && fireTruck.job?.type !== 'fire') {
+          Scene.sound.click();
+          fireRequested = true;
+          snowmanNode.classList.add('bucket-lost');
+          sayAt([810, 856], 'Динь-Дон, на помощь!');
+        }
+        return;
+      }
       Scene.sound.object(id);
       if (id === 'kovshik') {
         const digging = t.classList.toggle('digging');
@@ -629,6 +1006,7 @@
       if (NAMES[id]) {
         const car = cars.find(c => c.id === id);
         if (car) {
+          if (car.job) return;
           if (id === 'mayak') {
             car.g.classList.add('wail');
             clearTimeout(car.wailTimer);
@@ -646,6 +1024,14 @@
         if (label) bubble(p.x, p.y - 20, label); else sparkle(p.x, p.y, 6, '#ffe0a8');
         return;
       }
+    });
+    svg.addEventListener('keydown', evt => {
+      const button = evt.target.closest('.map-control');
+      if (!button || (evt.key !== 'Enter' && evt.key !== ' ')) return;
+      evt.preventDefault();
+      if (evt.repeat) return;
+      const r = button.getBoundingClientRect();
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
     });
     return { start, stop, toggleNight: () => setNight(!night), svg };
   }

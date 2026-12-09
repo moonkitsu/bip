@@ -78,6 +78,7 @@ button { font: inherit; color: inherit; }
 .city.night .sunbody { opacity: 0; }
 .city .sunbody { animation: sunspin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes sunspin { to { transform: rotate(360deg); } }
+.city .maplamp { pointer-events: none; }
 .city .maplamp .glow { opacity: 0; transition: opacity 1.2s; }
 .city.night .maplamp .glow { opacity: 1; }
 .city .treeglow { opacity: .45; transition: opacity 1.2s; }
@@ -101,6 +102,29 @@ button { font: inherit; color: inherit; }
   0%, 26%, 100% { transform: rotate(0deg); }
   53%, 72% { transform: rotate(35deg); }
   88% { transform: rotate(-15deg); }
+}
+.city .map-control:focus-visible { outline: 3px solid #fff3bb; outline-offset: 3px; }
+.city .crossing-button[data-state="waiting"] .crossing-lamp { fill: #ff8296; }
+.city .crossing-button[data-state="walking"] .crossing-lamp { fill: #8bf3b0; }
+.city .snow-chunk { transition: opacity .32s ease; }
+.city .snow-chunk.scooped { opacity: 0; pointer-events: none; }
+.city .fuel-light { opacity: .25; }
+.city .fuel-light.lit { opacity: 1; }
+.city .fuel-pump[data-state="waiting"] .fuel-light:first-of-type { animation: bulb 1s ease-in-out infinite; }
+.city .fire-gate { transform-box: fill-box; transform-origin: center top; transition: transform .42s ease; }
+.city .gate-open .fire-gate { transform: scaleY(.18); }
+.city .snowman-bucket { transition: transform .5s ease; }
+.city .bucket-lost .snowman-bucket { transform: translate(-31px, 47px) rotate(-32deg); }
+.city .bread-load { visibility: hidden; }
+.city .carrying-bread .bread-load { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  #city:not(.hidden) .puppy-walking .mover { animation: cross-trot .24s ease-in-out infinite alternate; }
+  #city:not(.hidden) .responding .sirenglow { animation: wail .5s ease-in-out infinite; }
+}
+@keyframes cross-trot { to { transform: translateY(-7px); } }
+@media (prefers-reduced-motion: reduce) {
+  .city :is(.fire-gate, .snowman-bucket, .snow-chunk) { transition: none; }
+  .city .fuel-pump .fuel-light { animation: none !important; }
 }
 .mapcar .fb, .mapcar .sideview { display: none; }
 .mapcar[data-view="side"] .sideview, .mapcar[data-view="front"] .fb.front, .mapcar[data-view="back"] .fb.back { display: inline; }
@@ -536,7 +560,7 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=36"></script>
-<script src="city.js?v=36"></script>
+<script src="city.js?v=37"></script>
 <script src="tasks.js?v=25"></script>
 <script src="app.js?v=33"></script>
 </body>
