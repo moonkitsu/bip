@@ -458,6 +458,8 @@
     { id: 'papa', speed: 66, scale: .36, at: 1810, face: 'happy' },
     { id: 'fara', speed: 74, scale: .36, at: 2190, face: 'calm' },
     { id: 'mayak', speed: 78, scale: .34, at: 1505, face: 'happy' },
+    { id: 'quarryDump', speed: 46, scale: .40, at: 1660, face: 'happy', label: 'Карьерный самосвал' },
+    { id: 'quarryTractor', speed: 34, scale: .38, at: 1970, face: 'happy', label: 'Карьерный трактор' },
   ];
 
   function makePath(points, loop = false) {
@@ -489,8 +491,55 @@
     return distance;
   }
 
+  // Карьерные машины используют ту же дорогу, светофоры и касания, что и Бип.
+  const isQuarry = id => id === 'quarryDump' || id === 'quarryTractor';
+  function quarryWheel(x, r = 34) {
+    return `<g class="wheel" transform="translate(${x},-24)"><circle r="${r}" fill="#30334d"/><circle r="${r - 7}" fill="#4d526b"/><circle r="${r - 14}" fill="#f2bd61"/><circle r="6" fill="#626b89"/>${[0, 60, 120].map(a => `<path d="M-${r - 3},0 H${r - 3}" stroke="#242942" stroke-width="4" transform="rotate(${a})"/>`).join('')}</g>`;
+  }
+  function quarrySide(id) {
+    const dump = id === 'quarryDump';
+    const body = dump ? '#efb94f' : '#e5a060', trim = dump ? '#c7873e' : '#b56d4a';
+    const work = dump
+      ? `<g class="quarry-bed"><path d="M-163,-162 L32,-162 L16,-68 L-137,-68Z" fill="${body}"/><path d="M-163,-162 L-144,-178 L45,-178 L32,-162Z" fill="#ffe0a0"/><path d="M-137,-68 L16,-68 L32,-162 L18,-152 L1,-81 L-123,-81Z" fill="${trim}"/>
+        <path d="M-145,-179 L-130,-204 L-99,-210 L-78,-191 L-53,-211 L-24,-203 L-5,-181Z" fill="#a2a3bd" stroke="#737b9c" stroke-width="4"/>
+        <path d="M-116,-145 L-105,-88 M-68,-145 L-61,-88 M-20,-145 L-17,-88" stroke="#ffe0a0" stroke-width="8" stroke-linecap="round"/></g>`
+      : `<path d="M50,-65 L151,-48" stroke="#946044" stroke-width="15"/><path d="M77,-85 L150,-61" stroke="#d7dceb" stroke-width="8"/>
+        <path d="M139,-109 L191,-94 L191,-12 L139,-23Z" fill="#c0c9df" stroke="#7c88aa" stroke-width="5"/><path d="M144,-23 L195,-11" stroke="#edf1fb" stroke-width="8"/>
+        <rect x="-149" y="-56" width="272" height="65" rx="32" fill="#30334d"/><rect x="-138" y="-47" width="250" height="47" rx="23" fill="#69728d"/>
+        ${[-112,-67,-22,23,68].map(x => `<circle cx="${x}" cy="-23" r="17" fill="#d9a25f"/><circle cx="${x}" cy="-23" r="7" fill="#77738b"/>`).join('')}
+        ${Array.from({length: 13},(_,i) => `<path d="M${-122+i*17},-52 v9 M${-122+i*17},-1 v7" stroke="#202840" stroke-width="5"/>`).join('')}`;
+    return `<g class="tap char ${id}" data-id="${id}"><g class="mover">
+      <ellipse cx="0" cy="9" rx="190" ry="15" fill="#4c5aa6" opacity=".3"/>
+      ${dump ? work : ''}<rect x="-139" y="-74" width="273" height="42" rx="10" fill="${trim}"/>
+      <path d="M${dump ? 32 : -90},-73 V-175 Q${dump ? 32 : -90},-191 ${dump ? 48 : -74},-191 H${dump ? 94 : -8} Q${dump ? 110 : 8},-191 ${dump ? 116 : 14},-173 L${dump ? 136 : 34},-109 H${dump ? 156 : 104} V-46 H${dump ? 32 : -90}Z" fill="${body}"/>
+      <path d="M${dump ? 46 : -76},-119 V-173 H${dump ? 91 : -14} L${dump ? 111 : 7},-119Z" fill="url(#gWin)"/>
+      <rect x="${dump ? 26 : -96}" y="-202" width="${dump ? 92 : 113}" height="13" rx="6" fill="#ffe3a3"/>
+      <rect x="${dump ? 52 : -65}" y="-215" width="21" height="13" rx="5" fill="#ffb568"/>
+      <path d="M${dump ? 139 : 76},-110 v-46 h11" stroke="#5d5877" stroke-width="9" fill="none" stroke-linecap="round"/>
+      ${Scene.face('happy', dump ? 78 : -39, -146, dump ? 132 : 76, -82, .72)}
+      <rect x="${dump ? 141 : 89}" y="-82" width="17" height="15" rx="5" fill="#fff1b1"/>
+      ${dump ? quarryWheel(-102,39)+quarryWheel(-11,39)+quarryWheel(112,39) : work}
+      <path class="beam" d="M132,-77 L390,-162 L390,6Z" fill="url(#gBeam)"/>
+    </g></g>`;
+  }
+  function quarryFB(id, view) {
+    const dump = id === 'quarryDump', front = view === 'front';
+    const body = dump ? '#efb94f' : '#e5a060';
+    return `<g class="fb ${view}"><ellipse cy="8" rx="115" ry="14" fill="#4c5aa6" opacity=".3"/>
+      <rect x="-105" y="-67" width="36" height="72" rx="14" fill="#30334d"/><rect x="69" y="-67" width="36" height="72" rx="14" fill="#30334d"/>
+      ${dump ? '<path d="M-111,-165 H111 L91,-61 H-91Z" fill="#c7873e" stroke="#ffe0a0" stroke-width="9"/>' : ''}
+      <rect x="-68" y="-186" width="136" height="145" rx="15" fill="${body}"/>
+      <rect x="-74" y="-199" width="148" height="14" rx="6" fill="#ffe3a3"/>
+      <rect x="-53" y="-174" width="106" height="54" rx="10" fill="url(#gWin)"/>
+      ${front ? Scene.face('happy',0,-147,0,-89,.9) : '<rect x="-43" y="-100" width="86" height="30" rx="5" fill="#b78050"/>'}
+      ${!dump && front ? '<path d="M-118,-62 Q0,-80 118,-62 V-4 Q0,9 -118,-4Z" fill="#bdc8df" stroke="#7c88aa" stroke-width="6"/><path d="M-116,-5 Q0,9 116,-5" fill="none" stroke="#edf1fb" stroke-width="7"/>' : ''}
+      <rect x="-62" y="-62" width="19" height="14" rx="4" fill="${front ? '#fff1b1' : '#ff7a8a'}"/><rect x="43" y="-62" width="19" height="14" rx="4" fill="${front ? '#fff1b1' : '#ff7a8a'}"/>
+    </g>`;
+  }
+
   // вид спереди и сзади — когда машинка едет к нам или от нас
   function carFB(kind, view, face) {
+    if (isQuarry(kind)) return quarryFB(kind, view);
     const grad = { bip: 'url(#gBip)', papa: 'url(#gPapa)', ryzhik: 'url(#gRyzhik)', fara: 'url(#gFara)', mayak: 'url(#gMayak)' }[kind];
     const fireTruck = kind === 'mayak';
     const boxy = kind === 'papa' || kind === 'ryzhik' || fireTruck;
@@ -594,7 +643,8 @@
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', 'mapcar tap');
       g.dataset.id = c.id;
-      g.innerHTML = `<g class="sideview">${Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${carFB(c.id, 'front', c.face)}${carFB(c.id, 'back', c.face)}
+      if (c.label) { g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', c.label); g.classList.add('map-control'); }
+      g.innerHTML = `<g class="sideview">${isQuarry(c.id) ? quarrySide(c.id) : Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${carFB(c.id, 'front', c.face)}${carFB(c.id, 'back', c.face)}
         ${c.id === 'ryzhik' ? '<g class="bread-load" pointer-events="none"><path d="M-25 -166 Q-26 -197 4 -203 Q27 -209 25 -189 Q21 -171 -25 -166Z" fill="#ffdb9a" stroke="#ae705d" stroke-width="4"/><path d="M-14 -187 l9 11 M-2 -193 l9 11 M11 -198 l7 10" stroke="#ae705d" stroke-width="3" stroke-linecap="round"/></g>' : ''}`;
       const loop = c.ring ? circleRoad : road;
       return { ...c, g, loop, pos: posAt(loop, c.at), d: c.at, band: -1, velocity: 0, curb: parkingOffset(c), queueDelay: 0 };
@@ -956,7 +1006,7 @@
       svg.querySelectorAll('.sprite .char').forEach(ch => ch.classList.toggle('beams', on));
       hooks.onNight?.(on);
     }
-    const NAMES = { bip: 'Би-би! Я Бип!', papa: 'Бу-у! Папа Буран!', ryzhik: 'Привет, я Тыковка!', fara: 'Мама Капелька', mayak: 'Динь-дон! Пожарный Динь-Дон!', puppy: 'Гав! Я Пончик!', snowman: 'Брр!' };
+    const NAMES = { quarryDump: 'Карьерный самосвал', quarryTractor: 'Карьерный трактор', bip: 'Би-би! Я Бип!', papa: 'Бу-у! Папа Буран!', ryzhik: 'Привет, я Тыковка!', fara: 'Мама Капелька', mayak: 'Динь-дон! Пожарный Динь-Дон!', puppy: 'Гав! Я Пончик!', snowman: 'Брр!' };
     svg.addEventListener('click', evt => {
       const t = evt.target.closest('[data-id]');
       if (!t) return;
@@ -988,7 +1038,7 @@
         }
         return;
       }
-      Scene.sound.object(id);
+      Scene.sound.object(isQuarry(id) ? 'truck' : id);
       if (id === 'kovshik') {
         const digging = t.classList.toggle('digging');
         bubble(p.x, p.y - 30, digging ? 'Копаем!' : 'Стоп!');
@@ -1013,7 +1063,7 @@
             car.wailTimer = setTimeout(() => car.g.classList.remove('wail'), 1600);
           }
           car.go = !car.go;
-          bubble(p.x, p.y - 30, car.go ? 'Поехали!' : 'Стоп!');
+          bubble(p.x, p.y - 30, car.go ? (car.label ? car.label + ': поехали!' : 'Поехали!') : 'Стоп!');
           return;
         }
         bubble(p.x, p.y - 30, NAMES[id]); return;
