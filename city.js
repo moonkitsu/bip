@@ -9,6 +9,13 @@
   const f = n => Math.round(n * 10) / 10;
   const pts = a => a.map(([x, y]) => f(x) + ',' + f(y)).join(' ');
   const NIGHT = '#3d3773';
+  const mapBuildings = [];
+  // Обратная проекция земли для контура обзора на плоской мини-карте.
+  function groundPoint(x, y) {
+    const dy = y - HZ, v = (3500 * dy - 65000) / (dy + 1456);
+    const u = (x - CXP) / PF(v) - OX - K * v + CXP;
+    return [u, v];
+  }
 
   function hex(c) { c = c.replace('#', ''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); }
   function mix(a, b, t) { const A = hex(a), B = hex(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join(''); }
@@ -73,6 +80,7 @@
 
   // ---------- дома ----------
   function box(u0, v0, u1, v1, h, wall, roof, o = {}) {
+    mapBuildings.push({u0,v0,u1,v1,color:roof});
     const vm = (v0 + v1) / 2, rh = o.flat ? 0 : (o.rh ?? 34);
     const west = dark(wall, .25);
     const firestation = o.id === 'firestation';
@@ -243,6 +251,7 @@
   }
   // дом с фронтоном на улицу (конёк уходит вглубь)
   function gableV(u0, v0, u1, v1, h, rh, wall, roof, o = {}) {
+    mapBuildings.push({u0,v0,u1,v1,color:roof});
     const um = (u0 + u1) / 2;
     let s = `<g class="tap house" data-id="${o.id || 'house'}">`;
     s += `<polygon ${paint(mix(wall, '#92a9be', .3), dark(wall, .72))} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, h), P(u0, v0, h)])}"/>`;
@@ -270,6 +279,7 @@
   function town(u0, v0, u1, v1, h, wall, roof, o = {}) { return gableV(u0, v0, u1, v1, h, 64, wall, roof, { style: 'arch', rows: 3, ...o }); }
   // магазин с полосатым навесом
   function shop(u0, v0, u1, v1, h, wall, awning, label, o = {}) {
+    mapBuildings.push({u0,v0,u1,v1,color:awning});
     let s = `<g class="tap house" data-id="${o.id || 'shop'}">`;
     s += `<polygon ${paint(mix(wall, '#92a9be', .3), dark(wall, .72))} points="${pts([P(u0, v0), P(u0, v1), P(u0, v1, h), P(u0, v0, h)])}"/>`;
     s += sunlitWall(wall, [P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)]);
@@ -311,6 +321,7 @@
   }
   // сказочная башенка: цилиндр и конус
   function tower(cu, cv, r, h, wall, roof, o = {}) {
+    mapBuildings.push({u0:cu-r,v0:cv-r,u1:cu+r,v1:cv+r,color:roof});
     const N = 28, H = o.cone ?? r * 1.7;
     let s = `<g class="tap house" data-id="${o.id || 'tower'}">`;
     const ring = z => Array.from({ length: N }, (_, i) => { const t = i / N * Math.PI * 2; return [t, P(cu + Math.cos(t) * r, cv + Math.sin(t) * r, z)]; });
@@ -397,6 +408,7 @@
   // Деревянная резьба принадлежит ставням, дверям и балконам.
   function oldTownHouse(u0, width, v1, h, rh, wall, kind, n) {
     const u1=u0+width, um=(u0+u1)/2, v0=v1-112, k=PF(v1), [x,y]=P(u0,v1);
+    mapBuildings.push({u0,v0,u1,v1,color:wall});
     const roof='#a8736c', wood=['#866251','#537f79','#875f62','#69769a'][n%4], cream='#fff1d9';
     let body=`<polygon ${paint(mix(wall,'#8e9da8',.3))} points="${pts([P(u0,v0),P(u0,v1),P(u0,v1,h),P(u0,v0,h)])}"/>`;
     body+=`<polygon ${paint(dark(roof,.2))} points="${pts([P(um,v0,h+rh-10),P(um,v1,h+rh-10),P(u1,v1,h),P(u1,v0,h)])}"/>
@@ -510,6 +522,7 @@
   // ---------- город ----------
   function buildCity() {
     layers.L = {};
+    mapBuildings.length = 0;
     const r = rng(5);
     // север: лес и сказочные домики
     for (let i = 0; i < 30; i++) {
@@ -784,19 +797,47 @@
     const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
     const nav = document.createElement('aside');
     nav.className = 'city-mapnav'; nav.setAttribute('aria-label','Обзор и масштаб города');
-    const miniRoads = HSTREETS.map(v => `<polyline points="${pts([P(-1600,v),P(3200,v)])}"/>`).join('')
-      + VSTREETS.map(u => `<polyline points="${pts([P(u,180),P(u,1750)])}"/>`).join('');
-    const miniPoint = (point,label,color) => { const [x,y]=P(...point); return `<g><circle cx="${f(x)}" cy="${f(y)}" r="120" fill="${color}"/><text x="${f(x)}" y="${f(y+45)}" text-anchor="middle" fill="#fff7e6" font-size="140" font-weight="800">${label}</text></g>`; };
-    nav.innerHTML = `<svg class="city-minimap" viewBox="${WORLD.x} ${WORLD.y} ${WORLD.w} ${WORLD.h}" role="img" aria-label="Мини-карта города. Нажми, чтобы перейти в другой район">
-      <rect x="${WORLD.x}" y="${WORLD.y}" width="${WORLD.w}" height="${WORLD.h}" rx="100" fill="#dce4ef"/>
-      <g fill="none" stroke="#9aaed1" stroke-width="34">${miniRoads}</g>
-      ${miniPoint(PLAZA,'Ё','#766399')}${miniPoint(HOSPITAL,'+','#43868d')}${miniPoint(MARKET,'М','#658d71')}${miniPoint(OLDTOWN,'С','#a36b76')}
-      <rect class="city-miniview" fill="#fff1b83d" stroke="#553c70" stroke-width="22" rx="25"/>
+    // Здесь u/v — обычная карта сверху: улицы параллельны, крыши видны в плане.
+    const MAP = { u0: -1400, v0: -40, u1: 3200, v1: 1880, scale: .07, pad: 9, w: 340, h: 153 };
+    const mapPoint = ([u,v]) => [MAP.pad+(u-MAP.u0)*MAP.scale, MAP.pad+(v-MAP.v0)*MAP.scale];
+    const mapRect = (u0,v0,u1,v1,color,extra='') => {
+      const [x,y]=mapPoint([u0,v0]);
+      return `<rect x="${f(x)}" y="${f(y)}" width="${f((u1-u0)*MAP.scale)}" height="${f((v1-v0)*MAP.scale)}" fill="${color}" ${extra}/>`;
+    };
+    const miniRoads = HSTREETS.map(v => `M${pts([mapPoint([MAP.u0,v])])}H${mapPoint([MAP.u1,v])[0]}`).join(' ')
+      + ' ' + VSTREETS.map(u => `M${pts([mapPoint([u,MAP.v0])])}V${mapPoint([u,MAP.v1])[1]}`).join(' ');
+    const parks = [[190,680,480,888],[-708,680,-372,888],[2092,680,2428,888],[1652,1000,1988,1208]];
+    const parkArt = parks.map(([u0,v0,u1,v1])=>mapRect(u0,v0,u1,v1,'#b4d6b1','rx="3"')
+      + [0,1,2].map(i=>{const [x,y]=mapPoint([u0+50+i*80,v0+50+(i%2)*80]);return `<circle cx="${f(x)}" cy="${f(y)}" r="3" fill="#6ea880"/><circle cx="${f(x-1)}" cy="${f(y-1)}" r="1.7" fill="#8bbf91"/>`;}).join('')).join('');
+    const roofs = mapBuildings.map(b=>{
+      const [x,y]=mapPoint([b.u0,b.v0]),w=(b.u1-b.u0)*MAP.scale,h=(b.v1-b.v0)*MAP.scale;
+      return `<g>${mapRect(b.u0,b.v0,b.u1,b.v1,mix(b.color,'#f3d9b8',.22),'rx=".8" stroke="#fff6e8" stroke-width=".6"')}
+        <path d="M${f(x+w/2)},${f(y+1)}V${f(y+h-1)}" fill="none" stroke="#77647c" stroke-opacity=".3" stroke-width=".5"/></g>`;
+    }).join('');
+    const miniPlaces = [
+      { id:'tree', point:PLAZA, name:'Ёлка', color:'#467f68', art:'<path d="M0-9 7 0H4L9 6H2V10H-2V6H-9L-4 0H-7Z" fill="#5b9c72"/><circle cy="-9" r="2" fill="#efbe62"/>' },
+      { id:'hospital', point:HOSPITAL, name:'Больница', color:'#34838b', art:'<rect x="-8" y="-7" width="16" height="15" rx="2" fill="#e6eeed"/><path d="M-2-5H2V-1H6V3H2V7H-2V3H-6V-1H-2Z" fill="#34838b"/>' },
+      { id:'market', point:MARKET, name:'Супермаркет', color:'#8a674b', art:'<path d="M-9-6H-6L-3 5H6L9-3H-5M-1 0H7" fill="none" stroke="#8a674b" stroke-width="2" stroke-linejoin="round"/><circle cx="-2" cy="8" r="1.7" fill="#8a674b"/><circle cx="6" cy="8" r="1.7" fill="#8a674b"/>' },
+      { id:'oldtown', point:OLDTOWN, drawAt:[OLDTOWN[0],95], name:'Старый город', color:'#9f6370', art:'<path d="M-9 8V-2L-5-8-1-2V8M-1 8V-5L3-10 7-5V8Z" fill="#e6b29a" stroke="#9f6370" stroke-width="1.4"/><path d="M-6 0H-4M2-2H4M2 3H4" stroke="#fff8e9" stroke-width="2"/>' },
+    ];
+    const placeArt = miniPlaces.map(place=>{
+      const [x,y]=mapPoint(place.drawAt||place.point);
+      return `<g class="mini-place" data-map-place="${place.id}" role="button" tabindex="0" aria-label="На мини-карте: ${place.name}" transform="translate(${f(x)},${f(y)})"><title>${place.name}</title><rect x="-12" y="-12" width="24" height="24" rx="6" fill="#fffaf0" stroke="${place.color}" stroke-width="1.3"/>${place.art}</g>`;
+    }).join('');
+    nav.innerHTML = `<svg class="city-minimap" viewBox="0 0 ${MAP.w} ${MAP.h}" role="group" aria-label="Мини-карта города сверху. Нажми на район, чтобы перейти к нему">
+      <rect width="${MAP.w}" height="${MAP.h}" rx="9" fill="#eee9df"/>
+      ${parkArt}
+      <path d="${miniRoads}" fill="none" stroke="#fff9ed" stroke-width="7.5"/>
+      <path d="${miniRoads}" fill="none" stroke="#c2bed0" stroke-width="4.6"/>
+      ${mapRect(1718,515,1914,581,'#c7ccd6','rx="2"')}${mapRect(-700,512,-414,578,'#c7ccd6','rx="2"')}
+      ${roofs}
+      <polygon class="city-miniview" fill="#674e8230" stroke="#5d3b7c" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+      ${placeArt}
     </svg>
     <div class="city-zoomrow"><button type="button" data-camera="out" aria-label="Отдалить карту">${icon('M5 12h14')}</button><output class="city-zoom" aria-live="polite">100%</output><button type="button" data-camera="in" aria-label="Приблизить карту">${icon('M5 12h14M12 5v14')}</button></div>
     <div class="city-panrow"><button type="button" data-camera="left" aria-label="Посмотреть левее">${icon('m14 5-7 7 7 7')}</button><button type="button" data-camera="home" aria-label="Вернуться к ёлке">К ёлке</button><button type="button" data-camera="right" aria-label="Посмотреть правее">${icon('m10 5 7 7-7 7')}</button></div>
     <button class="city-oldtown" type="button" data-camera="oldtown" aria-label="Показать старый город">Старый город</button>
-    <p>Тяни карту пальцем</p>`;
+    <p>Нажми на район на карте</p>`;
     el.appendChild(nav);
     const mini = nav.querySelector('.city-minimap'), miniView=nav.querySelector('.city-miniview'), zoomLabel=nav.querySelector('.city-zoom');
     const camera = { x: 750, y: 520, zoom: 1, base: 1500, ratio: 1, w: 1500, h: 900 };
@@ -811,7 +852,18 @@
       const x=camera.x-camera.w/2,y=camera.y-camera.h/2;
       svg.setAttribute('viewBox',`${f(x)} ${f(y)} ${f(camera.w)} ${f(camera.h)}`);
       svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-      for (const [key,value] of Object.entries({x,y,width:camera.w,height:camera.h})) miniView.setAttribute(key,f(value));
+      // Видимая земля образует трапецию в плане; небо в рамку не входит.
+      let footprint=[[x,y],[x+camera.w,y],[x+camera.w,y+camera.h],[x,y+camera.h]].map(([px,py])=>groundPoint(px,py));
+      for(const [axis,bound,sign] of [[0,MAP.u0,1],[0,MAP.u1,-1],[1,MAP.v0,1],[1,MAP.v1,-1]]) {
+        const clipped=[];
+        for(let i=0;i<footprint.length;i++) {
+          const a=footprint[i],b=footprint[(i+1)%footprint.length],insideA=(a[axis]-bound)*sign>=0,insideB=(b[axis]-bound)*sign>=0;
+          if(insideA)clipped.push(a);
+          if(insideA!==insideB){const t=(bound-a[axis])/(b[axis]-a[axis]);clipped.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}
+        }
+        footprint=clipped;
+      }
+      miniView.setAttribute('points',pts(footprint.map(mapPoint)));
       zoomLabel.textContent = Math.round(camera.base/camera.w*100)+'%';
       nav.querySelector('[data-camera="out"]').disabled=camera.zoom<=minimumZoom()+.001;
       nav.querySelector('[data-camera="in"]').disabled=camera.zoom>=2;
@@ -871,9 +923,17 @@
     svg.addEventListener('pointerleave',evt=>{if(!svg.hasPointerCapture(evt.pointerId))endPointer(evt);});
     svg.addEventListener('click',evt=>{if(performance.now()<suppressMapClick){evt.preventDefault();evt.stopImmediatePropagation();}},{capture:true});
     let miniDragging=false;
-    function pointMini(evt){const p=mini.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;const at=p.matrixTransform(mini.getScreenCTM().inverse());camera.x=at.x;camera.y=at.y;updateCamera();}
-    mini.addEventListener('pointerdown',evt=>{miniDragging=true;mini.setPointerCapture(evt.pointerId);pointMini(evt);});
+    function goMini(point) { [camera.x,camera.y]=P(...point); updateCamera(); }
+    function pointMini(evt) {
+      const p=mini.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;
+      const at=p.matrixTransform(mini.getScreenCTM().inverse());
+      const u=Math.max(MAP.u0,Math.min(MAP.u1,(at.x-MAP.pad)/MAP.scale+MAP.u0));
+      const v=Math.max(MAP.v0,Math.min(MAP.v1,(at.y-MAP.pad)/MAP.scale+MAP.v0));
+      goMini([u,v]);
+    }
+    mini.addEventListener('pointerdown',evt=>{miniDragging=true;mini.setPointerCapture(evt.pointerId);const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place)goMini(place.point);else pointMini(evt);});
     mini.addEventListener('pointermove',evt=>{if(miniDragging)pointMini(evt);});
+    mini.addEventListener('keydown',evt=>{const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place&&(evt.key==='Enter'||evt.key===' ')){evt.preventDefault();goMini(place.point);}});
     mini.addEventListener('pointerup',()=>{miniDragging=false;});mini.addEventListener('pointercancel',()=>{miniDragging=false;});
     fit();
     if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
