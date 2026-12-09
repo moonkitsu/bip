@@ -605,7 +605,28 @@
   function ring(cu, cv, r, n = 32) { const a = []; for (let i = 0; i < n; i++) { const t = -i / n * Math.PI * 2; a.push([cu + Math.cos(t) * r, cv + Math.sin(t) * r]); } return a; }
   const MAIN = [[138, 318], [982, 318], [982, 922], [138, 922]];
   const CIRCLE = ring(...PLAZA, 112);
+  const DISTRICT_ROUTES = {
+    oldtown: [[-1182,318],[-338,318],[-338,922],[-1182,922]],
+    westPark: [[-742,638],[102,638],[102,1242],[-742,1242]],
+    south: [[578,1278],[1582,1278],[1582,1562],[578,1562]],
+    hospital: [[1618,318],[2902,318],[2902,922],[1618,922]],
+    eastPark: [[2058,638],[2462,638],[2462,1242],[2058,1242]],
+    eastHomes: [[2498,958],[2902,958],[2902,1562],[2498,1562]],
+  };
+  const DISTRICT_CARS = [
+    {id:'oldBus',kind:'bus',label:'Автобус старого города',route:'oldtown',speed:58,scale:.29,at:80},
+    {id:'postVan',kind:'ryzhik',label:'Почтовый фургон',route:'oldtown',speed:72,scale:.32,at:950,color:'#9b87c8'},
+    {id:'westMint',kind:'fara',label:'Мятная машинка у парка',route:'westPark',speed:64,scale:.34,at:350,color:'#75bfa9'},
+    {id:'westTaxi',kind:'bip',label:'Жёлтое такси',route:'westPark',speed:82,scale:.32,at:1750,color:'#e6bc62',taxi:true},
+    {id:'southRose',kind:'fara',label:'Розовая машинка южных улиц',route:'south',speed:69,scale:.34,at:200,color:'#e2a2b9'},
+    {id:'southBlue',kind:'bip',label:'Голубая машинка южных улиц',route:'south',speed:77,scale:.32,at:1400,color:'#88aee0'},
+    {id:'eastBus',kind:'bus',label:'Автобус восточных кварталов',route:'hospital',speed:62,scale:.29,at:200},
+    {id:'eastVan',kind:'ryzhik',label:'Фургончик доставки',route:'hospital',speed:74,scale:.32,at:1800,color:'#dfa480'},
+    {id:'parkCar',kind:'fara',label:'Сиреневая машинка у парка',route:'eastPark',speed:60,scale:.33,at:650,color:'#b3a5d6'},
+    {id:'treeTruck',kind:'truck',label:'Грузовик с ёлками',route:'eastHomes',speed:49,scale:.29,at:600},
+  ];
   const CARS = [
+    ...DISTRICT_CARS.map(c=>({...c,face:'happy',traffic:true,go:true})),
     { id: 'ambulanceA', label: 'Скорая номер один', home: [1770, 552], speed: 140, scale: .34, at: 0, face: 'happy' },
     { id: 'ambulanceB', label: 'Скорая номер два', home: [1860, 552], speed: 140, scale: .34, at: 0, face: 'happy' },
     { id: 'bip', speed: 84, scale: .42, at: 0, face: 'happy' },
@@ -630,6 +651,7 @@
     return { segments, length, loop };
   }
   const road = makePath(MAIN, true), circleRoad = makePath(CIRCLE, true);
+  const districtRoads = Object.fromEntries(Object.entries(DISTRICT_ROUTES).map(([id,points])=>[id,makePath(points,true)]));
   const wrapDistance = (d, length) => ((d % length) + length) % length;
   function posAt(path, distance) {
     const d = path.loop ? wrapDistance(distance, path.length) : Math.min(distance, path.length);
@@ -644,6 +666,55 @@
       if (error < best) { best = error; distance = s.from + offset; }
     }
     return distance;
+  }
+
+  function districtArt(car, view='side') {
+    let art=view==='side'
+      ? Scene.CHARS[car.kind]({x:0,y:0,face:'happy',hideNumber:true})
+      : car.kind==='bus'||car.kind==='truck' ? trafficLargeFB(car.kind,view) : carFB(car.kind,view,'happy');
+    const grad={bip:'gBip',fara:'gFara',ryzhik:'gRyzhik'}[car.kind];
+    if(car.color&&grad)art=art.replaceAll(`url(#${grad})`,car.color);
+    art=art.replaceAll(`data-id="${car.kind}"`,`data-id="${car.id}"`);
+    if(car.taxi) {
+      const sign=view==='side'?'<rect x="-28" y="-167" width="48" height="18" rx="5" fill="#fff0c1"/><path d="M-20-163h8v8h-8m16-8h8v8h-8" fill="#6c5463"/>'
+        : '<rect x="-23" y="-142" width="46" height="16" rx="5" fill="#fff0c1"/>';
+      art=view==='side'?art.replace('<g class="body">','<g class="body">'+sign):art.slice(0,-4)+sign+'</g>';
+    }
+    return art;
+  }
+  function trafficLargeFB(kind,view) {
+    const bus=kind==='bus',front=view==='front',w=bus?86:78,top=bus?-166:-142;
+    return `<g class="fb ${view}"><ellipse cy="5" rx="${w+10}" ry="13" fill="#4c5aa6" opacity=".3"/>
+      <rect x="${-w}" y="-35" width="24" height="37" rx="8" fill="#30334d"/><rect x="${w-24}" y="-35" width="24" height="37" rx="8" fill="#30334d"/>
+      <rect x="${-w}" y="${top}" width="${w*2}" height="${-top-14}" rx="17" fill="${bus?'#ffd27a':'#8fa0e8'}"/>
+      <rect x="${-w+12}" y="${top+14}" width="${w*2-24}" height="53" rx="9" fill="url(#gWin)"/>
+      ${front?Scene.face('happy',0,top+40,0,-66,.9):`<path d="M0,${top+15}V-22" stroke="#fff0c1" stroke-width="3" opacity=".6"/>`}
+      <path d="M${-w},-64 H${w}" stroke="${bus?'#ef94ab':'#b8c2f0'}" stroke-width="11"/>
+      <rect x="${-w+12}" y="-44" width="18" height="14" rx="4" fill="${front?'#fff0ad':'#ff8295'}"/><rect x="${w-30}" y="-44" width="18" height="14" rx="4" fill="${front?'#fff0ad':'#ff8295'}"/>
+    </g>`;
+  }
+
+  const trafficJunctions=VSTREETS.flatMap(u=>HSTREETS.map(v=>({key:u+','+v,point:[u,v]})));
+  function reserveJunctions(cars,owners,lights) {
+    const driving=car=>car.go||car.job?.steps[0]?.path;
+    for(const {key,point:[u,v]} of trafficJunctions) {
+      const owner=cars.find(c=>c.id===owners.get(key));
+      if(owner && driving(owner) && Math.abs(owner.pos.u-u)<120 && Math.abs(owner.pos.v-v)<120)continue;
+      owners.delete(key);
+      const candidates=cars.filter(c=>{
+        if(!driving(c)||c.ring)return false;
+        const p=c.pos,du=u-p.u,dv=v-p.v,ahead=du*p.du+dv*p.dv,across=Math.abs(du*p.dv-dv*p.du);
+        const inside=Math.abs(du)<55&&Math.abs(dv)<55;
+        const emergency=c.job?.type==='fire'||c.job?.type==='ambulance';
+        return (inside||(ahead>0&&ahead<185&&across<43)) && (inside||emergency||!lights[key]||lights[key]==='green');
+      });
+      candidates.sort((a,b)=>{
+        const distance=c=>Math.hypot(c.pos.u-u,c.pos.v-v);
+        const rank=c=>distance(c)<65?-1:(c.job?.type==='fire'||c.job?.type==='ambulance')?0:1;
+        return rank(a)-rank(b)||distance(a)-distance(b);
+      });
+      if(candidates[0])owners.set(key,candidates[0].id);
+    }
   }
 
   // Карьерные машины используют ту же дорогу, светофоры и касания, что и Бип.
@@ -948,11 +1019,12 @@
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', 'mapcar tap');
       g.dataset.id = c.id;
+      if(c.traffic){g.classList.add('district-car');g.dataset.route=c.route;}
       if (c.home) g.dataset.state = 'parked';
       if (c.label) { g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', c.label); g.classList.add('map-control'); }
-      g.innerHTML = `<g class="sideview">${isAmbulance(c.id) ? ambulanceArt(c.id) : isQuarry(c.id) ? quarrySide(c.id) : Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${carFB(c.id, 'front', c.face)}${carFB(c.id, 'back', c.face)}
+      g.innerHTML = `<g class="sideview">${c.traffic ? districtArt(c) : isAmbulance(c.id) ? ambulanceArt(c.id) : isQuarry(c.id) ? quarrySide(c.id) : Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${c.traffic?districtArt(c,'front'):carFB(c.id, 'front', c.face)}${c.traffic?districtArt(c,'back'):carFB(c.id, 'back', c.face)}
         ${c.id === 'ryzhik' ? '<g class="bread-load" pointer-events="none"><path d="M-25 -166 Q-26 -197 4 -203 Q27 -209 25 -189 Q21 -171 -25 -166Z" fill="#ffdb9a" stroke="#ae705d" stroke-width="4"/><path d="M-14 -187 l9 11 M-2 -193 l9 11 M11 -198 l7 10" stroke="#ae705d" stroke-width="3" stroke-linecap="round"/></g>' : ''}`;
-      const loop = c.home ? makePath([c.home, [c.home[0],620]], true) : c.ring ? circleRoad : road;
+      const loop = c.route ? districtRoads[c.route] : c.home ? makePath([c.home, [c.home[0],620]], true) : c.ring ? circleRoad : road;
       return { ...c, g, loop, pos: posAt(loop, c.at), d: c.at, band: -1, velocity: 0, curb: parkingOffset(c), queueDelay: 0 };
     });
     const fireTruck = cars.find(c => c.id === 'mayak');
@@ -961,6 +1033,7 @@
     const snowmanNode = svg.querySelector('[data-id="snowman"]');
     const pumpNode = svg.querySelector('.fuel-pump');
     const fuelLights = [...pumpNode.querySelectorAll('.fuel-light')];
+    const junctionOwners=new Map();
     const snowNode = svg.querySelector('.road-snow');
     const chunks = [...snowNode.querySelectorAll('.snow-chunk')];
     const excavator = svg.querySelector('.kovshik');
@@ -994,6 +1067,7 @@
           speed = Math.min(speed, gap > 1 ? gap * 3 : 0);
         }
       };
+      for(const {key,point} of trafficJunctions) { const owner=junctionOwners.get(key); if(owner&&owner!==car.id)brakeFor(point,72,112); }
       if (crossing !== 'idle') brakeFor(zebra, zebraClearance, 88);
       if (cutSnow < chunks.length && p.dv > .7) brakeFor(SNOWBANK, 20, 76);
       if (car.job?.type !== 'fire' && car.job?.type !== 'ambulance') {
@@ -1007,11 +1081,11 @@
       if (p.path === circleRoad) return speed;
       for (const { other, next, active } of traffic) {
         if (other === car || !active) continue;
-        const sameLoop = p.path === road && next.path === road;
+        const sameLoop = p.path === next.path && p.path.loop;
         // На выезде пожарная перестраивается из очереди на свободную полосу.
         if (car.job?.type === 'fire' && p.path !== road && p.dv > .35 && next.path === road) continue;
         const point = [next.u, next.v];
-        const ahead = sameLoop ? wrapDistance(next.d - p.d, road.length) : aheadOf(p, point);
+        const ahead = sameLoop ? wrapDistance(next.d - p.d, p.path.length) : aheadOf(p, point);
         const sameLane = sameLoop || (acrossFrom(p, point) < 24 && p.du * next.du + p.dv * next.dv > .55);
         if (sameLane && ahead > 0 && ahead < 160) speed = Math.min(speed, Math.max(0, (ahead - 103) * 2));
       }
@@ -1042,6 +1116,7 @@
       if (deliveryRequested && !deliveryVan.job) startDelivery();
       const priorityJunction = fireTruck.job?.type === 'fire'
         ? lightPts.find(({ point }) => approaching(fireTruck.pos, point, -27, 145))?.point : null;
+      reserveJunctions(cars,junctionOwners,lightState);
       const traffic = cars.map(other => ({ other, next: other.pos, active: other.go || other.job?.steps[0]?.path }));
       for (const c of cars) {
         const step = c.job?.steps[0], p = c.pos;
@@ -1219,7 +1294,7 @@
 
     function startFuel() {
       if (pumpNode.dataset.state !== 'idle') return;
-      const available = cars.filter(car => !car.home && !car.job && !(car === fireTruck && fireRequested));
+      const available = cars.filter(car => !car.home && !car.traffic && !car.job && !(car === fireTruck && fireRequested));
       const distance = car => Math.hypot(car.pos.u - PUMP[0], car.pos.v - PUMP[1]);
       const car = available.sort((a, b) => distance(a) - distance(b))[0];
       if (!car) return;
@@ -1338,6 +1413,8 @@
       const t = evt.target.closest('[data-id]');
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
+      const districtCar=cars.find(c=>c.traffic&&c.id===id);
+      if(districtCar){Scene.sound.object(districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
       if (id === 'old-fountain') { t.classList.toggle('flowing'); Scene.sound.object('fish'); bubble(p.x,p.y-40,t.classList.contains('flowing')?'Фонтан журчит!':'Тихий фонтан'); return; }
       if (id === 'hospital' || isAmbulance(id)) { dispatchAmbulance(cars.find(c => c.id === id)); return; }
