@@ -32,19 +32,21 @@
     for (let i = 0; i < 48; i++) { const t = i / 48 * Math.PI * 2; a.push(P(cu + Math.cos(t) * r, cv + Math.sin(t) * r, z)); }
     return `<polygon ${paint(d, n)} points="${pts(a)}"/>`;
   }
-  const HSTREETS = [300, 620, 940, 1260];
-  const VSTREETS = [120, 560, 1000];
+  const HSTREETS = [300, 620, 940, 1260, 1580];
+  const VSTREETS = [-1200, -760, -320, 120, 560, 1000, 1600, 2040, 2480, 2920];
+  const WORLD = { x: -1450, y: -220, w: 6300, h: 2200 };
+  const HOSPITAL = [1820, 470], MARKET = [-550, 470];
   const PLAZA = [560, 620];
   const CROSSING = { u: 375, v: 940, north: 882, south: 996 };
   const SNOWBANK = [1006, 530], PUMP = [1068, 820];
   function streets() {
     let s = '';
     const ROAD = '#aab9e8', ROADN = '#635f9f', SIDE = '#e5edff';
-    for (const v of HSTREETS) s += quad(-1600, v - 52, 3200, v + 52, SIDE, '#8686c0');
+    for (const v of HSTREETS) s += quad(-1700, v - 52, 3300, v + 52, SIDE, '#8686c0');
     for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2300, SIDE, '#8686c0');
-    for (const v of HSTREETS) s += quad(-1600, v - 40, 3200, v + 40, ROAD, ROADN);
+    for (const v of HSTREETS) s += quad(-1700, v - 40, 3300, v + 40, ROAD, ROADN);
     for (const u of VSTREETS) s += quad(u - 40, -60, u + 40, 2300, ROAD, ROADN);
-    for (const v of HSTREETS) s += `<polyline points="${pts([P(-1600, v), P(3200, v)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/>`;
+    for (const v of HSTREETS) s += `<polyline points="${pts([P(-1700, v), P(3300, v)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/>`;
     for (const u of VSTREETS) s += `<polyline points="${pts([P(u, -60), P(u, 2300)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="20 22" opacity=".6"/>`;
     // зебры у перекрёстков
     for (const u of VSTREETS) for (const v of HSTREETS) {
@@ -303,8 +305,8 @@
       s += `<circle cx="${f(sx)}" cy="${f(sy)}" r="${f((b - a) / 2 + 1)}" ${paint(i % 2 ? '#fffaf2' : awning)}/>`;
     }
     // вывеска
-    const [lx, ly] = P((u0 + u1) / 2, v1, h + 2);
-    s += `<rect x="${f(lx - 46)}" y="${f(ly - 22)}" width="92" height="24" rx="12" fill="#fffdf8"/><text x="${f(lx)}" y="${f(ly - 5)}" text-anchor="middle" font-size="15" font-weight="800" fill="${dark(awning, .25)}">${label}</text>`;
+    const [lx, ly] = P((u0 + u1) / 2, v1, h + 2), signWidth = Math.max(92, label.length * 9 + 20);
+    s += `<rect x="${f(lx - signWidth / 2)}" y="${f(ly - 22)}" width="${signWidth}" height="24" rx="12" fill="#fffdf8"/><text x="${f(lx)}" y="${f(ly - 5)}" text-anchor="middle" font-size="15" font-weight="800" fill="${dark(awning, .25)}">${label}</text>`;
     return s + '</g>';
   }
   // сказочная башенка: цилиндр и конус
@@ -335,7 +337,8 @@
   }
   // газоны-кварталы чуть приподняты
   function lawns() {
-    const U = [[-1600, 68], [172, 508], [612, 948], [1052, 3200]];
+    const edges = [-1700, ...VSTREETS, 3300];
+    const U = edges.slice(0, -1).map((u, i) => [u + (i ? 52 : 0), edges[i + 1] - (i < edges.length - 2 ? 52 : 0)]);
     const V = [[-60, 248], [352, 568], [672, 888], [992, 1208], [1312, 1528], [1632, 1848], [1952, 2300]];
     let s = '';
     for (const [v0, v1] of V) for (const [u0, u1] of U) {
@@ -364,6 +367,62 @@
   function slide(u, v) {
     const [x, y] = P(u, v);
     return `<g><path d="M${f(x)},${f(y)} L${f(x + 10)},${f(y - 46)} L${f(x + 16)},${f(y - 46)} L${f(x + 6)},${f(y)} Z" fill="#8fa0e0"/><path d="M${f(x + 13)},${f(y - 44)} Q${f(x + 40)},${f(y - 30)} ${f(x + 60)},${f(y - 4)}" stroke="#ed9fa2" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+  }
+  function placeSign(u, v, label, color = '#56649a', z = 0) {
+    const [x,y] = P(u,v,z), k = PF(v), w = Math.max(100, label.length * 10) * k;
+    return `<g pointer-events="none"><rect x="${f(x-w/2)}" y="${f(y-29*k)}" width="${f(w)}" height="${f(26*k)}" rx="${f(9*k)}" fill="#fff7e6"/><text x="${f(x)}" y="${f(y-11*k)}" text-anchor="middle" font-size="${f(16*k)}" font-weight="800" fill="${color}">${label}</text></g>`;
+  }
+  function parking(u0, v0, count, medical = false) {
+    let s = quad(u0, v0, u0+count*90+16, v0+66, '#becce3', '#5b659b');
+    for (let i=0;i<=count;i++) s += `<polyline points="${pts([P(u0+8+i*90,v0+6),P(u0+8+i*90,v0+58)])}" stroke="#fff8e9" stroke-width="3" fill="none"/>`;
+    const [x,y]=P(u0+25,v0+20);
+    s += `<text x="${f(x)}" y="${f(y)}" font-size="18" font-weight="800" fill="#4c5c8f">P</text>`;
+    if (!medical) for (let i=0;i<count-1;i++) {
+      const [x,y]=P(u0+56+i*90,v0+44), k=PF(v0+44);
+      s += `<g transform="translate(${f(x)},${f(y)}) scale(${f(k*.22)})" pointer-events="none">${Scene.CHARS[['fara','papa','ryzhik'][i%3]]({x:0,y:0,hideNumber:true})}</g>`;
+    }
+    return s;
+  }
+  function hospital() {
+    let s = box(1680,365,1960,492,108,'#fff5e3','#72b7c8',{flat:true,door:'wide',id:'hospital',doorColor:'#76adc7'});
+    s = s.replace('class="tap house" data-id="hospital"', 'class="tap house map-control" data-id="hospital" tabindex="0" role="button" aria-label="Больница — вызвать скорую"');
+    const [x,y]=P(1820,492,132);
+    s += `<g pointer-events="none" transform="translate(${f(x)},${f(y)})"><rect x="-28" y="-29" width="56" height="52" rx="10" fill="#e6f4f1"/><path d="M-7,-20 H7 V-7 H20 V7 H7 V20 H-7 V7 H-20 V-7 H-7Z" fill="#389c9e"/></g>`;
+    return s+placeSign(1820,494,'Больница','#367b89',65);
+  }
+  function supermarket() {
+    return shop(-690,365,-390,490,93,'#fff0c2','#60ad97','Супермаркет',{id:'supermarket'});
+  }
+  function extraDistricts() {
+    const blocks=[[-1148,-812],[-708,-372],[1652,1988],[2092,2428],[2532,2868]];
+    const colors=[['#ffccaf','#bc84b4'],['#bde7dd','#579ba9'],['#d5c8f6','#8c8ed1'],['#f5c2d4','#ab759c'],['#f9dfa6','#6c9ebd']];
+    for (let row=0;row<5;row++) for (let col=0;col<blocks.length;col++) {
+      const [u0,u1]=blocks[col], v0=352+row*320, v1=v0+216;
+      if (row===0 && (col===1 || col===2)) continue;
+      const park=(row===1 && (col===1 || col===3)) || (row===2 && col===2);
+      if (park) {
+        add(v0,quad(u0+8,v0+8,u1-8,v1-8,'#d7e9de','#637da1'));
+        add(v0+15,pond((u0+u1)/2,v0+110,74,40));
+        for (let i=0;i<5;i++) { const u=u0+35+i*62,v=v0+40+(i%2)*120; add(v, i%2 ? fir(u,v,.85) : roundTree(u,v,.9)); }
+        add(v1-25,bench(u0+80,v1-25)); add(v1-20,lamp(u1-38,v1-20));
+        add(v1-12,placeSign((u0+u1)/2,v1-12,row===2?'Тихий парк':'Снежный парк','#4d7b79'));
+        continue;
+      }
+      for (let i=0;i<2;i++) {
+        const u=u0+18+i*160,w=122,[wall,roof]=colors[(row+col+i)%colors.length], h=76+((col+row+i)%3)*23;
+        if ((row+col+i)%4===0) add(v0+35,town(u,v0+35,u+w,v1-32,h+25,wall,roof));
+        else if ((row+col+i)%4===1) add(v0+45,gableV(u,v0+45,u+w,v1-36,h,44,wall,roof,{style:'round'}));
+        else if ((row+col+i)%4===2) add(v0+50,box(u,v0+50,u+w,v1-32,h,wall,roof,{door:true}));
+        else add(v0+50,shop(u,v0+50,u+w,v1-32,72,wall,roof,['Цветы','Игрушки','Кафе'][row%3]));
+      }
+      add(v1-15,roundTree(u1-16,v1-15,.65));
+    }
+    // Два общественных квартала: стоянки выходят на улицу 620.
+    add(360,hospital()); add(515,parking(1718,515,2,true));
+    add(360,supermarket()); add(512,parking(-700,512,3));
+    add(568,quad(1744,568,1924,620,'#becce3','#5b659b'));
+    add(568,quad(-680,568,-412,620,'#becce3','#5b659b'));
+    for (const u of [-1200,-760,-320,1600,2040,2480,2920]) for (const v of [300,940,1260,1580]) add(v-60,tlight(u+56,v-56,u+','+v));
   }
   // спрайты постоянного размера масштабируются по глубине вокруг точки опоры
   const sk = fn => (u, v, ...rest) => { const [x, y] = P(u, v), k = PF(v); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${fn(u, v, ...rest)}</g>`; };
@@ -412,7 +471,7 @@
     const kinds = ['gable', 'town', 'shop', 'ginger', 'tower', 'box', 'town2'];
     const walls = [['#ffe0bd', '#ee9b76'], ['#babffb', '#e97896'], ['#ffb0bc', '#5b6ac0'], ['#d9b9ff', '#419fae'], ['#a4efde', '#df719c'], ['#fff0c2', '#6f83cf']];
     const labels = ['Игрушки', 'Цветы', 'Почта', 'Кафе'];
-    const U = [[-480, 68], [172, 508], [612, 948], [1052, 1720]];
+    const U = [[-268, 68], [172, 508], [612, 948], [1052, 1548]];
     let k = 0;
     for (const [v0, v1] of [[992, 1208], [1312, 1528], [1632, 1848]]) {
       for (const [ua, ub] of U) {
@@ -435,8 +494,9 @@
         }
       }
     }
+    extraDistricts();
     // фонари вдоль улиц
-    for (const v of HSTREETS) for (let u = -300; u < 1700; u += 220) if (!VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170) add(v - 56, lamp(u, v - 56));
+    for (const v of HSTREETS) for (let u = -1300; u < 3100; u += 220) if (!VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170 && !(v === 620 && ((u > 1700 && u < 1940) || (u > -720 && u < -380)))) add(v - 56, lamp(u, v - 56));
     // светофоры
     const lights = [[120, 300], [1000, 300], [120, 940], [560, 940], [1000, 940], [120, 620], [1000, 620]];
     for (const [u, v] of lights) add(v - 60, tlight(u + 56, v - 56, u + ',' + v));
@@ -453,6 +513,8 @@
   const MAIN = [[138, 318], [982, 318], [982, 922], [138, 922]];
   const CIRCLE = ring(...PLAZA, 112);
   const CARS = [
+    { id: 'ambulanceA', label: 'Скорая номер один', home: [1770, 552], speed: 140, scale: .34, at: 0, face: 'happy' },
+    { id: 'ambulanceB', label: 'Скорая номер два', home: [1860, 552], speed: 140, scale: .34, at: 0, face: 'happy' },
     { id: 'bip', speed: 84, scale: .42, at: 0, face: 'happy' },
     { id: 'ryzhik', speed: 55, scale: .36, at: 0, face: 'happy', ring: true },
     { id: 'papa', speed: 66, scale: .36, at: 1810, face: 'happy' },
@@ -537,8 +599,28 @@
     </g>`;
   }
 
+  const isAmbulance = id => id === 'ambulanceA' || id === 'ambulanceB';
+  function ambulanceArt(id, view = 'side') {
+    const side = view === 'side', front = view === 'front';
+    const cross = (x,y) => `<path d="M${x-6},${y-18} h12 v12 h12 v12 h-12 v12 h-12 v-12 h-12 v-12 h12Z" fill="#389c9e"/>`;
+    const beacon = `<rect x="-30" y="-184" width="60" height="16" rx="6" fill="#8fcff7"/><circle class="sirenglow" cy="-177" r="37" fill="#78c7ff" opacity="0" filter="url(#fBokeh)"/><rect class="ambulance-flash" x="-24" y="-182" width="20" height="12" rx="4" fill="#e4faff"/>`;
+    const art = side ? `<ellipse cy="8" rx="145" ry="13" fill="#4c5aa6" opacity=".3"/>
+      <path d="M-135,-30 V-144 Q-135,-164 -115,-164 H47 Q67,-164 77,-143 L104,-96 Q133,-91 136,-66 V-30 Q136,-17 120,-17 H-119 Q-135,-17 -135,-30Z" fill="#fff5e3"/>
+      <path d="M-134,-75 H133 V-52 H-134Z" fill="#ef8d99"/><rect x="-119" y="-148" width="67" height="49" rx="9" fill="url(#gWin)"/>
+      <path d="M-8,-148 H42 Q54,-148 62,-134 L82,-99 H-8Z" fill="url(#gWin)"/>
+      ${cross(-85,-124)}${Scene.face('happy',37,-124,107,-66,.72)}${beacon}
+      <rect x="124" y="-73" width="14" height="14" rx="4" fill="#fff0ad"/>
+      ${quarryWheel(-84,27)}${quarryWheel(83,27)}<path class="beam" d="M132,-67 L350,-145 L350,8Z" fill="url(#gBeam)"/>`
+      : `<ellipse cy="7" rx="90" ry="12" fill="#4c5aa6" opacity=".3"/><rect x="-80" y="-42" width="23" height="44" rx="9" fill="#30334d"/><rect x="57" y="-42" width="23" height="44" rx="9" fill="#30334d"/>
+      <rect x="-78" y="-166" width="156" height="149" rx="22" fill="#fff5e3"/><rect x="-65" y="-151" width="130" height="54" rx="11" fill="url(#gWin)"/>
+      <rect x="-78" y="-70" width="156" height="22" fill="#ef8d99"/>${front ? Scene.face('happy',0,-126,0,-80,.8) : cross(0,-124)}${beacon}
+      <rect x="-62" y="-44" width="19" height="15" rx="5" fill="${front?'#fff0ad':'#ff8295'}"/><rect x="43" y="-44" width="19" height="15" rx="5" fill="${front?'#fff0ad':'#ff8295'}"/>`;
+    return side ? `<g class="char ${id}" data-id="${id}"><g class="mover">${art}</g></g>` : `<g class="fb ${view}">${art}</g>`;
+  }
+
   // вид спереди и сзади — когда машинка едет к нам или от нас
   function carFB(kind, view, face) {
+    if (isAmbulance(kind)) return ambulanceArt(kind, view);
     if (isQuarry(kind)) return quarryFB(kind, view);
     const grad = { bip: 'url(#gBip)', papa: 'url(#gPapa)', ryzhik: 'url(#gRyzhik)', fara: 'url(#gFara)', mayak: 'url(#gMayak)' }[kind];
     const fireTruck = kind === 'mayak';
@@ -584,8 +666,8 @@
 
     el.innerHTML = `<svg class="city" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">
       ${Scene.defs(Scene.SKIES.blue)}${sky}<defs>${StoryArt.cityDefs()}</defs>
-      <rect x="-200" y="-1400" width="${VW + 400}" height="1600" fill="url(#cityDay)"/>
-      <rect class="nightsky" x="-200" y="-1400" width="${VW + 400}" height="1600" fill="url(#cityNight)"/>
+      <rect x="-1700" y="-1400" width="7000" height="1600" fill="url(#cityDay)"/>
+      <rect class="nightsky" x="-1700" y="-1400" width="7000" height="1600" fill="url(#cityNight)"/>
       <g class="city-day-art" transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.citySky('blue')}</g>
       <g class="city-night-art" transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.citySky('night')}</g>
       <g class="stars">${stars}</g>
@@ -606,32 +688,113 @@
           <path d="M-28 20Q-15 33 4 28Q18 23 29 11C13 39-19 40-28 20Z" fill="#d9a66a" opacity=".48"/>
         </g>
       </g>
-      <rect x="-1400" y="140" width="${VW + 2800}" height="3200" fill="url(#cityGround)" class="groundrect"/>
-      <rect x="-1400" y="140" width="${VW + 2800}" height="3200" fill="${NIGHT}" class="groundnight"/>
+      <rect x="-1700" y="140" width="7000" height="3200" fill="url(#cityGround)" class="groundrect"/>
+      <rect x="-1700" y="140" width="7000" height="3200" fill="${NIGHT}" class="groundnight"/>
       ${streets()}
       ${lawns()}
       ${plaza()}
       ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
-      <g pointer-events="none"><rect x="-350" y="-1000" width="2300" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/>${flakes}</g>
+      <g pointer-events="none"><rect x="-1700" y="-1000" width="7000" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/>${flakes}</g>
       <g class="fx" pointer-events="none"></g>
     </svg>`;
     const svg = el.querySelector('svg');
     const fx = svg.querySelector('.fx');
 
-    // вписывание: широкий экран — обрезаем края; узкий — добавляем неба сверху и улиц снизу
-    function fit() {
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const a = r.width / r.height;
-      if (a >= VW / VH) { svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); }
-      else if (a > 1.2) { svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); }
-      else {
-        const vw = 1120, vh = vw / a, x0 = (VW - vw) / 2 + 60, y0 = 520 - vh * .5;
-        svg.setAttribute('viewBox', `${f(x0)} ${f(y0)} ${vw} ${f(vh)}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-      }
+    // Камера меняет только viewBox: все касания и слои продолжают жить в координатах города.
+    const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+    const nav = document.createElement('aside');
+    nav.className = 'city-mapnav'; nav.setAttribute('aria-label','Обзор и масштаб города');
+    const miniRoads = HSTREETS.map(v => `<polyline points="${pts([P(-1600,v),P(3200,v)])}"/>`).join('')
+      + VSTREETS.map(u => `<polyline points="${pts([P(u,180),P(u,1750)])}"/>`).join('');
+    const miniPoint = (point,label,color) => { const [x,y]=P(...point); return `<g><circle cx="${f(x)}" cy="${f(y)}" r="120" fill="${color}"/><text x="${f(x)}" y="${f(y+45)}" text-anchor="middle" fill="#fff7e6" font-size="140" font-weight="800">${label}</text></g>`; };
+    nav.innerHTML = `<svg class="city-minimap" viewBox="${WORLD.x} ${WORLD.y} ${WORLD.w} ${WORLD.h}" role="img" aria-label="Мини-карта города. Нажми, чтобы перейти в другой район">
+      <rect x="${WORLD.x}" y="${WORLD.y}" width="${WORLD.w}" height="${WORLD.h}" rx="100" fill="#dce4ef"/>
+      <g fill="none" stroke="#9aaed1" stroke-width="34">${miniRoads}</g>
+      ${miniPoint(PLAZA,'Ё','#766399')}${miniPoint(HOSPITAL,'+','#43868d')}${miniPoint(MARKET,'М','#658d71')}
+      <rect class="city-miniview" fill="#fff1b83d" stroke="#553c70" stroke-width="22" rx="25"/>
+    </svg>
+    <div class="city-zoomrow"><button type="button" data-camera="out" aria-label="Отдалить карту">${icon('M5 12h14')}</button><output class="city-zoom" aria-live="polite">100%</output><button type="button" data-camera="in" aria-label="Приблизить карту">${icon('M5 12h14M12 5v14')}</button></div>
+    <div class="city-panrow"><button type="button" data-camera="left" aria-label="Посмотреть левее">${icon('m14 5-7 7 7 7')}</button><button type="button" data-camera="home" aria-label="Вернуться к ёлке">К ёлке</button><button type="button" data-camera="right" aria-label="Посмотреть правее">${icon('m10 5 7 7-7 7')}</button></div>
+    <p>Тяни карту пальцем</p>`;
+    el.appendChild(nav);
+    const mini = nav.querySelector('.city-minimap'), miniView=nav.querySelector('.city-miniview'), zoomLabel=nav.querySelector('.city-zoom');
+    const camera = { x: 750, y: 520, zoom: 1, base: 1500, ratio: 1, w: 1500, h: 900 };
+    let drag = null, suppressMapClick = 0;
+    const minimumZoom = () => Math.max(.35, camera.base / Math.min(WORLD.w, WORLD.h * camera.ratio));
+    function updateCamera() {
+      camera.zoom = Math.max(minimumZoom(), Math.min(2, camera.zoom));
+      camera.w = Math.min(camera.base / camera.zoom, WORLD.w, WORLD.h * camera.ratio);
+      camera.h = camera.w / camera.ratio;
+      camera.x = Math.max(WORLD.x+camera.w/2,Math.min(WORLD.x+WORLD.w-camera.w/2,camera.x));
+      camera.y = Math.max(WORLD.y+camera.h/2,Math.min(WORLD.y+WORLD.h-camera.h/2,camera.y));
+      const x=camera.x-camera.w/2,y=camera.y-camera.h/2;
+      svg.setAttribute('viewBox',`${f(x)} ${f(y)} ${f(camera.w)} ${f(camera.h)}`);
+      svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+      for (const [key,value] of Object.entries({x,y,width:camera.w,height:camera.h})) miniView.setAttribute(key,f(value));
+      zoomLabel.textContent = Math.round(camera.base/camera.w*100)+'%';
+      nav.querySelector('[data-camera="out"]').disabled=camera.zoom<=minimumZoom()+.001;
+      nav.querySelector('[data-camera="in"]').disabled=camera.zoom>=2;
     }
+    function fit() {
+      const r=el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      camera.ratio=r.width/r.height; camera.base=r.width<600?760:camera.ratio>1.2?1500:1120; updateCamera();
+    }
+    function zoomBy(factor, clientX, clientY) {
+      const r=svg.getBoundingClientRect(),nx=clientX == null ? .5 : (clientX-r.left)/r.width,ny=clientY == null ? .5 : (clientY-r.top)/r.height;
+      const oldW=camera.w,oldH=camera.h;
+      camera.zoom=Math.max(.35,Math.min(2,camera.zoom*factor)); updateCamera();
+      camera.x+=(nx-.5)*(oldW-camera.w);camera.y+=(ny-.5)*(oldH-camera.h);updateCamera();
+    }
+    nav.addEventListener('click',evt=>{
+      const action=evt.target.closest('[data-camera]')?.dataset.camera; if (!action) return;
+      if(action==='in')zoomBy(1.25); if(action==='out')zoomBy(.8);
+      if(action==='left')camera.x-=camera.w*.55; if(action==='right')camera.x+=camera.w*.55;
+      if(action==='home'){camera.x=750;camera.y=520;camera.zoom=1;}
+      updateCamera();
+    });
+    svg.setAttribute('tabindex','0'); svg.setAttribute('aria-label','Карта города Бипа. Стрелки перемещают карту, плюс и минус меняют масштаб.');
+    svg.addEventListener('keydown',evt=>{
+      if(evt.target!==svg)return;
+      const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+      if(moves[evt.key]){evt.preventDefault();camera.x+=moves[evt.key][0]*camera.w*.2;camera.y+=moves[evt.key][1]*camera.h*.2;updateCamera();}
+      if(evt.key==='+'||evt.key==='='){evt.preventDefault();zoomBy(1.25);}
+      if(evt.key==='-'){evt.preventDefault();zoomBy(.8);}
+    });
+    svg.addEventListener('wheel',evt=>{evt.preventDefault();zoomBy(Math.exp(-evt.deltaY*.0015),evt.clientX,evt.clientY);},{passive:false});
+    const fingers=new Map();
+    const pinchData=()=>{const p=[...fingers.values()];return {d:Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};};
+    let pinch=null;
+    svg.addEventListener('pointerdown',evt=>{
+      if(evt.button!==0)return;
+      fingers.set(evt.pointerId,{x:evt.clientX,y:evt.clientY});
+      if(fingers.size===1)drag={id:evt.pointerId,x:evt.clientX,y:evt.clientY,cx:camera.x,cy:camera.y,moved:false};
+      else if(fingers.size===2){pinch=pinchData();drag=null;suppressMapClick=Infinity;}
+    });
+    svg.addEventListener('pointermove',evt=>{
+      if(!fingers.has(evt.pointerId))return;
+      fingers.set(evt.pointerId,{x:evt.clientX,y:evt.clientY});
+      if(fingers.size===2 && pinch){const next=pinchData();if(pinch.d>4)zoomBy(next.d/pinch.d,next.x,next.y);pinch=next;return;}
+      if(!drag||drag.id!==evt.pointerId)return;
+      const dx=evt.clientX-drag.x,dy=evt.clientY-drag.y;
+      if(!drag.moved && Math.hypot(dx,dy)<7)return;
+      drag.moved=true;svg.setPointerCapture(evt.pointerId);svg.classList.add('panning');
+      const r=svg.getBoundingClientRect();camera.x=drag.cx-dx*camera.w/r.width;camera.y=drag.cy-dy*camera.h/r.height;updateCamera();
+    });
+    function endPointer(evt){
+      if(drag?.moved||pinch)suppressMapClick=performance.now()+400;
+      fingers.delete(evt.pointerId);if(svg.hasPointerCapture(evt.pointerId))svg.releasePointerCapture(evt.pointerId);
+      drag=null;pinch=null;svg.classList.remove('panning');
+    }
+    svg.addEventListener('pointerup',endPointer);svg.addEventListener('pointercancel',endPointer);
+    svg.addEventListener('pointerleave',evt=>{if(!svg.hasPointerCapture(evt.pointerId))endPointer(evt);});
+    svg.addEventListener('click',evt=>{if(performance.now()<suppressMapClick){evt.preventDefault();evt.stopImmediatePropagation();}},{capture:true});
+    let miniDragging=false;
+    function pointMini(evt){const p=mini.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;const at=p.matrixTransform(mini.getScreenCTM().inverse());camera.x=at.x;camera.y=at.y;updateCamera();}
+    mini.addEventListener('pointerdown',evt=>{miniDragging=true;mini.setPointerCapture(evt.pointerId);pointMini(evt);});
+    mini.addEventListener('pointermove',evt=>{if(miniDragging)pointMini(evt);});
+    mini.addEventListener('pointerup',()=>{miniDragging=false;});mini.addEventListener('pointercancel',()=>{miniDragging=false;});
     fit();
-    if (window.ResizeObserver) new ResizeObserver(fit).observe(el);
+    if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
 
     // ---------- машинки ----------
     const lightState = {};
@@ -643,10 +806,11 @@
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', 'mapcar tap');
       g.dataset.id = c.id;
+      if (c.home) g.dataset.state = 'parked';
       if (c.label) { g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', c.label); g.classList.add('map-control'); }
-      g.innerHTML = `<g class="sideview">${isQuarry(c.id) ? quarrySide(c.id) : Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${carFB(c.id, 'front', c.face)}${carFB(c.id, 'back', c.face)}
+      g.innerHTML = `<g class="sideview">${isAmbulance(c.id) ? ambulanceArt(c.id) : isQuarry(c.id) ? quarrySide(c.id) : Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true })}</g>${carFB(c.id, 'front', c.face)}${carFB(c.id, 'back', c.face)}
         ${c.id === 'ryzhik' ? '<g class="bread-load" pointer-events="none"><path d="M-25 -166 Q-26 -197 4 -203 Q27 -209 25 -189 Q21 -171 -25 -166Z" fill="#ffdb9a" stroke="#ae705d" stroke-width="4"/><path d="M-14 -187 l9 11 M-2 -193 l9 11 M11 -198 l7 10" stroke="#ae705d" stroke-width="3" stroke-linecap="round"/></g>' : ''}`;
-      const loop = c.ring ? circleRoad : road;
+      const loop = c.home ? makePath([c.home, [c.home[0],620]], true) : c.ring ? circleRoad : road;
       return { ...c, g, loop, pos: posAt(loop, c.at), d: c.at, band: -1, velocity: 0, curb: parkingOffset(c), queueDelay: 0 };
     });
     const fireTruck = cars.find(c => c.id === 'mayak');
@@ -667,7 +831,7 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function parkingOffset(car) {
-      if (car.ring) return 0;
+      if (car.ring || car.home) return 0;
       return car.id === 'mayak' ? 26 : -24;
     }
     function aheadOf(p, [u, v]) { return (u - p.u) * p.du + (v - p.v) * p.dv; }
@@ -690,7 +854,7 @@
       };
       if (crossing !== 'idle') brakeFor(zebra, zebraClearance, 88);
       if (cutSnow < chunks.length && p.dv > .7) brakeFor(SNOWBANK, 20, 76);
-      if (car.job?.type !== 'fire') {
+      if (car.job?.type !== 'fire' && car.job?.type !== 'ambulance') {
         for (const { point, key } of lightPts) {
           if (lightState[key] !== 'green' || point === priorityJunction) brakeFor(point, 36, 80);
         }
@@ -825,6 +989,7 @@
         car.job = null;
         delete car.g.dataset.trip;
         car.g.classList.remove('responding', 'carrying-bread');
+        if (job.type === 'ambulance') { car.go = false; car.g.dataset.state = 'parked'; showDriving(car, false); sayAt(car.home, 'Скорая дома!'); }
         if (job.type === 'fuel') {
           pumpNode.dataset.state = 'idle';
           fuelLights.forEach(light => light.classList.remove('lit'));
@@ -912,7 +1077,7 @@
 
     function startFuel() {
       if (pumpNode.dataset.state !== 'idle') return;
-      const available = cars.filter(car => !car.job && !(car === fireTruck && fireRequested));
+      const available = cars.filter(car => !car.home && !car.job && !(car === fireTruck && fireRequested));
       const distance = car => Math.hypot(car.pos.u - PUMP[0], car.pos.v - PUMP[1]);
       const car = available.sort((a, b) => distance(a) - distance(b))[0];
       if (!car) return;
@@ -969,6 +1134,26 @@
       ], roundaboutSouth);
     }
 
+    let ambulanceCalls = 0;
+    function dispatchAmbulance(car) {
+      car ||= cars.find(c => c.home && !c.job);
+      if (!car || car.job) { sayAt(HOSPITAL, car ? 'Эта скорая уже в пути' : 'Скорые уже в пути'); return; }
+      const home = car.home, west = ambulanceCalls++ % 2 === 0;
+      const outward = west
+        ? [home,[home[0],620],[1600,620],[1000,620],[1000,940],[560,940],[560,1260],[120,1260]]
+        : [home,[home[0],620],[2040,620],[2040,940],[2480,940],[2480,1260]];
+      const destination = outward.at(-1), back = [...outward].reverse();
+      car.g.classList.add('responding'); car.g.dataset.state = 'outbound';
+      Scene.sound.object('mayak');
+      sayAt(home,'Скорая спешит на помощь!');
+      beginTrip(car,'ambulance',[
+        drive(outward,165),
+        dwell(2.5,()=>{ car.g.classList.remove('responding'); car.g.dataset.state='helping'; sayAt(destination,'Врач помогает'); }),
+        dwell(.6,()=>{ car.g.dataset.state='returning'; sayAt(destination,'Возвращаемся в больницу'); }),
+        drive(back,125),
+      ],home);
+    }
+
     // ---------- касания ----------
     function toSvg(evt) { const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function sayAt(point, text) {
@@ -1011,6 +1196,8 @@
       const t = evt.target.closest('[data-id]');
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
+      if (id === 'hospital' || isAmbulance(id)) { dispatchAmbulance(cars.find(c => c.id === id)); return; }
+      if (id === 'supermarket') { Scene.sound.object('shop'); t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); bubble(p.x,p.y-25,'Супермаркет открыт!'); return; }
       if (id !== 'kovshik') Scene.reactToTap(t.closest('.mapcar') || t, evt);
       hooks.onTap && hooks.onTap(id);
       if (id === 'sun') { setNight(!night); return; }
