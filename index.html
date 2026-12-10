@@ -66,6 +66,8 @@ button { font: inherit; color: inherit; }
 #citybox svg { width: 100%; height: 100%; display: block; }
 .cityhud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; pointer-events: none;
   padding: calc(env(safe-area-inset-top) + clamp(12px, 4dvh, 34px)) clamp(14px, 4vw, 52px) calc(env(safe-area-inset-bottom) + clamp(12px, 3dvh, 25px)); }
+.cityheading { display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 100%; }
+.cityheading .sound-toggle { flex: 0 0 56px; pointer-events: auto; display: grid; place-items: center; padding: 0; background: var(--violet); cursor: pointer; }
 .citytitle { margin: 0; padding: 4px 15px 6px; border-radius: 20px; max-width: 100%; text-align: center; color: var(--cream);
   background: var(--violet); font-size: clamp(24px, 4vw, 44px); letter-spacing: -.025em; line-height: 1.15; font-weight: 780; }
 .cityactions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 9px; }
@@ -276,9 +278,10 @@ button { font: inherit; color: inherit; }
 .topbar > * { pointer-events: auto; }
 .round { width: 56px; height: 56px; border-radius: 50%; border: 0; font-size: 24px; background: var(--violet-glass); color: var(--cream); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .topbar .round, .arrow { display: grid; place-items: center; padding: 0; }
-#mute svg { width: 26px; height: 26px; }
-#mute .sound-off, #mute[aria-pressed="false"] .sound-on { display: none; }
-#mute[aria-pressed="false"] .sound-off { display: inline; }
+.sound-toggle svg { width: 26px; height: 26px; }
+.sound-toggle .sound-off, .sound-toggle[aria-pressed="false"] .sound-on { display: none; }
+.sound-toggle[aria-pressed="false"] .sound-off { display: inline; }
+.sound-toggle:focus-visible { outline: 2px solid #fff0b8; outline-offset: 3px; }
 .chap { padding: 10px 20px; border-radius: 999px; font-size: 18px; font-weight: 700; background: var(--violet-glass); color: var(--cream); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
 .chips { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 5; display: flex; gap: 7px; flex-wrap: wrap; pointer-events: none; }
 .chip { padding: 8px 13px; border-radius: 18px; font-size: clamp(13px, 2.25vw, 19px); font-weight: 600; background: rgba(255, 249, 240, .94); color: var(--plum-ink); box-shadow: 0 6px 24px -8px var(--violet-glass); }
@@ -488,7 +491,16 @@ button { font: inherit; color: inherit; }
 <div id="city" class="view">
   <div id="citybox"></div>
   <div class="cityhud">
-    <h1 class="citytitle">Город Бипа</h1>
+    <div class="cityheading">
+      <h1 class="citytitle">Город Бипа</h1>
+      <button type="button" class="round sound-toggle" id="city-mute" data-sound-toggle aria-label="Звук" aria-pressed="true">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4Z"/>
+          <path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+          <path class="sound-off" d="m16 9 5 6m0-6-5 6"/>
+        </svg>
+      </button>
+    </div>
     <div class="cityactions">
       <button type="button" id="city-light">Включить ночь</button>
       <button type="button" class="to-stars" id="city-stars"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-star"/></svg>К звёздочкам</button>
@@ -552,7 +564,7 @@ button { font: inherit; color: inherit; }
   <div class="topbar">
     <button class="round" id="close" aria-label="К календарю"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="chap" id="chap"></div>
-    <button class="round" id="mute" aria-label="Звук" aria-pressed="true">
+    <button type="button" class="round sound-toggle" id="mute" data-sound-toggle aria-label="Звук" aria-pressed="true">
       <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4Z"/>
         <path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
@@ -580,6 +592,6 @@ button { font: inherit; color: inherit; }
 <script src="scene.js?v=36"></script>
 <script src="city.js?v=44"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=45"></script>
 </body>
 </html>

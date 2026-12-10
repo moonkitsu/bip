@@ -597,16 +597,19 @@
     if (e.key === 'ArrowLeft') go(-1);
     if (e.key === 'Escape') closeChapter();
   });
-  const soundButton = $('mute');
+  const soundButtons = document.querySelectorAll('[data-sound-toggle]');
   function setMute(muted) {
     Scene.sound.muted = muted;
-    soundButton.setAttribute('aria-pressed', String(!muted));
+    soundButtons.forEach(button => {
+      button.setAttribute('aria-pressed', String(!muted));
+      button.title = muted ? 'Звук выключен. Включить звук' : 'Звук включён. Выключить звук';
+    });
     set('muted', muted);
   }
-  soundButton.addEventListener('click', () => {
+  soundButtons.forEach(button => button.addEventListener('click', () => {
     setMute(!Scene.sound.muted);
     if (!Scene.sound.muted) Scene.sound.click();
-  });
+  }));
   setMute(!!get('muted', false));
 
   // ---------- тестовый режим ----------
@@ -655,13 +658,13 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v33';
+    const reloadKey = 'bip-sw-v45';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=33', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=45', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }
