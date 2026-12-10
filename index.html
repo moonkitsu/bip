@@ -52,6 +52,20 @@ button { font: inherit; color: inherit; }
   #city:not(.hidden) .responding .ambulance-flash { animation: ambulance-flash .5s steps(2) infinite; }
 }
 @keyframes ambulance-flash { 50% { fill: #428ce7; } }
+.city .service-door { transform-box: fill-box; transform-origin: center top; transition: transform .4s ease; }
+.city .gate-open .service-door { transform: scaleY(.1); }
+.city .rescue-water, .city .rescue-ladder, .city .mission-done, .city .mission-flames { opacity: 0; }
+.city .rescue-site[data-state="waiting"] .mission-flames { opacity: 1; }
+.city .rescue-site[data-state="working"] .mission-flames { opacity: var(--fire-left, 1); }
+.city .rescue-site[data-state="working"] :is(.rescue-water, .rescue-ladder),
+.city .rescue-site[data-state="done"] .mission-done { opacity: 1; }
+.city .rescue-site[data-state="idle"] .cat-position { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #city:not(.hidden) .responding .service-beacon { animation: ambulance-flash .5s steps(2) infinite; }
+  #city:not(.hidden) .rescue-site[data-state="working"] .rescue-water { animation: rescue-water .45s linear infinite; }
+}
+@keyframes rescue-water { to { stroke-dashoffset: -34; } }
+@media (prefers-reduced-motion: reduce) { .city .service-door { transition: none; } }
 
 /* ---------- город ---------- */
 .view { position: fixed; inset: 0; transition: opacity .5s ease, visibility 0s; }
@@ -590,8 +604,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=36"></script>
-<script src="city.js?v=44"></script>
+<script src="city.js?v=46"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 </body>
 </html>
