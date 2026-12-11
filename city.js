@@ -1278,7 +1278,7 @@
 
     let raf = 0, last = 0, running = false;
     function frame(t) {
-      if (!running) return;
+      if (!running || document.hidden) { stop(); return; }
       const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
       updateCrossing(dt);
       updateSnow(dt);
@@ -1336,7 +1336,7 @@
       c.g.classList.toggle('moving', moving);
       place(c);
     }
-    function start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); }
+    function start() { if (running || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(frame); }
     function stop() { running = false; cancelAnimationFrame(raf); }
 
     // У каждого выезда есть участки дороги и остановки. Тот же кадр, что ведёт

@@ -27,6 +27,8 @@
   --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html.app-asleep *, .view.hidden *, #reader:not(.show) *,
+html.reader-open :is(#city, #calendar) * { animation-play-state: paused !important; }
 html, body { margin: 0; height: 100%; background: var(--deep); color: var(--ink); }
 body { font-family: var(--round); -webkit-font-smoothing: antialiased; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
 .grain { position: fixed; inset: -50%; z-index: 90; pointer-events: none; background-image: var(--grain); opacity: .14; mix-blend-mode: overlay; }
@@ -611,9 +613,9 @@ button { font: inherit; color: inherit; }
 
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
-<script src="scene.js?v=36"></script>
-<script src="city.js?v=47"></script>
+<script src="scene.js?v=48"></script>
+<script src="city.js?v=48"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>

@@ -18,10 +18,40 @@
   };
   const sampleBuffers = new Map(), sampleFetches = new Map(), sampleDecodes = new Map();
   let objectMedia, objectSource;
+  const activeSources = new Set();
+  let audioPageHidden = false, needsAudioGesture = true, audioIdleTimer = 0, audioIdleUntil = 0;
+  let audioAttemptAt = 0, checkedAudioTime = 0, checkedWallTime = -1;
+  const audioVisible = () => !document.hidden && !audioPageHidden;
+  const audioBlocked = () => muted || !audioVisible() || needsAudioGesture;
+
+  function audioSession(type) {
+    try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { }
+  }
+  function releaseAudio(requireGesture = true) {
+    clearTimeout(audioIdleTimer); audioIdleTimer = 0; audioIdleUntil = 0;
+    stopObjectSound();
+    for (const source of activeSources) { try { source.stop(); source.disconnect(); } catch { } }
+    activeSources.clear();
+    if (objectMedia) {
+      objectMedia.removeAttribute('src'); objectMedia.load(); objectMedia = null;
+    }
+    const previous = ac;
+    ac = volume = noiseBuffer = null; unlocked = false;
+    sampleDecodes.clear(); lastSound.clear();
+    lastTappedObject = null; lastTappedAt = -Infinity; checkedWallTime = -1;
+    if (requireGesture) needsAudioGesture = true;
+    audioSession('auto');
+    if (previous && previous.state !== 'closed') previous.close().catch(() => {});
+  }
+  function audioIdle(seconds = 0) {
+    audioIdleUntil = Math.max(audioIdleUntil,performance.now()+Math.max(4000,(seconds+.5)*1000));
+    clearTimeout(audioIdleTimer);
+    audioIdleTimer = setTimeout(()=>releaseAudio(),Math.max(0,audioIdleUntil-performance.now()));
+  }
 
   function stopObjectSound() {
     objectMedia?.pause();
-    objectSource?.stop();
+    try { objectSource?.stop(); } catch { }
     objectSource = null;
   }
 
@@ -38,11 +68,12 @@
   function decodeSample(name) {
     if (!ac || sampleBuffers.has(name)) return Promise.resolve(sampleBuffers.get(name));
     if (!sampleDecodes.has(name)) {
-      const job = requestSample(name).then(data => data ? ac.decodeAudioData(data.slice(0)) : null)
+      const context = ac;
+      const job = requestSample(name).then(data => data ? context.decodeAudioData(data.slice(0)) : null)
         .catch(() => null)
         .then(buffer => {
           if (buffer) sampleBuffers.set(name, buffer);
-          else sampleDecodes.delete(name);
+          else if (sampleDecodes.get(name) === job) sampleDecodes.delete(name);
           return buffer;
         });
       sampleDecodes.set(name, job);
@@ -50,7 +81,7 @@
     return sampleDecodes.get(name);
   }
   function playSample(name, { level = .28, rate = 1, delay = 0, object = false } = {}) {
-    if (muted || !ac || !volume) return false;
+    if (audioBlocked() || !ac || !volume) return false;
     const buffer = sampleBuffers.get(name);
     if (!buffer) { decodeSample(name); return false; }
     const source = ac.createBufferSource(), gain = ac.createGain();
@@ -60,21 +91,29 @@
     gain.gain.setValueAtTime(level, start);
     source.connect(gain).connect(volume);
     source.onended = () => {
+      activeSources.delete(source);
       if (objectSource === source) objectSource = null;
       source.disconnect();
       gain.disconnect();
     };
     source.start(start);
+    activeSources.add(source);
+    audioIdle(delay+buffer.duration/rate);
     if (object) objectSource = source;
     return true;
   }
   Object.keys(sampleFiles).forEach(requestSample);
-  // iPad/iPhone: без этого WebAudio молчит в беззвучном режиме и до первого «настоящего» касания.
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
+  // Keep the playback category only while playing a short effect. A hidden or
+  // idle story must release the audio device instead of behaving like a music player.
   function unlockAudio() {
+    if (audioBlocked()) return;
     try {
+      if (ac?.state === 'closed') releaseAudio(false);
       if (!ac) {
+        audioSession('playback');
         ac = new (window.AudioContext || window.webkitAudioContext)();
+        audioAttemptAt = performance.now();
+        checkedAudioTime = ac.currentTime; checkedWallTime = audioAttemptAt;
         volume = ac.createGain();
         volume.gain.value = muted ? 0 : .78;
         const limiter = ac.createDynamicsCompressor();
@@ -88,14 +127,29 @@
       if (ac.state !== 'running') ac.resume().catch(() => {});
       const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource();
       src.buffer = b; src.connect(volume); src.start(0);
+      src.onended = () => src.disconnect();
       Object.keys(sampleFiles).forEach(decodeSample);
       unlocked = true;
+      audioIdle();
     } catch { }
   }
-  ['touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, unlockAudio, true));
+  function prepareAudioGesture(event) {
+    if (!event.isTrusted || !audioVisible()) return;
+    needsAudioGesture = false;
+    const now = performance.now();
+    if (ac) {
+      const frozen = ac.state === 'running' && checkedWallTime >= 0 && now-checkedWallTime > 500 && ac.currentTime-checkedAudioTime < .01;
+      if (ac.state === 'closed' || ac.state === 'interrupted' || frozen || (ac.state === 'suspended' && now-audioAttemptAt > 1000)) releaseAudio(false);
+    }
+    if (ac) { checkedAudioTime = ac.currentTime; checkedWallTime = now; }
+  }
+  ['touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, prepareAudioGesture, true));
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) releaseAudio(); });
+  addEventListener('pagehide',()=>{ audioPageHidden=true; releaseAudio(); });
+  addEventListener('pageshow',()=>{ audioPageHidden=false; });
 
   function ready(name, gap = .12) {
-    if (muted) return false;
+    if (audioBlocked()) return false;
     if (!ac || ac.state !== 'running') unlockAudio();
     if (!ac || !volume) return false;
     const now = ac.currentTime;
@@ -112,9 +166,11 @@
     if (filter) source.connect(filter).connect(envelope);
     else source.connect(envelope);
     envelope.connect(volume);
-    source.onended = () => { source.disconnect(); envelope.disconnect(); filter?.disconnect(); };
+    source.onended = () => { activeSources.delete(source); source.disconnect(); envelope.disconnect(); filter?.disconnect(); };
     source.start(start);
     source.stop(start + duration + .02);
+    activeSources.add(source);
+    audioIdle(start-ac.currentTime+duration);
   }
 
   function breath(center, delay, duration, level, attack = .045) {
@@ -171,11 +227,11 @@
     get muted() { return muted; },
     set muted(value) {
       muted = value;
-      if (volume) volume.gain.setTargetAtTime(muted ? 0 : .78, ac.currentTime, .008);
-      if (muted) stopObjectSound();
+      if (volume && ac?.state !== 'closed') volume.gain.setTargetAtTime(muted ? 0 : .78, ac.currentTime, .008);
+      if (muted) releaseAudio();
     },
     tone(freq, t0, dur, type = 'sine', vol = .18, slideTo = null) {
-      if (muted) return;
+      if (audioBlocked()) return;
       try {
         if (!ac) unlockAudio();
         if (!volume) return;
@@ -227,11 +283,12 @@
       const cue = tapCues.get(id);
       if (!cue) return false;
       const now = performance.now();
-      if (muted || (lastTappedObject === id && now - lastTappedAt < 180)) return true;
+      if (audioBlocked() || (lastTappedObject === id && now - lastTappedAt < 180)) return true;
       lastTappedObject = id;
       lastTappedAt = now;
       const [file, level, rate = 1] = cue;
       stopObjectSound();
+      unlockAudio();
       if (ac?.state === 'running' && playSample(file, { level, rate, object: true })) return true;
 
       // On the first tap and in file previews, use the same recording while Web Audio is unavailable.
@@ -247,6 +304,7 @@
       objectMedia.playbackRate = rate;
       objectMedia.currentTime = 0;
       objectMedia.play().catch(() => {});
+      audioIdle(4);
       return true;
     },
     whoosh() {

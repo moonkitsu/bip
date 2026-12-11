@@ -200,13 +200,15 @@
 
   // ---------- город и переходы ----------
   let city = null;
+  let currentView = 'city';
   function show(view) {
+    currentView = view;
     for (const v of ['city', 'calendar']) {
       $(v).classList.toggle('hidden', v !== view);
       $(v).inert = v !== view;
     }
-    if (view === 'city') { city && city.start(); } else { city && city.stop(); }
     if (view === 'calendar') render();
+    syncActivity();
   }
   city = City.mount($('citybox'), {
     onTree: () => show('calendar'),
@@ -280,6 +282,7 @@
     document.getElementById('calendar').inert = true;
     $('gnome').classList.remove('show');
     showPage();
+    syncActivity();
     $('close').focus({ preventScroll: true });
   }
   // Режим проверки: открыть главу и страницу из консоли (только с ?test).
@@ -289,6 +292,7 @@
     scene.destroy();
     scene = null;
     currentPage = null;
+    syncActivity();
   }
 
   function focusCalendar() {
@@ -624,47 +628,79 @@
     const c = $('flakes'), dpr = Math.min(devicePixelRatio || 1, 2);
     const x = c.getContext('2d');
     let w, h, list;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frameId = 0, running = false;
     function size() {
       w = innerWidth; h = innerHeight; c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
       list = Array.from({ length: Math.round(w * h / 9000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .8 + Math.random() * 2.6, v: .3 + Math.random() * .9, s: Math.random() * 6 }));
+      if (running && !frameId) frameId = requestAnimationFrame(frame);
     }
     size(); addEventListener('resize', size);
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function frame(tm) {
-      if ($('calendar').classList.contains('hidden') || reader.classList.contains('show')) {
-        requestAnimationFrame(frame);
-        return;
-      }
+      frameId = 0;
+      if (!running || document.hidden) { running = false; return; }
       x.clearRect(0, 0, w, h);
       for (const p of list) {
         if (!reduce && !reader.classList.contains('show')) { p.y += p.v; p.x += Math.sin(tm / 1600 + p.s) * .3; if (p.y > h + 5) { p.y = -5; p.x = Math.random() * w; } }
         x.globalAlpha = .35 + p.r / 5; x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
       }
-      requestAnimationFrame(frame);
+      if (!reduce) frameId = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    return {
+      start() { if (running) return; running = true; frameId = requestAnimationFrame(frame); },
+      stop() { running = false; cancelAnimationFrame(frameId); frameId = 0; },
+    };
   }
-  flakes();
+  const snowAnimation = flakes();
 
-  let midnight;
+  let midnight = 0, pageHidden = false;
+  const pausedAnimations = new Set();
+  function syncActivity() {
+    const active = !document.hidden && !pageHidden;
+    const reading = reader.classList.contains('show');
+    document.documentElement.classList.toggle('app-asleep', !active);
+    document.documentElement.classList.toggle('reader-open', reading);
+    if (active && currentView === 'city' && !reading) city?.start(); else city?.stop();
+    if (active && currentView === 'calendar' && !reading) snowAnimation.start(); else snowAnimation.stop();
+    const canPlay = animation => {
+      const target = animation.effect?.target;
+      return active && target?.isConnected && !target.closest('.view.hidden') &&
+        !target.closest('#reader:not(.show)') && !(reading && target.closest('#city, #calendar'));
+    };
+    for (const animation of pausedAnimations) {
+      if (!animation.effect?.target?.isConnected || animation.playState === 'finished' || animation.playState === 'idle') pausedAnimations.delete(animation);
+      else if (canPlay(animation)) { animation.play(); pausedAnimations.delete(animation); }
+    }
+    for (const animation of document.getAnimations()) {
+      // CSS timelines are paused by the root classes. Preserve only script-driven
+      // animations that were actually running, so user-paused cars stay paused.
+      if ('animationName' in animation || 'transitionProperty' in animation) continue;
+      if (!canPlay(animation) && animation.playState === 'running') { animation.pause(); pausedAnimations.add(animation); }
+    }
+    if (!active) { clearTimeout(midnight); midnight = 0; }
+    else if (!midnight) refresh();
+  }
   function refresh() {
+    clearTimeout(midnight); midnight = 0;
+    if (document.hidden || pageHidden) return;
     if (!finishBedtime && !$('calendar').classList.contains('hidden')) render();
     const now = new Date();
-    clearTimeout(midnight);
     midnight = setTimeout(refresh, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 1000);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  document.addEventListener('visibilitychange', syncActivity);
+  addEventListener('pagehide', () => { pageHidden = true; finishBedtime?.(); syncActivity(); });
+  addEventListener('pageshow', () => { pageHidden = false; refresh(); syncActivity(); });
   refresh();
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v47';
+    const reloadKey = 'bip-sw-v48';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=47', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=48', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }
