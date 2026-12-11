@@ -66,6 +66,14 @@ button { font: inherit; color: inherit; }
 }
 @keyframes rescue-water { to { stroke-dashoffset: -34; } }
 @media (prefers-reduced-motion: reduce) { .city .service-door { transition: none; } }
+.city .tow-cargo, .city .tow-ramp, .city .broken-car[hidden], .city .fixed-car[hidden], .city-minimap .mini-place[hidden] { display: none; }
+.city .loaded .tow-cargo, .city .mapcar[data-state="loading"] .tow-ramp, .city .mapcar[data-state="unloading"] .tow-ramp { display: inline; }
+.city .broken-car[data-state="loading"] .breakdown-cue { display: none; }
+.city .repair-light.lit { fill: #b7db9d; }
+@media (prefers-reduced-motion: no-preference) {
+  #city:not(.hidden) .responding .tow-beacon { animation: tow-beacon .65s steps(2) infinite; }
+}
+@keyframes tow-beacon { 50% { fill: #fff0b0; } }
 
 /* ---------- город ---------- */
 .view { position: fixed; inset: 0; transition: opacity .5s ease, visibility 0s; }
@@ -604,8 +612,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=36"></script>
-<script src="city.js?v=46"></script>
+<script src="city.js?v=47"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>

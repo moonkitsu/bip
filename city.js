@@ -44,6 +44,7 @@
   const WORLD = { x: -1450, y: -220, w: 6600, h: 2200 };
   const HOSPITAL = [1820, 470], MARKET = [-550, 470], OLDTOWN = [-760, 205];
   const FIRE_STATION = [815, 760], POLICE_STATION = [-985, 760], ARENA = [3320, 795];
+  const WORKSHOP = [-1430, 470], BROKEN_CAR = [470, 980], REPAIR_BAY = [-1338, 552];
   const FIRE_CALLS = [
     { id: 'bakery-fire', kind: 'fire', point: [2240, 1185], stop: [2240, 1242], via: [[982,922],[982,638],[2058,638],[2058,1242]], label: 'Потушим огонь у дома!' },
     { id: 'tree-cat', kind: 'cat', point: [-510, 850], stop: [-510, 922], via: [[578,922],[138,922],[-302,922]], label: 'Снимем котика с дерева!' },
@@ -411,6 +412,30 @@
   function supermarket() {
     return shop(-690,365,-390,490,93,'#fff0c2','#60ad97','Супермаркет',{id:'supermarket'});
   }
+  function towWorkshop() {
+    let s = box(-1588,365,-1272,492,100,'#b8d9d4','#669ca4',{flat:true,id:'tow-building'});
+    s = s.replaceAll('class="tap house"','class="house"').replace(' data-id="tow-building"','');
+    const [x,y]=P(-1588,492),k=PF(492);
+    s += `<g pointer-events="none" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
+      <rect x="22" y="-63" width="162" height="63" rx="8" fill="#4c526c"/>
+      <g class="service-door"><rect x="25" y="-61" width="156" height="61" rx="6" fill="#79aeb0"/>
+      ${[1,2,3,4].map(n=>`<path d="M29,${-61+n*12}h148" stroke="#e9f4e7" stroke-width="2" opacity=".65"/>`).join('')}</g>
+      <rect x="210" y="-58" width="71" height="48" rx="7" fill="url(#gWin)"/>
+      <path d="M-10,-9L-17,-16L-22,-12L-17,-4L-8,0L17,25L25,17L0,-8Z" transform="translate(160,-120)" fill="#f2d59b" stroke="#66818e" stroke-width="3" stroke-linejoin="round"/>
+      ${[0,1,2,3].map(i=>`<rect class="repair-light" x="${212+i*17}" y="-78" width="12" height="9" rx="3" fill="#658195"/>`).join('')}</g>`;
+    s += placeSign(-1430,492,'Автомастерская','#517985',82);
+    return `<g class="tap map-control tow-workshop" data-id="tow-workshop" data-state="waiting" role="button" tabindex="0" aria-label="Автомастерская — вызвать эвакуатор">${s}</g>`;
+  }
+  function recoveryCar(repaired = false) {
+    const point=repaired?REPAIR_BAY:BROKEN_CAR,[x,y]=P(...point),k=.28*PF(point[1]);
+    const cue = repaired ? '' : `<g class="breakdown-cue">
+      <path d="M59,-91L93,-124L101,-106" stroke="#9caebb" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M-192,5L-160,-47L-128,5Z" fill="#fff0c2" stroke="#dd8974" stroke-width="7" stroke-linejoin="round"/><path d="M-160,-29V-13" stroke="#8a6272" stroke-width="5" stroke-linecap="round"/><circle cx="-160" cy="-3" r="3" fill="#8a6272"/>
+      <g class="breakdown-smoke" fill="#d4d9e7" opacity=".7"><circle cx="93" cy="-141" r="10"/><circle cx="108" cy="-163" r="13"/><circle cx="93" cy="-187" r="16"/></g></g>`;
+    return `<g class="tap map-control ${repaired?'fixed-car':'broken-car'}" data-id="${repaired?'fixed-car':'broken-car'}" data-state="${repaired?'waiting':'broken'}" role="button" tabindex="0" aria-label="${repaired?'Починенная машинка — новый вызов':'Сломанная машинка — вызвать эвакуатор'}" ${repaired?'hidden':''} transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
+      <rect x="-190" y="-200" width="350" height="225" fill="transparent"/>
+      <g class="recovery-body">${Scene.CHARS.fara({x:0,y:0,face:repaired?'happy':'sad',hideNumber:true}).replaceAll('data-id="fara"','')}</g>${cue}</g>`;
+  }
   function serviceStation(kind) {
     const fire = kind === 'fire', u0 = fire ? 672 : -1148, u1 = u0 + (fire ? 276 : 316);
     const id = fire ? 'firestation' : 'police-station';
@@ -581,6 +606,9 @@
     add(360,supermarket()); add(512,parking(-700,512,3));
     add(568,quad(1744,568,1924,620,'#becce3','#5b659b'));
     add(568,quad(-680,568,-412,620,'#becce3','#5b659b'));
+    add(360,towWorkshop()); add(515,parking(-1570,515,3,true));
+    add(568,quad(-1570,568,-1284,620,'#becce3','#5b659b'));
+    add(BROKEN_CAR[1],recoveryCar()); add(REPAIR_BAY[1],recoveryCar(true));
     add(680,serviceStation('police')); add(824,parking(-1130,824,3,true));
     add(824,parking(668,824,3,true));
     add(678,monsterArena());
@@ -701,6 +729,7 @@
     ...DISTRICT_CARS.map(c=>({...c,face:'happy',traffic:true,go:true})),
     { id: 'ambulanceA', label: 'Скорая номер один', home: [1770, 552], speed: 140, scale: .34, at: 0, face: 'happy' },
     { id: 'ambulanceB', label: 'Скорая номер два', home: [1860, 552], speed: 140, scale: .34, at: 0, face: 'happy' },
+    { id: 'towTruck', label: 'Эвакуатор', service: 'tow', home: [-1518,552], exitY:638, speed:110, scale:.36, at:0, face:'happy' },
     ...[[-1078,'policeA'],[-988,'policeB'],[-898,'policeC']].map(([u,id],i)=>({id,label:'Полицейская машина '+(i+1),service:'police',home:[u,868],exitY:922,speed:138,scale:.34,at:0,face:'happy'})),
     ...[[720,'fireA'],[810,'fireB'],[900,'mayak']].map(([u,id],i)=>({id,label:i===2?'Пожарная Динь-Дон':'Пожарная машина '+(i+1),service:'fire',home:[u,868],exitY:922,speed:145,scale:.34,at:0,face:'happy'})),
     ...[[3076,'monsterA','#e6a155','Рыжий Гром'],[3166,'monsterB','#75bca8','Мятный Прыгун'],[3256,'monsterC','#a58bcd','Фиолетовый Вихрь']].map(([u,id,color,name])=>({id,label:'Монстр-трак «'+name+'»',service:'monster',home:[u,730],exitY:762,speed:155,scale:.32,at:0,face:'happy',color})),
@@ -872,6 +901,32 @@
           <rect x="-27" y="-140" width="54" height="16" rx="5" fill="#fff1dc"/><rect class="service-beacon" x="-25" y="-138" width="23" height="12" rx="4" fill="#79bdeb"/><rect x="2" y="-138" width="23" height="12" rx="4" fill="#ea8995"/>`;
     return side ? art.replace('<g class="body">','<g class="body">'+equipment) : art.slice(0,-4)+equipment+'</g>';
   }
+  function towArt(car, view = 'side') {
+    const side=view==='side',front=view==='front';
+    const carried = side ? Scene.CHARS.fara({x:0,y:0,face:'sad',hideNumber:true}).replaceAll('data-id="fara"',`data-id="${car.id}"`) : carFB('fara',view,'sad',true);
+    const cargo=`<g class="tow-cargo" transform="${side?'translate(-88,-70) scale(.5)':front?'translate(0,-110) scale(.65)':'translate(0,-70) scale(.9)'}">${carried}</g>`;
+    const beacon='<rect x="35" y="-174" width="55" height="16" rx="6" fill="#ffe5a0"/><rect class="tow-beacon" x="39" y="-171" width="47" height="11" rx="5" fill="#e9ad59"/>';
+    const art = side ? `<ellipse cy="8" rx="174" ry="14" fill="#4c5aa6" opacity=".28"/>
+      <path d="M-172,-68H29V-42H-172Z" fill="#7895a9"/><path d="M-169,-71H25" stroke="#d5e5e7" stroke-width="8" stroke-linecap="round"/>
+      <path class="tow-ramp" d="M-172,-66L-224,-5" stroke="#9db5c0" stroke-width="11" stroke-linecap="round"/>
+      <path d="M-155,-49l20,-12 20,12 20,-12 20,12 20,-12 20,12" stroke="#f1d78f" stroke-width="7" fill="none"/>
+      ${cargo}<path d="M26,-43V-143Q26,-160 45,-160H91Q105,-160 113,-144L137,-103H151V-43Z" fill="#e1ad60"/>
+      <path d="M42,-111V-146H84Q94,-146 101,-134L114,-111Z" fill="url(#gWin)"/>
+      ${Scene.face('happy',76,-128,130,-77,.69)}${beacon}
+      <path d="M143,-97V-55H24" stroke="#ffe0a2" stroke-width="7" fill="none"/>
+      <rect x="143" y="-86" width="15" height="14" rx="4" fill="#fff1b1"/>
+      ${quarryWheel(-121,29)}${quarryWheel(-44,29)}${quarryWheel(105,29)}
+      <path class="beam" d="M151,-78L360,-145L360,8Z" fill="url(#gBeam)"/>`
+      : `<ellipse cy="8" rx="98" ry="13" fill="#4c5aa6" opacity=".28"/>
+        <rect x="-89" y="-40" width="27" height="44" rx="9" fill="#30334d"/><rect x="62" y="-40" width="27" height="44" rx="9" fill="#30334d"/>
+        ${front?cargo:''}<rect x="-79" y="-148" width="158" height="127" rx="19" fill="#e1ad60"/>
+        <rect x="-64" y="-135" width="128" height="49" rx="9" fill="url(#gWin)"/>
+        ${front?Scene.face('happy',0,-111,0,-61,.82):''}
+        <rect x="-81" y="-60" width="162" height="15" fill="#f4d893"/>
+        <rect x="-28" y="-165" width="56" height="16" rx="6" fill="#ffe5a0"/><rect class="tow-beacon" x="-24" y="-162" width="48" height="11" rx="5" fill="#e9ad59"/>
+        ${front?'':cargo}<rect x="-64" y="-40" width="18" height="13" rx="4" fill="${front?'#fff0ad':'#e98b8e'}"/><rect x="46" y="-40" width="18" height="13" rx="4" fill="${front?'#fff0ad':'#e98b8e'}"/>`;
+    return side?`<g class="char tow-truck" data-id="${car.id}"><g class="mover">${art}</g></g>`:`<g class="fb ${view}">${art}</g>`;
+  }
   function monsterArt(car, view = 'side') {
     const side = view === 'side', front = view === 'front', color = car.color;
     const wheels = side ? quarryWheel(-103,50)+quarryWheel(105,50)
@@ -893,7 +948,7 @@
   // вид спереди и сзади — когда машинка едет к нам или от нас
   function carFB(kind, view, face, baseOnly = false) {
     const service = !baseOnly && CARS.find(c=>c.id===kind && c.service);
-    if (service) return service.service === 'monster' ? monsterArt(service,view) : serviceArt(service,view);
+    if (service) return service.service === 'monster' ? monsterArt(service,view) : service.service === 'tow' ? towArt(service,view) : serviceArt(service,view);
     if (isAmbulance(kind)) return ambulanceArt(kind, view);
     if (isQuarry(kind)) return quarryFB(kind, view);
     const grad = { bip: 'url(#gBip)', papa: 'url(#gPapa)', ryzhik: 'url(#gRyzhik)', fara: 'url(#gFara)', mayak: 'url(#gMayak)' }[kind];
@@ -978,7 +1033,7 @@
     const nav = document.createElement('aside');
     nav.className = 'city-mapnav'; nav.setAttribute('aria-label','Обзор города');
     // Здесь u/v — обычная карта сверху: улицы параллельны, крыши видны в плане.
-    const MAP = { u0: -1400, v0: -40, u1: 3700, v1: 1880, scale: 322/5100, pad: 9, w: 340, h: 153 };
+    const MAP = { u0: -1750, v0: -40, u1: 3700, v1: 1880, scale: 322/5450, pad: 9, w: 340, h: 153 };
     const mapPoint = ([u,v]) => [MAP.pad+(u-MAP.u0)*MAP.scale, MAP.pad+(v-MAP.v0)*MAP.scale];
     const mapRect = (u0,v0,u1,v1,color,extra='') => {
       const [x,y]=mapPoint([u0,v0]);
@@ -998,6 +1053,8 @@
       { id:'tree', point:PLAZA, name:'Ёлка', color:'#467f68', art:'<path d="M0-9 7 0H4L9 6H2V10H-2V6H-9L-4 0H-7Z" fill="#5b9c72"/><circle cy="-9" r="2" fill="#efbe62"/>' },
       { id:'hospital', point:HOSPITAL, name:'Больница', color:'#34838b', art:'<rect x="-8" y="-7" width="16" height="15" rx="2" fill="#e6eeed"/><path d="M-2-5H2V-1H6V3H2V7H-2V3H-6V-1H-2Z" fill="#34838b"/>' },
       { id:'police', point:POLICE_STATION, name:'Полиция', color:'#557cb1', art:'<path d="M0-9 8-5V2Q7 8 0 11Q-7 8-8 2V-5Z" fill="#557cb1"/><path d="m0-4 2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Z" fill="#ffe2a0"/>' },
+      { id:'workshop', point:WORKSHOP, name:'Автомастерская', color:'#517985', art:'<path d="M-7-8-10-4-5 1-1 0 7 9 10 6 1-3 2-7-2-10-3-5-6-4Z" fill="#d5ad68" stroke="#517985" stroke-width="1.3" stroke-linejoin="round"/>' },
+      { id:'breakdown', point:BROKEN_CAR, drawAt:[250,1140], name:'Сломанная машинка', color:'#b9786a', art:'<path d="M-9 5V-2H-5L-3-7H4L7-2H10V5Z" fill="#d49bb4"/><circle cx="-5" cy="6" r="2.5" fill="#69627c"/><circle cx="6" cy="6" r="2.5" fill="#69627c"/><path d="M9-10 6-6 10-4 7 0" stroke="#c1855f" fill="none" stroke-width="1.6"/>' },
       { id:'fire', point:FIRE_STATION, drawAt:[1040,850], name:'Пожарная часть', color:'#b95162', art:'<path d="M0-10C-10-2-12 5-6 9C0 14 10 8 8 0C5 4 3 4 3 1C3-4 1-6 0-10Z" fill="#d5775f"/>' },
       { id:'arena', point:ARENA, name:'Монстр-арена', color:'#8b5a69', art:'<rect x="-8" y="-6" width="16" height="10" rx="3" fill="#d6a168"/><circle cx="-7" cy="6" r="4" fill="#5b526e"/><circle cx="7" cy="6" r="4" fill="#5b526e"/>' },
       { id:'market', point:MARKET, name:'Супермаркет', color:'#8a674b', art:'<path d="M-9-6H-6L-3 5H6L9-3H-5M-1 0H7" fill="none" stroke="#8a674b" stroke-width="2" stroke-linejoin="round"/><circle cx="-2" cy="8" r="1.7" fill="#8a674b"/><circle cx="6" cy="8" r="1.7" fill="#8a674b"/>' },
@@ -1015,6 +1072,7 @@
       <path d="${miniRoads}" fill="none" stroke="#c2bed0" stroke-width="4.6"/>
       ${mapRect(1718,515,1914,581,'#c7ccd6','rx="2"')}${mapRect(-700,512,-414,578,'#c7ccd6','rx="2"')}
       ${mapRect(-1130,824,-844,890,'#c7ccd6','rx="2"')}${mapRect(668,824,954,890,'#c7ccd6','rx="2"')}${mapRect(2985,678,3635,894,'#cdbb9e','rx="3"')}
+      ${mapRect(-1570,515,-1284,581,'#c7ccd6','rx="2"')}
       ${roofs}
       <polygon class="city-miniview" fill="#674e8230" stroke="#5d3b7c" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
       ${placeArt}
@@ -1121,7 +1179,7 @@
       if(c.traffic){g.classList.add('district-car');g.dataset.route=c.route;}
       if (c.home) g.dataset.state = 'parked';
       if (c.label) { g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', c.label); g.classList.add('map-control'); }
-      const side = c.service === 'monster' ? monsterArt(c) : c.service ? serviceArt(c) : c.traffic ? districtArt(c) : isAmbulance(c.id) ? ambulanceArt(c.id) : isQuarry(c.id) ? quarrySide(c.id) : Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true });
+      const side = c.service === 'monster' ? monsterArt(c) : c.service === 'tow' ? towArt(c) : c.service ? serviceArt(c) : c.traffic ? districtArt(c) : isAmbulance(c.id) ? ambulanceArt(c.id) : isQuarry(c.id) ? quarrySide(c.id) : Scene.CHARS[c.id]({ x: 0, y: 0, face: c.face, hideNumber: true });
       g.innerHTML = `${c.service === 'monster' ? '<rect x="-135" y="-225" width="270" height="254" fill="transparent"/>' : ''}<g class="vehicle-art"><g class="sideview">${side}</g>${c.traffic?districtArt(c,'front'):carFB(c.id, 'front', c.face)}${c.traffic?districtArt(c,'back'):carFB(c.id, 'back', c.face)}
         ${c.id === 'ryzhik' ? '<g class="bread-load" pointer-events="none"><path d="M-25 -166 Q-26 -197 4 -203 Q27 -209 25 -189 Q21 -171 -25 -166Z" fill="#ffdb9a" stroke="#ae705d" stroke-width="4"/><path d="M-14 -187 l9 11 M-2 -193 l9 11 M11 -198 l7 10" stroke="#ae705d" stroke-width="3" stroke-linecap="round"/></g>' : ''}</g>`;
       if (c.service) g.dataset.service = c.service;
@@ -1131,6 +1189,11 @@
     const deliveryVan = cars.find(c => c.id === 'ryzhik');
     const firestation = svg.querySelector('[data-id="firestation"]');
     const policeStation = svg.querySelector('[data-id="police-station"]');
+    const towWorkshopNode = svg.querySelector('[data-id="tow-workshop"]');
+    const brokenCarNode = svg.querySelector('[data-id="broken-car"]');
+    const fixedCarNode = svg.querySelector('[data-id="fixed-car"]');
+    const breakdownPin = nav.querySelector('[data-map-place="breakdown"]');
+    const repairLights = [...towWorkshopNode.querySelectorAll('.repair-light')];
     const incidents = new Map([...svg.querySelectorAll('[data-incident]')].map(node=>[node.dataset.incident,node]));
     const activeCalls = new Set();
     const snowmanNode = svg.querySelector('[data-id="snowman"]');
@@ -1458,6 +1521,59 @@
       ],home);
     }
 
+    function moveRecoveryCar(node, from, to, progress, fromScale=.28, toScale=.28) {
+      if (reduce && progress < 1) return;
+      const u=lerp(from[0],to[0],progress),v=lerp(from[1],to[1],progress),z=lerp(from[2]||0,to[2]||0,progress);
+      const [x,y]=P(u,v,z),k=lerp(fromScale,toScale,progress)*PF(v);
+      node.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})`);
+    }
+    function dispatchTow() {
+      const car=cars.find(c=>c.id==='towTruck');
+      if (car.job) { sayAt(WORKSHOP,'Эвакуатор уже помогает машинке'); return; }
+      const home=car.home,stop=[BROKEN_CAR[0],958];
+      const outward=[home,[home[0],638],[-1182,638],[-1182,958],[138,958],stop];
+      const platform=[stop[0]-88*car.scale,stop[1],70*car.scale];
+      const rear=[home[0],home[1]+28,35];
+      brokenCarNode.removeAttribute('hidden'); brokenCarNode.dataset.state='broken';
+      fixedCarNode.setAttribute('hidden',''); fixedCarNode.dataset.state='waiting';
+      breakdownPin.removeAttribute('hidden');
+      moveRecoveryCar(brokenCarNode,BROKEN_CAR,BROKEN_CAR,1);
+      repairLights.forEach(light=>light.classList.remove('lit'));
+      towWorkshopNode.dataset.state='outbound'; towWorkshopNode.classList.add('gate-open');
+      car.g.dataset.state='outbound'; car.g.classList.add('responding');
+      Scene.sound.object('truck'); sayAt(BROKEN_CAR,'Эвакуатор спешит на помощь!');
+      beginTrip(car,'tow',[
+        dwell(.4),drive(outward,118),
+        dwell(2.4,()=>{
+          car.g.dataset.state='loading'; brokenCarNode.dataset.state='loading';
+          sayAt(stop,'Затягиваем машинку на платформу');
+        },p=>moveRecoveryCar(brokenCarNode,BROKEN_CAR,platform,p,.28,car.scale*.5)),
+        dwell(.5,()=>{
+          brokenCarNode.setAttribute('hidden',''); brokenCarNode.dataset.state='transported';
+          breakdownPin.setAttribute('hidden',''); car.g.classList.add('loaded');
+          car.g.dataset.state='returning'; sayAt(stop,'Везём машинку в мастерскую!');
+        }),
+        drive([...outward].reverse(),96),
+        dwell(1.7,()=>{
+          car.g.dataset.state='unloading'; car.g.classList.remove('loaded','responding');
+          fixedCarNode.removeAttribute('hidden'); fixedCarNode.dataset.state='unloading';
+          moveRecoveryCar(fixedCarNode,rear,rear,1,car.scale*.5,car.scale*.5);
+          sayAt(WORKSHOP,'Осторожно снимаем машинку');
+        },p=>moveRecoveryCar(fixedCarNode,rear,REPAIR_BAY,p,car.scale*.5,.28)),
+        dwell(2.8,()=>{
+          car.g.dataset.state='repairing'; fixedCarNode.dataset.state='repairing';
+          towWorkshopNode.dataset.state='repairing'; sayAt(REPAIR_BAY,'Чиним мотор и проверяем колёса');
+        },p=>repairLights.forEach((light,i)=>light.classList.toggle('lit',p>=(i+1)/4))),
+        dwell(.6,()=>{
+          fixedCarNode.dataset.state='ready'; towWorkshopNode.dataset.state='ready';
+          brokenCarNode.dataset.state='delivered'; Scene.sound.found(); sayAt(REPAIR_BAY,'Машинка снова здорова!');
+        }),
+      ],home,()=>{
+        towWorkshopNode.classList.remove('gate-open'); car.g.classList.remove('loaded');
+        sayAt(home,'Эвакуатор вернулся на стоянку');
+      });
+    }
+
     function updateGarage(service) {
       const station = service === 'fire' ? firestation : policeStation;
       const busy = cars.filter(c=>c.service===service && c.job).length;
@@ -1603,9 +1719,10 @@
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
       if (id === 'old-fountain') { t.classList.toggle('flowing'); Scene.sound.object('fish'); bubble(p.x,p.y-40,t.classList.contains('flowing')?'Фонтан журчит!':'Тихий фонтан'); return; }
       if (id === 'hospital' || isAmbulance(id)) { dispatchAmbulance(cars.find(c => c.id === id)); return; }
+      if (id === 'tow-workshop' || id === 'broken-car' || id === 'fixed-car') { dispatchTow(); return; }
       if (id === 'police-station' || id === 'firestation') { dispatchService(id==='firestation'?'fire':'police'); return; }
       const serviceCar = cars.find(c=>c.service && c.id===id);
-      if (serviceCar) { serviceCar.service==='monster' ? dispatchMonster(serviceCar) : dispatchService(serviceCar.service,serviceCar); return; }
+      if (serviceCar) { serviceCar.service==='monster' ? dispatchMonster(serviceCar) : serviceCar.service==='tow' ? dispatchTow() : dispatchService(serviceCar.service,serviceCar); return; }
       if (id === 'monster-arena') { dispatchMonster(); return; }
       if (id === 'supermarket') { Scene.sound.object('shop'); t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); bubble(p.x,p.y-25,'Супермаркет открыт!'); return; }
       if (id !== 'kovshik') Scene.reactToTap(t.closest('.mapcar') || t, evt);
