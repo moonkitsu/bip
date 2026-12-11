@@ -1001,7 +1001,7 @@
       <g class="city-night-art" transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.citySky('night')}</g>
       <g class="stars">${stars}</g>
       <g class="aurora" filter="url(#fBokeh)"><path d="M-100,40 C200,-40 420,90 700,10 C980,-60 1200,60 1600,-10" stroke="#8ff0c8" stroke-width="46" fill="none" opacity=".35"/><path d="M-100,80 C260,10 520,120 820,50 C1100,-10 1300,90 1600,40" stroke="#d9a8ff" stroke-width="30" fill="none" opacity=".3"/></g>
-      <g class="clouds">${[[520, 60, 1], [980, 40, .8], [1260, 90, .7], [120, 120, .6]].map(([x, y, k], i) => `<g transform="translate(${x},${y}) scale(${k})"><g class="cloud" style="animation-delay:${-i * 9}s"><ellipse cx="0" cy="0" rx="70" ry="22" fill="#fff" opacity=".85"/><circle cx="-24" cy="-14" r="26" fill="#fff" opacity=".85"/><circle cx="18" cy="-20" r="30" fill="#fff" opacity=".85"/></g></g>`).join('')}</g>
+      <g class="clouds">${[[520, 60, 1], [980, 40, .8], [1260, 90, .7], [120, 120, .6]].map(([x, y, k], i) => `<g transform="translate(${x},${y}) scale(${k})"><rect x="-94" y="-55" width="310" height="100" fill="transparent" pointer-events="none"/><g class="cloud" style="animation-delay:${-i * 9}s"><ellipse cx="0" cy="0" rx="70" ry="22" fill="#fff" opacity=".85"/><circle cx="-24" cy="-14" r="26" fill="#fff" opacity=".85"/><circle cx="18" cy="-20" r="30" fill="#fff" opacity=".85"/></g></g>`).join('')}</g>
       <path ${paint('#c3caed', '#55588e')} d="M-200,189Q30,112 190,141Q390,67 575,123Q815,96 985,133Q1331,67 1700,152V206H-200Z"/>
       <path ${paint('#9fb8d5', '#34587b')} d="M-200,182 L40,120 L180,160 L330,96 L520,150 L700,110 L880,160 L1050,92 L1240,150 L1400,104 L1700,170 L1700,200 L-200,200 Z"/>
       <path d="M330,96 L360,122 L345,120 L330,132 L316,120 L300,124 Z M1050,92 L1082,120 L1066,118 L1050,130 L1036,118 L1018,122 Z" fill="#f4f7ff" opacity=".9"/>
@@ -1023,7 +1023,8 @@
       ${lawns()}
       ${plaza()}
       ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
-      <g pointer-events="none"><rect x="-1700" y="-1000" width="7000" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/>${flakes}</g>
+      <g pointer-events="none"><rect x="-1700" y="-1000" width="7000" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/></g>
+      <g class="city-snow" pointer-events="none"><rect x="-100" y="-760" width="1760" height="1700" fill="transparent"/>${flakes}</g>
       <g class="fx" pointer-events="none"></g>
     </svg>`;
     const svg = el.querySelector('svg');
@@ -1184,7 +1185,8 @@
         ${c.id === 'ryzhik' ? '<g class="bread-load" pointer-events="none"><path d="M-25 -166 Q-26 -197 4 -203 Q27 -209 25 -189 Q21 -171 -25 -166Z" fill="#ffdb9a" stroke="#ae705d" stroke-width="4"/><path d="M-14 -187 l9 11 M-2 -193 l9 11 M11 -198 l7 10" stroke="#ae705d" stroke-width="3" stroke-linecap="round"/></g>' : ''}</g>`;
       if (c.service) g.dataset.service = c.service;
       const loop = c.route ? districtRoads[c.route] : c.home ? makePath([c.home, [c.home[0],c.exitY ?? 620]], true) : c.ring ? circleRoad : road;
-      return { ...c, g, loop, pos: posAt(loop, c.at), d: c.at, band: -1, velocity: 0, curb: parkingOffset(c), queueDelay: 0 };
+      return { ...c, g, body: g.querySelector('.sideview .char'), art: g.querySelector('.vehicle-art'),
+        loop, pos: posAt(loop, c.at), d: c.at, band: -1, velocity: 0, curb: parkingOffset(c), queueDelay: 0 };
     });
     const deliveryVan = cars.find(c => c.id === 'ryzhik');
     const firestation = svg.querySelector('[data-id="firestation"]');
@@ -1261,20 +1263,44 @@
       return speed < 2 ? 0 : speed;
     }
     function place(c) {
+      if (c.beams !== night) { c.body.classList.toggle('beams',night); c.beams=night; }
+      if (c.drawnPos === c.pos && c.drawnCurb === c.curb && c.drawnJump === (c.jump || 0) && c.drawnAngle === (c.stuntAngle || 0)) return;
+      c.drawnPos=c.pos; c.drawnCurb=c.curb; c.drawnJump=c.jump||0; c.drawnAngle=c.stuntAngle||0;
       const p = c.pos, v = p.v + p.du * c.curb;
       const [x, y] = P(p.u - p.dv * c.curb, v, c.jump || 0);
       const right = p.du + K * p.dv >= 0;
       const view = Math.abs(p.du) >= Math.abs(p.dv) ? 'side' : p.dv > 0 ? 'front' : 'back';
       if (view !== c.view) { c.g.dataset.view = view; c.view = view; }
       const scl = c.scale * PF(v), sx = view === 'side' && !right ? -scl : scl;
-      c.g.setAttribute('transform', `translate(${f(x)},${f(y)}) scale(${f(sx * 1000) / 1000},${f(scl * 1000) / 1000})`);
-      if (c.service === 'monster') c.g.querySelector('.vehicle-art').setAttribute('transform',`rotate(${f(c.stuntAngle || 0)} 0 -45)`);
-      c.g.querySelector('.sideview .char').classList.toggle('beams', night);
+      const transform=`translate(${f(x)},${f(y)}) scale(${f(sx * 1000) / 1000},${f(scl * 1000) / 1000})`;
+      if (c.drawnTransform !== transform) { c.g.setAttribute('transform',transform); c.drawnTransform=transform; }
+      if (c.service === 'monster') {
+        const rotation=`rotate(${f(c.stuntAngle || 0)} 0 -45)`;
+        if (c.drawnRotation !== rotation) { c.art.setAttribute('transform',rotation); c.drawnRotation=rotation; }
+      }
       const band = bucketOf(v);
       if (band !== c.band) { roadLayers.get(band).appendChild(c.g); c.band = band; }
     }
     cars.forEach(place);
     Scene.prepareTapMotion(svg);
+
+    // Observe stable visual groups rather than every bulb. No geometry reads are
+    // needed in the driving loop; all routes keep running outside the camera.
+    // Snow uses its entire travel envelope, so pausing an offscreen flake cannot
+    // prevent it from ever falling into view.
+    if (window.IntersectionObserver) {
+      const visuals=new Set([...svg.querySelectorAll('.mapcar, .rescue-site, .fuel-pump')]);
+      for (const animation of svg.getAnimations?.({subtree:true}) || []) {
+        const target=animation.effect?.target;
+        if (!target || !('animationName' in animation)) continue;
+        const anchor=target.closest('.mapcar, [data-sid], .map-fir, .map-tree, .maplamp, .tap, .clouds > g, .stars, .city-snow') || target.parentElement;
+        if (anchor && anchor !== svg) visuals.add(anchor);
+      }
+      const observer=new IntersectionObserver(entries=>{
+        for (const entry of entries) entry.target.classList.toggle('outside-camera',!entry.isIntersecting);
+      },{root:el,rootMargin:'96px',threshold:0});
+      for (const visual of visuals) observer.observe(visual);
+    }
 
     let raf = 0, last = 0, running = false;
     function frame(t) {
@@ -1300,6 +1326,7 @@
         const active = step || c.go || clearing;
         const targetCurb = active ? 0 : parkingOffset(c);
         c.curb = reduce ? targetCurb : c.curb + (targetCurb - c.curb) * Math.min(1, dt * 5);
+        if (Math.abs(c.curb-targetCurb)<.01) c.curb=targetCurb;
         const streetLimit = active ? c.service === 'monster' ? step?.speed ?? c.speed : roadSpeed(c, p, priorityJunction, step?.speed ?? c.speed) : 0;
         let limit = c.service === 'monster' ? streetLimit : followingSpeed(c, p, traffic, streetLimit);
         if (streetLimit > 0 && !limit) c.queueDelay = .24;
@@ -1332,8 +1359,11 @@
       raf = requestAnimationFrame(frame);
     }
     function showDriving(c, moving) {
-      c.g.querySelector('.sideview .char').classList.toggle('driving', moving);
-      c.g.classList.toggle('moving', moving);
+      if (c.moving !== moving) {
+        c.body.classList.toggle('driving', moving);
+        c.g.classList.toggle('moving', moving);
+        c.moving=moving;
+      }
       place(c);
     }
     function start() { if (running || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(frame); }
@@ -1705,7 +1735,7 @@
       night = on;
       Scene.sound.object('sun');
       svg.classList.toggle('night', on);
-      cars.forEach(c => c.g.querySelector('.sideview .char').classList.toggle('beams', on));
+      cars.forEach(c => { if(c.beams!==on){c.body.classList.toggle('beams',on);c.beams=on;} });
       svg.querySelectorAll('.sprite .char').forEach(ch => ch.classList.toggle('beams', on));
       hooks.onNight?.(on);
     }

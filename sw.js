@@ -1,4 +1,4 @@
-const CACHE = 'bip-v48';
+const CACHE = 'bip-v49';
 const FILES = ['./', './index.html', './app.js', './scene.js', './art.js', './story.js', './city.js', './tasks.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './sounds/horn-small.mp3', './sounds/horn-classic.mp3', './sounds/horn-double.mp3', './sounds/horn-truck.mp3',
