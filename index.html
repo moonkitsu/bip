@@ -72,6 +72,10 @@ button { font: inherit; color: inherit; }
 @keyframes ambulance-flash { 50% { fill: #428ce7; } }
 .city .service-door { transform-box: fill-box; transform-origin: center top; transition: transform .4s ease; }
 .city .gate-open .service-door { transform: scaleY(.1); }
+.garage-view .fb { display: none; }
+.garage-view[data-view="front"] .fb.front, .garage-view[data-view="back"] .fb.back { display: inline; }
+.garage-view .puffs { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .city .garage-bay .service-door { transition: none; } }
 .city .rescue-ladder, .city .mission-done, .city .mission-flames { opacity: 0; }
 .city .rescue-water { fill: none; stroke: #80c9df; stroke-width: 6; stroke-linecap: round; }
 .city .rescue-water-flow { stroke: #c8eff8; stroke-width: 2; stroke-dasharray: 9 7; }
@@ -643,8 +647,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=53"></script>
-<script src="city.js?v=56"></script>
+<script src="city.js?v=57"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=56"></script>
+<script src="app.js?v=57"></script>
 </body>
 </html>

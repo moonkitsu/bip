@@ -85,6 +85,19 @@
   ];
   const FIRE_STATION = [815, 760], POLICE_STATION = [-985, 760], ARENA = [3320, 795];
   const POLICE_ROOF = { left:-1148, back:682, right:-832, front:804, height:104 };
+  const GARAGES = {
+    fire:{ front:804, street:940, width:78, bays:[[720,'fireA'],[810,'fireB'],[900,'mayak']] },
+    police:{ front:POLICE_ROOF.front, street:940, width:82, bays:[[-1078,'policeA'],[-988,'policeB','minibus'],[-898,'policeC']] },
+    ambulance:{ front:492, street:620, width:82, bays:[[1770,'ambulanceA'],[1860,'ambulanceB']] },
+  };
+  const CRANE = {
+    tower:1074, v:435, target:1264, height:179, ground:6,
+    blocks:[
+      { u:1121, h:17, color:'#e8b47d' },
+      { u:1168, h:28, color:'#f1bcc6', door:true },
+      { u:1215, h:23, color:'#83b8b6', roof:true },
+    ],
+  };
   const HELIPAD = [-911,743,POLICE_ROOF.height];
   const ACCIDENT = { point:[1430,427], policeBay:[1330,510], ambulanceBay:[1510,510] };
   const AIRPORT = {
@@ -104,7 +117,7 @@
   const ARENA_RAMP = { start:3290, crest:3370, height:35, north:832, south:862, run:842 };
   const NOZZLE = { side:[27,-150], end:[0,-171] };
   const FIRE_CALLS = [
-    { id: 'bakery-fire', kind: 'fire', point: [2204,1196], stop: [2150,1292], via: [[982,922],[982,638],[2058,638],[2058,1260],[2087,1260],[2120,1292]], returnVia: [[2435,1292],[2462,1260],[2462,638],[982,638],[982,922]], label: 'Потушим огонь у дома!' },
+    { id: 'bakery-fire', kind: 'fire', point: [2204,1196], stop: [2150,1292], via: [[982,922],[982,638],[2008,638],[2008,1257],[2025,1280],[2058,1292]], returnVia: [[2435,1292],[2462,1260],[2462,638],[982,638],[982,922]], label: 'Потушим огонь у дома!' },
     { id: 'tree-cat', kind: 'cat', point: [-628,810], stop: [-650,846], via: [[578,922],[138,922],[-302,922],[-543,922],[-607,846]], returnVia: [[-691,846],[-760,890],[-760,1260],[-320,1260],[-320,940]], label: 'Снимем котика с дерева!' },
     { id: 'workshop-fire', kind: 'fire', point: [3036,554], stop: [3085,582], via: [[982,922],[982,638],[1618,638],[2498,638],[2975,638],[3023,582]], label: 'Поможем соседям потушить огонь!' },
   ];
@@ -228,13 +241,109 @@
     const [x, y] = P(u, v);
     return `<path ${paint('#f2f5ff', '#7a84c0')} d="M${f(x - r)},${f(y)} Q${f(x - r * .4)},${f(y - r * .7)} ${f(x)},${f(y - r * .6)} Q${f(x + r * .5)},${f(y - r * .75)} ${f(x + r)},${f(y)} Z"/>`;
   }
-  function crane(u, v) {
-    const [x, y] = P(u, v);
-    return `<g><rect x="${f(x - 5)}" y="${f(y - 230)}" width="10" height="230" ${paint('#ffcf5a', '#8a7440')}/>
-      <line x1="${f(x - 60)}" y1="${f(y - 226)}" x2="${f(x + 170)}" y2="${f(y - 226)}" stroke="#ffcf5a" stroke-width="8" class="cranejib"/>
-      <line x1="${f(x + 140)}" y1="${f(y - 222)}" x2="${f(x + 140)}" y2="${f(y - 150)}" stroke="#4e6685" stroke-width="2"/>
-      <rect x="${f(x + 128)}" y="${f(y - 152)}" width="24" height="16" rx="3" ${paint('#ff9a5c')}/>
-      <circle class="beacon" cx="${f(x)}" cy="${f(y - 236)}" r="5" fill="#ff6b7d"/></g>`;
+  function constructionSite() {
+    const { tower,v,target,height,ground,blocks } = CRANE;
+    const [x,y] = P(tower,v,ground), [tx,ty] = P(tower,v,height), [end] = P(target+23,v,height);
+    const stripe = Array.from({length:6},(_,i)=>`M${f(x-6)},${f(y-19-i*22)}l12,-17`).join(' ');
+    const material = ({ u,h,color,door,roof }, i) => {
+      const [x,y] = P(u,v,ground), k = PF(v), front = dark(color,.18);
+      const shape = roof
+        ? `<path d="M-21,0 0,-${h} 21,0Z" fill="${color}"/><path d="M0,-${h} 8,-${h+7} 29,-7 21,0Z" fill="${mix(color,'#ecfbff',.46)}"/>
+           <circle cy="-7" r="3.1" fill="#faf2d9"/>`
+        : `<path d="M-19,-${h} -11,-${h+7} 27,-${h+7} 19,-${h}Z" fill="${mix(color,'#fff2d6',.4)}"/>
+           <path d="M19,-${h} 27,-${h+7} 27,-7 19,0Z" fill="${front}"/><path d="M-19,-${h}H19V0H-19Z" fill="${color}"/>
+           ${door ? '<path d="M-4,0v-12q4,-6 8,0V0Z" fill="#8b7098"/><path d="M-14,-19h7v8h-7zM7,-19h7v8H7z" fill="#fff1cd"/>' : '<path d="M-14,-7H13" stroke="#fff1cf" stroke-width="2" opacity=".8"/>'}`;
+      return `<g class="crane-material" data-block="${i}" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">${shape}</g>`;
+    };
+    const workyard = quad(1056,368,1290,473,'#dcd6d8','#7d7793')
+      + quad(1241,392,1286,442,'#bfc9df','#8581a4')
+      + blocks.map(({u})=>quad(u-20,412,u+26,441,'#e5e2e8','#8e8aa9')).join('');
+    return `<g class="tap map-control" data-id="construction-crane" data-state="ready" data-built="0" role="button" tabindex="0" aria-label="Строительный кран — построить домик">
+      ${workyard}
+      <path d="M${f(x-8)},${f(y)}V${f(ty)}h16V${f(y)}Z" fill="#f3c265" stroke="#936f65" stroke-width="1.5"/>
+      <path d="${stripe}" stroke="#b37f5d" stroke-width="2" fill="none"/>
+      <path d="M${f(tx-23)},${f(ty)}H${f(end)}" stroke="#9e7662" stroke-width="8" stroke-linecap="round"/>
+      <path d="M${f(tx-23)},${f(ty-1)}H${f(end)}" stroke="#ffdb8d" stroke-width="5" stroke-linecap="round"/>
+      <rect x="${f(tx-15)}" y="${f(ty-17)}" width="24" height="15" rx="4" fill="#ebaa70" stroke="#986c69"/>
+      <rect x="${f(tx-11)}" y="${f(ty-14)}" width="11" height="8" rx="2" fill="#e1eff0"/>
+      <circle class="beacon" cx="${f(tx+5)}" cy="${f(ty-21)}" r="3.5" fill="#ef8d99"/>
+      ${blocks.map(material).join('')}
+      <line class="crane-cable" stroke="#59617d" stroke-width="1.7"/>
+      <g class="crane-hook"><path d="M0,-3v5q0,6 5,4 3,-1 2,-4" fill="none" stroke="#626986" stroke-width="2.4" stroke-linecap="round"/>
+        <path class="crane-sling" d="M0,2l-13,8M0,2l13,8" fill="none" stroke="#626986" stroke-width="1.4" visibility="hidden"/></g>
+      ${placeSign(1196,478,'Стройка','#9b6c66',10)}
+    </g>`;
+  }
+  function mountCrane(svg,sayAt,sparkle,reduce) {
+    const { tower,v,target,height,ground,blocks } = CRANE;
+    const yard = svg.querySelector('[data-id="construction-crane"]');
+    const materials = [...yard.querySelectorAll('.crane-material')];
+    const cable = yard.querySelector('.crane-cable'), hook = yard.querySelector('.crane-hook'), sling = yard.querySelector('.crane-sling');
+    const k = PF(v).toFixed(3), travelZ = height-22;
+    let sequence = null, index = 0, elapsed = 0, built = 0;
+    function moveMaterial(i,u,z) {
+      const [x,y] = P(u,v,z);
+      materials[i].setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${k})`);
+    }
+    function moveHook(u,z,load) {
+      const [x,y] = P(u,v,z), [,top] = P(u,v,height);
+      cable.setAttribute('x1',f(x)); cable.setAttribute('x2',f(x));
+      cable.setAttribute('y1',f(top)); cable.setAttribute('y2',f(y));
+      hook.setAttribute('transform',`translate(${f(x)},${f(y)})`);
+      sling.setAttribute('visibility',load ? 'visible' : 'hidden');
+    }
+    moveHook(tower+20,travelZ,false);
+    function start() {
+      if (sequence) return;
+      built = 0;
+      yard.dataset.state = 'building';
+      yard.dataset.built = '0';
+      sequence = [];
+      let prev = [tower+20,travelZ], stack = ground;
+      const leg = (u,z,seconds,load=null,release=false) => {
+        const next = [u,z];
+        sequence.push({ prev, next, seconds, load, release });
+        prev = next;
+      };
+      blocks.forEach(({u,h,roof},i)=>{
+        moveMaterial(i,u,ground);
+        const rig = h + (roof ? 13 : 20);
+        leg(u,travelZ,.52);
+        leg(u,ground+rig,.78);
+        leg(u,travelZ,.88,{i,rig});
+        leg(target,travelZ,.87,{i,rig});
+        leg(target,stack+rig,.78,{i,rig},true);
+        leg(target,travelZ,.5);
+        stack += h;
+      });
+      leg(tower+20,travelZ,.62);
+      index = elapsed = 0;
+      Scene.sound.click();
+    }
+    function tick(dt) {
+      if (!sequence) return;
+      const { prev,next,seconds,load,release } = sequence[index];
+      elapsed += dt;
+      const progress = Math.min(1,elapsed/(reduce ? .11 : seconds));
+      if (!reduce || progress === 1) {
+        const t = progress*progress*(3-2*progress);
+        const u = lerp(prev[0],next[0],t), z = lerp(prev[1],next[1],t);
+        moveHook(u,z,!!load);
+        if (load) moveMaterial(load.i,u,z-load.rig);
+      }
+      if (progress < 1) return;
+      if (release) yard.dataset.built = String(++built);
+      elapsed = 0;
+      if (++index === sequence.length) {
+        sequence = null;
+        yard.dataset.state = 'built';
+        const roof = ground + blocks.reduce((sum,block)=>sum+block.h,0);
+        sparkle(...P(target,v,roof),8,'#ffe8ae',36);
+        Scene.sound.found();
+        sayAt([target,v,roof],'Домик готов!');
+      }
+    }
+    return { start,tick };
   }
   function crossingButton() {
     const [x, y] = P(CROSSING.u + 37, CROSSING.north);
@@ -472,11 +581,12 @@
     return s;
   }
   function hospital() {
-    let s = box(1680,365,1960,492,108,'#fff5e3','#72b7c8',{flat:true,door:'wide',id:'hospital',doorColor:'#76adc7'});
+    const garage = GARAGES.ambulance;
+    let s = box(1680,365,1960,garage.front,108,'#fff5e3','#72b7c8',{flat:true,id:'hospital'});
     s = s.replace('class="tap house" data-id="hospital"', 'class="tap house map-control" data-id="hospital" tabindex="0" role="button" aria-label="Больница — вызвать скорую"');
-    const [x,y]=P(1820,492,132);
+    const [x,y]=P(1820,garage.front,132);
     s += `<g pointer-events="none" transform="translate(${f(x)},${f(y)})"><rect x="-28" y="-29" width="56" height="52" rx="10" fill="#e6f4f1"/><path d="M-7,-20 H7 V-7 H20 V7 H7 V20 H-7 V7 H-20 V-7 H-7Z" fill="#389c9e"/></g>`;
-    return s+placeSign(1820,494,'Больница','#367b89',65);
+    return garageApron(garage)+s+garageDoors(garage,'Скорая','#67a9b5')+placeSign(1820,garage.front,'Больница','#367b89',82);
   }
   function supermarket() {
     return shop(-690,365,-390,490,93,'#fff0c2','#60ad97','Супермаркет',{id:'supermarket'});
@@ -507,8 +617,9 @@
   }
   function serviceStation(kind) {
     const fire = kind === 'fire';
+    const garage = GARAGES[kind];
     const {left:u0,back,right:u1,front,height} = fire
-      ? { left:672, back:682, right:948, front:804, height:104 } : POLICE_ROOF;
+      ? { left:672, back:682, right:948, front:garage.front, height:104 } : POLICE_ROOF;
     const id = fire ? 'firestation' : 'police-station';
     const label = fire ? 'Пожарная часть' : 'Полиция';
     const color = fire ? '#b95162' : '#446caa';
@@ -516,20 +627,37 @@
     if (!fire) s += policeHelipad();
     // Doors and signs use the same projected facade as the building.
     const [x,y] = P(u0,front), k = PF(front);
-    let doors = '';
-    const bayStep = fire ? 84 : 96, bayWidth = fire ? 72 : 84;
-    for (let i=0;i<3;i++) doors += `<rect x="${12+i*bayStep}" y="-59" width="${bayWidth}" height="59" rx="6" fill="#49466b"/>
-      <g class="service-door"><rect x="${14+i*bayStep}" y="-57" width="${bayWidth-4}" height="57" rx="5" fill="${fire?'#e7828b':'#6d91bc'}"/>
-      ${[1,2,3,4].map(n=>`<path d="M${17+i*bayStep},${-57+n*11}h${bayWidth-10}" stroke="#fff2dd" stroke-width="2" opacity=".55"/>`).join('')}</g>
-      <circle cx="${12+bayWidth/2+i*bayStep}" cy="-72" r="8" fill="#fff1cd"/><text x="${12+bayWidth/2+i*bayStep}" y="-68" text-anchor="middle" font-size="12" font-weight="800" fill="${color}">${i+1}</text>`;
     const badge = fire
       ? '<path d="M0,-18C-15,-5 -18,7 -9,14C0,22 17,13 13,1C10,6 7,7 6,4C5,-5 1,-9 0,-18Z" fill="#e07a59"/><path d="M0,1C-7,8 -5,14 1,14C7,14 8,8 0,1Z" fill="#ffe6a1"/>'
       : '<path d="M0,-17L16,-10V3Q15,14 0,21Q-15,14 -16,3V-10Z" fill="#557cb1"/><path d="M0,-7L3,0 10,1 5,6 6,13 0,10 -6,13 -5,6 -10,1 -3,0Z" fill="#ffe2a0"/>';
-    s += `<g pointer-events="none" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">${doors}
+    s += `<g pointer-events="none" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
       <g transform="translate(${(u1-u0)/2},-123)"><rect x="-24" y="-23" width="48" height="48" rx="12" fill="#fff3d9"/>${badge}</g></g>`;
     s += placeSign((u0+u1)/2,front,label,color,88);
     s = `<g class="tap map-control service-station" data-id="${id}" role="button" tabindex="0" aria-label="${label} — отправить машину">${s.replaceAll('class="tap house"', 'class="house"').replaceAll(` data-id="${kind}-building"`, '')}</g>`;
-    return s;
+    return garageApron(garage)+s+garageDoors(garage,fire?'Пожарная':'Полиция',fire?'#e7828b':'#6d91bc');
+  }
+  function garageApron({ front,street,width,bays }) {
+    return bays.map(([u])=>quad(u-width/2,front,u+width/2,street-35,'#c8d4e9','#8390b7')).join('');
+  }
+  function garageDoors({ front,width,bays },label,color) {
+    return bays.map(([u,id,kind],i)=>{
+      const [x,y] = P(u,front), w = width*PF(front), h = 79*PF(front);
+      const name = kind === 'minibus' ? 'Полицейский микроавтобус' : label;
+      return `<g class="tap map-control garage-bay" data-garage-bay="${id}" data-id="${id}" role="button" tabindex="0" aria-label="${name}, ворота номер ${i+1} — отправить машину">
+        <defs><clipPath id="garage-view-${id}"><rect x="${f(x-w/2)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" rx="5"/></clipPath></defs>
+        <rect x="${f(x-w/2)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" rx="5" fill="#4a4b70"/>
+        <g clip-path="url(#garage-view-${id})" pointer-events="none"><g class="garage-view" visibility="hidden"></g></g>
+        <g transform="translate(${f(x)},${f(y)})">
+          <g class="service-door">
+            <rect x="${f(-w/2)}" y="${f(-h)}" width="${f(w)}" height="${f(h)}" rx="5" fill="${color}" stroke="#626b93" stroke-width="1.5"/>
+            ${[1,2,3,4].map(n=>`<path d="M${f(-w/2+5)},${f(-h+n*h/5)}h${f(w-10)}" stroke="#fff2dd" stroke-width="1.8" opacity=".55"/>`).join('')}
+            <rect x="-5" y="-10" width="10" height="2.5" rx="1" fill="#fff4dd"/>
+          </g>
+          <circle cy="${f(-h-11)}" r="7" fill="#fff1cd"/>
+          <text y="${f(-h-8)}" text-anchor="middle" font-size="10" font-weight="800" fill="#55557f">${i+1}</text>
+        </g>
+      </g>`;
+    }).join('');
   }
   function policeHelipad() {
     const [u,v,z] = HELIPAD;
@@ -1337,17 +1465,15 @@
       add(v1-15,roundTree(u1-16,v1-15,.65));
     }
     // Два общественных квартала: стоянки выходят на улицу 620.
-    add(360,hospital()); add(515,parking(1718,515,2,true));
+    add(360,hospital());
     add(360,supermarket()); add(512,parking(-700,512,3));
-    add(568,quad(1744,568,1924,620,'#becce3','#5b659b'));
     add(568,quad(-680,568,-412,620,'#becce3','#5b659b'));
     add(445,box(2995,445,3127,526,56,'#eac6a9','#9b86be',{door:true}));
     add(360,towWorkshop()); add(515,parking(-1570,515,3,true));
     add(568,quad(-1570,568,-1284,620,'#becce3','#5b659b'));
     add(BROKEN_CAR[1],recoveryCar()); add(REPAIR_BAY[1],recoveryCar(true));
     accidentSite();
-    add(680,serviceStation('police')); add(824,parking(-1130,824,3,true));
-    add(824,parking(668,824,3,true));
+    add(680,serviceStation('police'));
     add(678,monsterArena());
     airportBuildings();
     add(RACE.bounds[1],raceTrack());
@@ -1356,7 +1482,7 @@
   }
   // спрайты постоянного размера масштабируются по глубине вокруг точки опоры
   const sk = fn => (u, v, ...rest) => { const [x, y] = P(u, v), k = PF(v); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${fn(u, v, ...rest)}</g>`; };
-  fir = sk(fir); lamp = sk(lamp); tlight = sk(tlight); bench = sk(bench); pump = sk(pump); snowman = sk(snowman); slide = sk(slide); mound = sk(mound); crane = sk(crane); roundTree = sk(roundTree); fence = fence;
+  fir = sk(fir); lamp = sk(lamp); tlight = sk(tlight); bench = sk(bench); pump = sk(pump); snowman = sk(snowman); slide = sk(slide); mound = sk(mound); roundTree = sk(roundTree); fence = fence;
 
   // ---------- город ----------
   function buildCity() {
@@ -1383,9 +1509,8 @@
     add(400, gableV(310, 410, 440, 500, 90, 56, '#d9b9ff', '#419fae', { style: 'rect' }));
     add(400, shop(680, 410, 840, 500, 84, '#fff0c2', '#ff6b7d', 'Пекарня'));
     add(430, tower(900, 470, 38, 120, '#ffe0bd', '#419fae', { flag: '#8fd0ff' }));
-    add(450, mound(1100, 450, 40)); add(520, mound(1190, 520, 30));
-    add(420, crane(1250, 420));
-    add(470, fence(1060, 1300, 470, '#ffb35c'));
+    add(374, fence(1060, 1285, 374, '#ffb35c'));
+    add(415, constructionSite());
 
     // ряд 2
     add(700, box(-200, 700, 40, 850, 80, '#a4efde', '#ff8db9', { door: true, id: 'kita', chimney: false }));
@@ -1432,9 +1557,11 @@
     oldTown();
     // фонари вдоль улиц
     for (const v of HSTREETS) for (let u = v>=1260?-1080:-1300; u < 3100; u += 220) {
-      const coversDriveway = v === 620 && ((u > 1700 && u < 1940) || (u > -720 && u < -380)
+      const coversGarage = Object.values(GARAGES).some(({street,width,bays})=>
+        v===street && bays.some(([bay])=>Math.abs(u-bay)<width/2+8));
+      const coversDriveway = v === 620 && ((u > -720 && u < -380)
         || [ACCIDENT.policeBay,ACCIDENT.ambulanceBay].some(([bay])=>Math.abs(u-bay)<38));
-      if (!coversDriveway && !VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170) add(v - 56, lamp(u, v - 56));
+      if (!coversGarage && !coversDriveway && !VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170) add(v - 56, lamp(u, v - 56));
     }
     // светофоры
     const lights = [[120, 300], [1000, 300], [120, 940], [560, 940], [1000, 940], [120, 620], [1000, 620]];
@@ -1473,14 +1600,15 @@
   ];
   const CARS = [
     ...DISTRICT_CARS.map(c=>({...c,face:'happy',traffic:true,go:true})),
-    { id: 'ambulanceA', label: 'Скорая номер один', home: [1770,518], speed: 140, scale: .34, at: 0, face: 'happy' },
-    { id: 'ambulanceB', label: 'Скорая номер два', home: [1860,518], speed: 140, scale: .34, at: 0, face: 'happy' },
+    ...GARAGES.ambulance.bays.map(([u,id],i)=>({id,label:'Скорая номер '+(i+1),garage:'ambulance',
+      home:[u,GARAGES.ambulance.front-63],exitY:620,speed:140,scale:.34,at:0,face:'happy'})),
     { id: 'towTruck', label: 'Эвакуатор', service: 'tow', home: [-1540,552], exitY:620, speed:110, scale:TOW_SCALE, at:0, face:'happy' },
-    ...[[-1078,'policeA'],[-988,'policeB','minibus'],[-898,'policeC']].map(([u,id,kind],i)=>({
+    ...GARAGES.police.bays.map(([u,id,kind],i)=>({
       id,kind,label:kind==='minibus'?'Полицейский микроавтобус':'Полицейская машина '+(i+1),
-      service:'police',home:[u,834],exitY:922,speed:138,scale:.34,at:0,face:'happy',
+      service:'police',garage:'police',home:[u,GARAGES.police.front-63],exitY:922,speed:138,scale:.34,at:0,face:'happy',
     })),
-    ...[[720,'fireA'],[810,'fireB'],[900,'mayak']].map(([u,id],i)=>({id,label:i===2?'Пожарная Динь-Дон':'Пожарная машина '+(i+1),service:'fire',home:[u,834],exitY:922,speed:145,scale:.34,at:0,face:'happy'})),
+    ...GARAGES.fire.bays.map(([u,id],i)=>({id,label:i===2?'Пожарная Динь-Дон':'Пожарная машина '+(i+1),
+      service:'fire',garage:'fire',home:[u,GARAGES.fire.front-63],exitY:922,speed:145,scale:.34,at:0,face:'happy'})),
     ...[[3076,'monsterA','#e6a155','Рыжий Гром'],[3166,'monsterB','#75bca8','Мятный Прыгун'],[3256,'monsterC','#a58bcd','Фиолетовый Вихрь']].map(([u,id,color,name])=>({id,label:'Монстр-трак «'+name+'»',service:'monster',home:[u,730],exitY:762,speed:155,scale:.32,at:0,face:'happy',color})),
     { id: 'bip', speed: 84, scale: .42, at: 88, face: 'happy' },
     { id: 'ryzhik', speed: 55, scale: .36, at: 0, face: 'happy', ring: true },
@@ -1593,17 +1721,31 @@
   const isEmergency = car => car.job?.type === 'fire' || car.job?.type === 'ambulance'
     || (car.job?.type === 'accident' && car.g.dataset.state === 'outbound');
   function reserveJunctions(cars,owners,lights) {
-    const driving=car=>!car.backing && !car.yieldTime && (car.go||car.job?.steps[0]?.path);
+    const driving=car=>!car.backing && !car.yieldTime && (car.go||car.yieldTo||car.job?.steps[0]?.path);
+    const queuedBehind = (car,u,v) => {
+      const {pos:p} = car, ahead = (u-p.u)*p.du+(v-p.v)*p.dv;
+      if (ahead < 30) return false;
+      return cars.some(other=>{
+        if (other===car) return false;
+        const q = other.pos;
+        if (p.du*q.du+p.dv*q.dv<.72) return false;
+        const dx = q.u+q.laneU-p.u-p.laneU, dy = q.v+q.laneV-p.v-p.laneV;
+        const gap = dx*p.du+dy*p.dv;
+        return gap>0 && gap<Math.min(153,ahead+28) && Math.abs(dx*p.dv-dy*p.du)<29;
+      });
+    };
     for(const {key,point:[u,v]} of trafficJunctions) {
       const owner=cars.find(c=>c.id===owners.get(key));
-      if(owner && driving(owner) && Math.abs(owner.pos.u-u)<120 && Math.abs(owner.pos.v-v)<120)continue;
+      if(owner && driving(owner) && Math.abs(owner.pos.u-u)<120 && Math.abs(owner.pos.v-v)<120
+        && !queuedBehind(owner,u,v))continue;
       owners.delete(key);
       const candidates=cars.filter(c=>{
         if(!driving(c)||c.ring||c.service==='monster')return false;
         const p=c.pos,du=u-p.u,dv=v-p.v,ahead=du*p.du+dv*p.dv,across=Math.abs(du*p.dv-dv*p.du);
         const inside=Math.abs(du)<55&&Math.abs(dv)<55;
         const emergency=isEmergency(c);
-        return (inside||(ahead>0&&ahead<185&&across<43)) && (inside||emergency||!lights[key]||lights[key]==='green');
+        return (inside||(ahead>0&&ahead<185&&across<43&&!queuedBehind(c,u,v)))
+          && (inside||emergency||!lights[key]||lights[key]==='green');
       });
       candidates.sort((a,b)=>{
         const distance=c=>Math.hypot(c.pos.u-u,c.pos.v-v);
@@ -1930,8 +2072,8 @@
       ${parkArt}
       <path d="${miniRoads}" fill="none" stroke="#fff9ed" stroke-width="7.5"/>
       <path d="${miniRoads}" fill="none" stroke="#c2bed0" stroke-width="4.6"/>
-      ${mapRect(1718,515,1914,581,'#c7ccd6','rx="2"')}${mapRect(-700,512,-414,578,'#c7ccd6','rx="2"')}
-      ${mapRect(-1130,824,-844,890,'#c7ccd6','rx="2"')}${mapRect(668,824,954,890,'#c7ccd6','rx="2"')}${mapRect(2985,678,3635,894,'#cdbb9e','rx="3"')}
+      ${Object.values(GARAGES).map(({front,street,width,bays})=>bays.map(([u])=>mapRect(u-width/2,front,u+width/2,street-35,'#c7ccd6','rx="1"')).join('')).join('')}
+      ${mapRect(-700,512,-414,578,'#c7ccd6','rx="2"')}${mapRect(2985,678,3635,894,'#cdbb9e','rx="3"')}
       ${mapRect(-1570,515,-1284,581,'#c7ccd6','rx="2"')}
       ${mapRect(...AIRPORT.apron,'#ccd7e0','rx="1"')}${mapRect(...AIRPORT.runway,'#928fac','rx="1"')}
       <polygon points="${pts(Array.from({length:36},(_,i)=>mapPoint(racePoint(i/36))))}" fill="#dbe6db"
@@ -2045,6 +2187,15 @@
     svg.querySelectorAll('.tlight').forEach(t => { lightState[t.dataset.k] = 'green'; });
     lightState['560,300'] = 'green';
     const lightPts = Object.keys(lightState).map(key => ({ key, point: key.split(',').map(Number) }));
+    const signalHolds = new Map();
+    function setTrafficSignal(node,color) {
+      node.dataset.light = color;
+      const semyon = node.dataset.id === 'semyon';
+      lightState[semyon?'560,300':node.dataset.k] = color;
+      node.querySelectorAll(semyon?'.light':'.tl').forEach(lamp=>lamp.classList.toggle('on',lamp.classList.contains(color)));
+      if (color === 'green') signalHolds.delete(node);
+      else signalHolds.set(node,8);
+    }
     const roadLayers = new Map([...svg.querySelectorAll('.C')].map(g => [Number(g.dataset.b), g]));
     const cars = CARS.map(c => {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -2061,13 +2212,14 @@
       if (c.service) g.dataset.service = c.service;
       const loop = c.route ? districtRoads[c.route] : c.home ? makePath([c.home, [c.home[0],c.exitY ?? 620]], true) : c.ring ? circleRoad : road;
       const pos = posAt(loop,c.at);
-      return { ...c,g,layerNode,body:g.querySelector('.sideview .char'),art:g.querySelector('.vehicle-art'),
+      const bay = c.garage ? svg.querySelector(`[data-garage-bay="${c.id}"]`) : null;
+      const portal = bay?.querySelector('.garage-view');
+      if (portal) portal.innerHTML = carFB(c.id,'front',c.face)+carFB(c.id,'back',c.face);
+      return { ...c,g,layerNode,bay,portal,body:g.querySelector('.sideview .char'),art:g.querySelector('.vehicle-art'),
         loop,pos,d:c.at,band:-1,velocity:0,curb:parkingOffset(c,pos),queueDelay:0,
         blocked:0,backing:0,yieldTime:0 };
     });
     const deliveryVan = cars.find(c => c.id === 'ryzhik');
-    const firestation = svg.querySelector('[data-id="firestation"]');
-    const policeStation = svg.querySelector('[data-id="police-station"]');
     const accidentNode = svg.querySelector('[data-id="accident"]');
     const accidentLabel = accidentNode.querySelector('.accident-sign text');
     let accident = null;
@@ -2095,6 +2247,7 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const airport = mountAirport(svg,sayAt,reduce);
     const helicopter = mountPoliceHelicopter(svg,sayAt,reduce);
+    const crane = mountCrane(svg,sayAt,sparkle,reduce);
     const race = mountRace(svg,sayAt,reduce);
     const holiday = mountHoliday(svg,roadLayers,sparkle,reduce);
 
@@ -2124,7 +2277,7 @@
           speed = Math.min(speed, gap > 1 ? gap * 3 : 0);
         }
       };
-      for(const {key,point} of trafficJunctions) { const owner=junctionOwners.get(key); if(owner&&owner!==car.id)brakeFor(point,72,112); }
+      for(const {key,point} of trafficJunctions) { const owner=junctionOwners.get(key); if(owner&&owner!==car.id)brakeFor(point,72,138); }
       if (crossing !== 'idle') brakeFor(zebra, zebraClearance, 88);
       if (cutSnow < chunks.length && p.dv > .7) brakeFor(SNOWBANK, 20, 76);
       if (!isEmergency(car)) {
@@ -2148,6 +2301,21 @@
         speed = Math.min(speed,Math.max(0,gap*2.7));
       }
       return speed < 2 ? 0 : speed;
+    }
+    function clearServiceLanes(traffic) {
+      for (const {other} of traffic) {
+        if (other.yieldTo && (other.go || !other.yieldTo.job)) other.yieldTo = null;
+      }
+      const needsRoom = traffic.filter(({other})=>other.yieldTo || (other.garage && other.job?.steps[0]?.path));
+      for (const {other:driver,pose:service} of needsRoom) {
+        for (const {other,pose} of traffic) {
+          if (!other.traffic || other.go || other.yieldTo) continue;
+          if (approaching(service,[pose.u,pose.v],-25,193) || Math.hypot(pose.u-service.u,pose.v-service.v)<128) {
+            other.yieldTo = driver.yieldTo || driver;
+            needsRoom.push({other,pose});
+          }
+        }
+      }
     }
     function vehicleLength(car) {
       if (car.service==='tow') return 57;
@@ -2274,6 +2442,23 @@
     }
     function place(c) {
       if (c.beams !== night) { c.body.classList.toggle('beams',night); c.beams=night; }
+      if (c.garage) {
+        const { front,width } = GARAGES[c.garage];
+        const {u,v} = groundPose(c);
+        const inGarage = v < front;
+        const open = !!c.job && v<front+90 && Math.abs(u-c.home[0])<width/2;
+        if (open !== c.gateOpen) {
+          c.gateOpen = open;
+          c.bay.classList.toggle('gate-open',open);
+        }
+        if (inGarage !== c.inGarage || open !== c.portalOpen) {
+          c.inGarage = inGarage;
+          c.portalOpen = open;
+          c.g.dataset.inGarage = String(inGarage);
+          c.layerNode.setAttribute('visibility',inGarage?'hidden':'visible');
+          c.portal.setAttribute('visibility',inGarage&&open?'visible':'hidden');
+        }
+      }
       if (c.drawnPos === c.pos && c.drawnCurb === c.curb && c.drawnJump === (c.jump || 0) && c.drawnAngle === (c.stuntAngle || 0)) return;
       c.drawnPos=c.pos; c.drawnCurb=c.curb; c.drawnJump=c.jump||0; c.drawnAngle=c.stuntAngle||0;
       const p = groundPose(c), {u,v} = p;
@@ -2284,6 +2469,10 @@
       const scl = c.scale * PF(v), sx = view === 'side' && !right ? -scl : scl;
       const transform=`translate(${f(x)},${f(y)}) scale(${f(sx * 1000) / 1000},${f(scl * 1000) / 1000})`;
       if (c.drawnTransform !== transform) { c.g.setAttribute('transform',transform); c.drawnTransform=transform; }
+      if (c.inGarage) {
+        c.portal.dataset.view = view;
+        c.portal.setAttribute('transform',transform);
+      }
       if (c.service === 'monster') {
         c.g.querySelector('.monster-shadow').setAttribute('transform', `translate(0,${f((c.jump || 0)/c.scale)})`);
         const rotation=`rotate(${f(c.stuntAngle || 0)} 0 -45)`;
@@ -2320,16 +2509,22 @@
       const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
       airport.tick(dt);
       helicopter.tick(dt);
+      crane.tick(dt);
       race.tick(dt);
       holiday.tick(dt);
       updateAccident(dt);
       updateCrossing(dt);
       updateSnow(dt);
+      for (const [signal,remaining] of signalHolds) {
+        if (remaining <= dt) setTrafficSignal(signal,'green');
+        else signalHolds.set(signal,remaining-dt);
+      }
       if (deliveryRequested && !deliveryVan.job) startDelivery();
       const respondingCar = cars.find(c=>isEmergency(c) && lightPts.some(({point})=>approaching(c.pos,point,-27,145)));
       const priorityJunction = respondingCar && lightPts.find(({point})=>approaching(respondingCar.pos,point,-27,145))?.point;
-      reserveJunctions(cars,junctionOwners,lightState);
       const traffic = cars.map(other=>({other,pose:groundPose(other)}));
+      clearServiceLanes(traffic);
+      reserveJunctions(cars,junctionOwners,lightState);
       for (const entry of traffic) {
         const c = entry.other;
         const step = c.job?.steps[0], p = c.pos;
@@ -2349,7 +2544,7 @@
           continue;
         }
         const clearing = crossing === 'waiting' && onZebra(entry.pose);
-        const active = step || c.go || clearing;
+        const active = step || c.go || c.yieldTo || clearing;
         const targetCurb = active ? 0 : parkingOffset(c,p);
         const curb = reduce || Math.abs(c.curb-targetCurb)<.01 ? targetCurb
           : lerp(c.curb,targetCurb,Math.min(1,dt*5));
@@ -2420,6 +2615,9 @@
       return { path, d: 0, end: path.length, speed, elapsed: 0 };
     }
     function dwell(seconds, begin, tick) { return { seconds, begin, tick, elapsed: 0 }; }
+    function garageTrip(car,type,steps,done) {
+      beginTrip(car,type,[dwell(.45),...steps],car.home,done);
+    }
     function beginTrip(car, type, steps, rejoin, done) {
       car.blocked = car.backing = car.yieldTime = 0;
       car.job = { type, steps, rejoin, done };
@@ -2456,7 +2654,7 @@
           car.go = false; car.g.dataset.state = 'parked'; car.jump = car.stuntAngle = 0;
           delete car.g.dataset.stunt;
           showDriving(car, false);
-          if (job.type === 'ambulance') sayAt(car.home, 'Скорая дома!');
+          if (car.garage === 'ambulance') sayAt(car.home, 'Скорая в гараже!');
         }
         job.done?.();
         if (job.type === 'fuel') {
@@ -2594,12 +2792,12 @@
       car.g.classList.add('responding'); car.g.dataset.state = 'outbound';
       Scene.sound.object('mayak');
       sayAt(home,'Скорая спешит на помощь!');
-      beginTrip(car,'ambulance',[
+      garageTrip(car,'ambulance',[
         drive(outward,165),
         dwell(2.5,()=>{ car.g.classList.remove('responding'); car.g.dataset.state='helping'; sayAt(destination,'Врач помогает'); }),
         dwell(.6,()=>{ car.g.dataset.state='returning'; sayAt(destination,'Возвращаемся в больницу'); }),
         drive(back,125),
-      ],home);
+      ]);
     }
 
     function setAccidentState(state, label, caption) {
@@ -2612,7 +2810,7 @@
       if (accident) {
         sayAt(ACCIDENT.point, {
           waiting:'Ждём свободные машины', outbound:'Полиция и скорая едут!',
-          helping:'Полиция и скорая на месте!', cleared:'Машины возвращаются на стоянки',
+          helping:'Полиция и скорая на месте!', cleared:'Машины возвращаются в гаражи',
         }[accidentNode.dataset.state]);
         return;
       }
@@ -2642,7 +2840,7 @@
         for (const [car,route] of [[police,policeRoute],[ambulance,ambulanceRoute]]) {
           car.g.classList.add('responding');
           car.g.dataset.state = 'outbound';
-          beginTrip(car,'accident',[
+          garageTrip(car,'accident',[
             drive(route,182),
             { ...dwell(.1,()=>{
               car.g.classList.remove('responding');
@@ -2651,12 +2849,10 @@
             }), until:()=>accidentNode.dataset.state === 'cleared' },
             dwell(.2,()=>{ car.g.dataset.state = 'returning'; }),
             drive([...route].reverse(),135),
-          ],car.home,()=>{
-            if (car.service === 'police') updateGarage('police');
+          ],()=>{
             if (++accident.returns === 2) accident = null;
           });
         }
-        updateGarage('police');
       }
     }
 
@@ -2715,12 +2911,6 @@
       });
     }
 
-    function updateGarage(service) {
-      const station = service === 'fire' ? firestation : policeStation;
-      const busy = cars.filter(c=>c.service===service && c.job).length;
-      station.classList.toggle('gate-open',busy>0);
-      station.dataset.busy = String(busy);
-    }
     let fireCallNumber = 0, patrolNumber = 0;
     function dispatchService(service, chosen) {
       const station = service === 'fire' ? FIRE_STATION : POLICE_STATION;
@@ -2743,8 +2933,8 @@
           : [...outward].reverse();
         car.g.dataset.state = 'outbound'; car.g.classList.add('responding');
         Scene.sound.object('mayak'); sayAt(home,call.label);
-        beginTrip(car,'fire',[
-          dwell(.5+(activeCalls.size-1)*2.8), drive(outward,168),
+        garageTrip(car,'fire',[
+          dwell(.05+(activeCalls.size-1)*2.8), drive(outward,168),
           dwell(3.2,()=>{
             car.g.dataset.state='helping'; incident.dataset.state='working';
             car.g.classList.remove('responding');
@@ -2762,9 +2952,9 @@
           }),
           dwell(.3,()=>{ car.g.dataset.state='returning'; sayAt(call.stop,'Возвращаемся в часть'); }),
           drive(back,135),
-        ],home,()=>{
-          activeCalls.delete(call.id); incident.dataset.state='idle'; updateGarage(service);
-          sayAt(home,'Пожарная дома!');
+        ],()=>{
+          activeCalls.delete(call.id); incident.dataset.state='idle';
+          sayAt(home,'Пожарная в гараже!');
         });
       } else {
         const patrols = [
@@ -2775,14 +2965,13 @@
         const route = patrols[patrolNumber++%patrols.length], stop = route.via.at(-1);
         car.g.dataset.state='outbound'; car.g.classList.add('responding');
         Scene.sound.click(); sayAt(home,route.text);
-        beginTrip(car,'police',[
-          dwell(.4), drive([home,exit,...route.via],138),
+        garageTrip(car,'police',[
+          drive([home,exit,...route.via],138),
           dwell(1.6,()=>{ car.g.dataset.state='patrolling'; sayAt(stop,'Всё спокойно! Патруль окончен'); }),
           dwell(.3,()=>{ car.g.dataset.state='returning'; car.g.classList.remove('responding'); }),
           drive([stop,...(route.depart || []),exit,home],115),
-        ],home,()=>{ updateGarage(service); sayAt(home,'Патруль вернулся на стоянку!'); });
+        ],()=>sayAt(home,'Патруль вернулся в гараж!'));
       }
-      updateGarage(service);
     }
 
     const monsterQueue = [];
@@ -2897,6 +3086,7 @@
       if (id==='race-track') { race.start(); return; }
       if (id==='accident') { callAccident(); return; }
       if (id==='police-helicopter') { helicopter.launch(); return; }
+      if (id==='construction-crane') { crane.start(); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
       if(districtCar){Scene.sound.object(districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
@@ -2937,9 +3127,8 @@
       if (id === 'light' || id === 'semyon') {
         const order = ['green', 'yellow', 'red'];
         const next = order[(order.indexOf(t.dataset.light) + 1) % 3];
-        t.dataset.light = next;
-        if (id === 'light') { lightState[t.dataset.k] = next; t.querySelectorAll('.tl').forEach(l => l.classList.toggle('on', l.classList.contains(next))); }
-        else { lightState['560,300'] = next; t.querySelectorAll('.light').forEach(l => l.classList.toggle('on', l.classList.contains(next))); bubble(p.x, p.y - 30, { red: 'Стоп!', yellow: 'Подумай…', green: 'Можно ехать!' }[next]); }
+        setTrafficSignal(t,next);
+        if (id === 'semyon') bubble(p.x,p.y-30,{red:'Стоп!',yellow:'Подумай…',green:'Можно ехать!'}[next]);
         return;
       }
       if (NAMES[id]) {
