@@ -1364,7 +1364,7 @@
         <path d="M${f(x+w/2)},${f(y+1)}V${f(y+h-1)}" fill="none" stroke="#77647c" stroke-opacity=".3" stroke-width=".5"/></g>`;
     }).join('');
     const miniPlaces = [
-      { id:'airport', point:AIRPORT.center, name:'Аэропорт', color:'#52698b', art:'<path d="M0-10c2 0 2 2 2 4v3l8 5v3L2 3v4l3 2v2l-5-1-5 1V9l3-2V3l-8 2V2l8-5v-3c0-2 0-4 2-4Z" fill="#708eb1"/>' },
+      { id:'airport', point:AIRPORT.center, fitWidth:875, name:'Аэропорт', color:'#52698b', art:'<path d="M0-10c2 0 2 2 2 4v3l8 5v3L2 3v4l3 2v2l-5-1-5 1V9l3-2V3l-8 2V2l8-5v-3c0-2 0-4 2-4Z" fill="#708eb1"/>' },
       { id:'tree', point:PLAZA, name:'Ёлка', color:'#467f68', art:'<path d="M0-9 7 0H4L9 6H2V10H-2V6H-9L-4 0H-7Z" fill="#5b9c72"/><circle cy="-9" r="2" fill="#efbe62"/>' },
       { id:'hospital', point:HOSPITAL, name:'Больница', color:'#34838b', art:'<rect x="-8" y="-7" width="16" height="15" rx="2" fill="#e6eeed"/><path d="M-2-5H2V-1H6V3H2V7H-2V3H-6V-1H-2Z" fill="#34838b"/>' },
       { id:'police', point:POLICE_STATION, name:'Полиция', color:'#557cb1', art:'<path d="M0-9 8-5V2Q7 8 0 11Q-7 8-8 2V-5Z" fill="#557cb1"/><path d="m0-4 2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Z" fill="#ffe2a0"/>' },
@@ -1474,7 +1474,11 @@
     svg.addEventListener('pointerleave',evt=>{if(!svg.hasPointerCapture(evt.pointerId))endPointer(evt);});
     svg.addEventListener('click',evt=>{if(performance.now()<suppressMapClick){evt.preventDefault();evt.stopImmediatePropagation();}},{capture:true});
     let miniDragging=false;
-    function goMini(point) { [camera.x,camera.y]=P(...point); updateCamera(); }
+    function goMini(point,fitWidth) {
+      [camera.x,camera.y] = P(...point);
+      if (fitWidth) camera.zoom = Math.min(camera.zoom,camera.base/fitWidth);
+      updateCamera();
+    }
     function pointMini(evt) {
       const p=mini.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;
       const at=p.matrixTransform(mini.getScreenCTM().inverse());
@@ -1482,9 +1486,9 @@
       const v=Math.max(MAP.v0,Math.min(MAP.v1,(at.y-MAP.pad)/MAP.scale+MAP.v0));
       goMini([u,v]);
     }
-    mini.addEventListener('pointerdown',evt=>{miniDragging=true;mini.setPointerCapture(evt.pointerId);const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place)goMini(place.point);else pointMini(evt);});
+    mini.addEventListener('pointerdown',evt=>{miniDragging=true;mini.setPointerCapture(evt.pointerId);const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place)goMini(place.point,place.fitWidth);else pointMini(evt);});
     mini.addEventListener('pointermove',evt=>{if(miniDragging)pointMini(evt);});
-    mini.addEventListener('keydown',evt=>{const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place&&(evt.key==='Enter'||evt.key===' ')){evt.preventDefault();goMini(place.point);}});
+    mini.addEventListener('keydown',evt=>{const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place&&(evt.key==='Enter'||evt.key===' ')){evt.preventDefault();goMini(place.point,place.fitWidth);}});
     mini.addEventListener('pointerup',()=>{miniDragging=false;});mini.addEventListener('pointercancel',()=>{miniDragging=false;});
     fit();
     if(window.ResizeObserver)new ResizeObserver(fit).observe(el);

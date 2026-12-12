@@ -694,7 +694,7 @@
   show(testMode && new URLSearchParams(location.search).has('stars') ? 'calendar' : 'city');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const reloadKey = 'bip-sw-v51';
+    const reloadKey = 'bip-sw-v52';
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (sessionStorage.getItem(reloadKey)) return;
       sessionStorage.setItem(reloadKey, '1');
