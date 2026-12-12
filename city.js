@@ -1364,7 +1364,10 @@
     { id: 'ambulanceA', label: 'Скорая номер один', home: [1770,518], speed: 140, scale: .34, at: 0, face: 'happy' },
     { id: 'ambulanceB', label: 'Скорая номер два', home: [1860,518], speed: 140, scale: .34, at: 0, face: 'happy' },
     { id: 'towTruck', label: 'Эвакуатор', service: 'tow', home: [-1540,552], exitY:620, speed:110, scale:TOW_SCALE, at:0, face:'happy' },
-    ...[[-1078,'policeA'],[-988,'policeB'],[-898,'policeC']].map(([u,id],i)=>({id,label:'Полицейская машина '+(i+1),service:'police',home:[u,834],exitY:922,speed:138,scale:.34,at:0,face:'happy'})),
+    ...[[-1078,'policeA'],[-988,'policeB','minibus'],[-898,'policeC']].map(([u,id,kind],i)=>({
+      id,kind,label:kind==='minibus'?'Полицейский микроавтобус':'Полицейская машина '+(i+1),
+      service:'police',home:[u,834],exitY:922,speed:138,scale:.34,at:0,face:'happy',
+    })),
     ...[[720,'fireA'],[810,'fireB'],[900,'mayak']].map(([u,id],i)=>({id,label:i===2?'Пожарная Динь-Дон':'Пожарная машина '+(i+1),service:'fire',home:[u,834],exitY:922,speed:145,scale:.34,at:0,face:'happy'})),
     ...[[3076,'monsterA','#e6a155','Рыжий Гром'],[3166,'monsterB','#75bca8','Мятный Прыгун'],[3256,'monsterC','#a58bcd','Фиолетовый Вихрь']].map(([u,id,color,name])=>({id,label:'Монстр-трак «'+name+'»',service:'monster',home:[u,730],exitY:762,speed:155,scale:.32,at:0,face:'happy',color})),
     { id: 'bip', speed: 84, scale: .42, at: 88, face: 'happy' },
@@ -1563,7 +1566,53 @@
     return side ? `<g class="char ${id}" data-id="${id}"><g class="mover">${art}</g></g>` : `<g class="fb ${view}">${art}</g>`;
   }
 
+  const POLICE_BADGE = `<path d="M-12,-12H12V2Q10,14 0,18Q-10,14 -12,2Z" fill="#ffdfa0"/><path d="M0,-6L3,0 9,1 5,6 6,12 0,9 -6,12 -5,6 -9,1 -3,0Z" fill="#6a77a3"/>`;
+  function policeMinibusArt(car, view) {
+    const blue = '#6385bd', cream = '#fff4df';
+    const side = view==='side', front = view==='front';
+    const beacon = `<rect x="-32" y="-194" width="64" height="17" rx="6" fill="${cream}"/>
+      <rect class="service-beacon" x="-29" y="-192" width="27" height="12" rx="4" fill="#79bdeb"/>
+      <rect x="2" y="-192" width="27" height="12" rx="4" fill="#ea8995"/>`;
+
+    if (side) return `<g class="char police-minibus" data-id="${car.id}"><g class="mover">
+      <ellipse cx="0" cy="7" rx="151" ry="12" fill="#4c5aa6" opacity=".29"/>
+      <path d="M139,-58L342,-133V10Z" class="beam" fill="url(#gBeam)"/>
+      <path d="M-145,-34V-151Q-145,-177 -121,-177H58Q78,-177 88,-158L115,-103Q145,-95 146,-65V-34Q146,-19 130,-19H-130Q-145,-19 -145,-34Z"
+        fill="${blue}"/>
+      <path d="M-136,-159Q-134,-170 -120,-170H62Q74,-170 81,-157" stroke="#a9c7e4" stroke-width="5" fill="none" stroke-linecap="round"/>
+      ${[-128,-71,-14].map(x=>`<rect x="${x}" y="-153" width="46" height="46" rx="8" fill="url(#gWin)"/>`).join('')}
+      <path d="M44,-153H61Q72,-153 78,-142L99,-106H44Z" fill="url(#gWin)"/>
+      <path d="M-143,-72H144V-53H-143Z" fill="${cream}"/>
+      <path d="M-75,-160V-42M39,-159V-38M-74,-41H38" fill="none" stroke="#45638f" stroke-width="2.4" opacity=".62"/>
+      <path d="M15,-91h13" stroke="#d8e6f4" stroke-width="4" stroke-linecap="round"/>
+      <g transform="translate(-29,-62) scale(.8)">${POLICE_BADGE}</g>
+      ${Scene.face(car.face,68,-132,123,-82,.71)}${beacon}
+      <rect x="131" y="-67" width="14" height="12" rx="4" fill="#fff0ad"/>
+      <rect x="-145" y="-65" width="10" height="14" rx="4" fill="#ed8399"/>
+      ${quarryWheel(-88,26)}${quarryWheel(91,26)}
+    </g></g>`;
+
+    return `<g class="fb ${view} police-minibus">
+      <ellipse cy="5" rx="93" ry="12" fill="#4c5aa6" opacity=".29"/>
+      <rect x="-83" y="-34" width="23" height="36" rx="8" fill="#30334d"/><rect x="60" y="-34" width="23" height="36" rx="8" fill="#30334d"/>
+      <rect x="-81" y="-178" width="162" height="157" rx="21" fill="${blue}"/>
+      <path d="M-66,-162Q-62,-171 -51,-171H51Q62,-171 66,-162" stroke="#a9c7e4" stroke-width="4" fill="none" stroke-linecap="round"/>
+      ${front ? `<path d="M-60,-101L-55,-149Q-54,-154 -46,-154H46Q54,-154 55,-149L60,-101Z" fill="url(#gWin)"/>
+        ${Scene.face(car.face,0,-128,0,-80,.8)}
+        <path d="M-26,-40H26" stroke="#465b83" stroke-width="6" stroke-linecap="round"/>
+        <circle class="hlg" cx="-59" cy="-41" r="32" fill="url(#gWarm)"/>
+        <circle class="hlg" cx="59" cy="-41" r="32" fill="url(#gWarm)"/>` :
+        '<rect x="-62" y="-153" width="56" height="53" rx="8" fill="url(#gWin)"/><rect x="6" y="-153" width="56" height="53" rx="8" fill="url(#gWin)"/><path d="M0,-165V-26m-16-64h9m14 0h9" fill="none" stroke="#45638f" stroke-width="3" stroke-linecap="round"/>'}
+      <path d="M-81,-67H81V-50H-81Z" fill="${cream}"/>
+      ${front? `<g transform="translate(0,-59) scale(.66)">${POLICE_BADGE}</g>` : ''}
+      <rect x="-69" y="-46" width="19" height="12" rx="4" fill="${front?'#fff0ad':'#ed8399'}"/>
+      <rect x="50" y="-46" width="19" height="12" rx="4" fill="${front?'#fff0ad':'#ed8399'}"/>
+      ${beacon}
+    </g>`;
+  }
+
   function serviceArt(car, view = 'side') {
+    if (car.kind==='minibus') return policeMinibusArt(car,view);
     const side = view === 'side', fire = car.service === 'fire';
     const base = fire ? 'mayak' : 'bip';
     let art = side ? Scene.CHARS[base]({x:0,y:0,face:'happy',hideNumber:true}) : carFB(base,view,'happy',true);
@@ -1573,11 +1622,10 @@
       return side ? art.slice(0,-12)+nozzle+'</g></g></g>' : art.slice(0,-4)+nozzle+'</g>';
     }
     art = art.replaceAll('url(#gBip)','#6385bd');
-    const badge = `<path d="M-12,-12H12V2Q10,14 0,18Q-10,14 -12,2Z" fill="#ffdfa0"/><path d="M0,-6L3,0 9,1 5,6 6,12 0,9 -6,12 -5,6 -9,1 -3,0Z" fill="#6a77a3"/>`;
     const equipment = side
-      ? `<path d="M-112,-67H115" stroke="#fff4df" stroke-width="18"/><g transform="translate(-18,-64)">${badge}</g>
+      ? `<path d="M-112,-67H115" stroke="#fff4df" stroke-width="18"/><g transform="translate(-18,-64)">${POLICE_BADGE}</g>
           <rect x="-28" y="-148" width="56" height="16" rx="6" fill="#fff2df"/><rect class="service-beacon" x="-26" y="-146" width="24" height="12" rx="4" fill="#79bdeb"/><rect x="2" y="-146" width="24" height="12" rx="4" fill="#ea8995"/>`
-      : `<path d="M-63,-53H63" stroke="#fff4df" stroke-width="17"/><g transform="translate(0,-46) scale(.7)">${badge}</g>
+      : `<path d="M-63,-53H63" stroke="#fff4df" stroke-width="17"/><g transform="translate(0,-46) scale(.7)">${POLICE_BADGE}</g>
           <rect x="-27" y="-140" width="54" height="16" rx="5" fill="#fff1dc"/><rect class="service-beacon" x="-25" y="-138" width="23" height="12" rx="4" fill="#79bdeb"/><rect x="2" y="-138" width="23" height="12" rx="4" fill="#ea8995"/>`;
     return side ? art.replace('<g class="body">','<g class="body">'+equipment) : art.slice(0,-4)+equipment+'</g>';
   }
@@ -1985,14 +2033,18 @@
     }
     function vehicleLength(car) {
       if (car.service==='tow') return 57;
+      if (car.kind==='minibus') return 50;
       if (car.service==='monster' || isQuarry(car.id) || car.kind==='bus' || car.kind==='truck') return 49;
       return 43;
+    }
+    function vehicleWidth(car) {
+      return car.kind==='minibus'?28:car.service==='monster'?27:23;
     }
     function overlapScore(car,p,other,q) {
       const du = q.u-p.u, dv = q.v-p.v;
       if (Math.abs(du)>125 || Math.abs(dv)>125) return 0;
       const pLength=vehicleLength(car), qLength=vehicleLength(other);
-      const pWidth=car.service==='monster'?27:23, qWidth=other.service==='monster'?27:23;
+      const pWidth=vehicleWidth(car), qWidth=vehicleWidth(other);
       const dot=Math.abs(p.du*q.du+p.dv*q.dv), cross=Math.abs(p.du*q.dv-p.dv*q.du);
       return Math.max(0,Math.min(
         pLength+qLength*dot+qWidth*cross-Math.abs(du*p.du+dv*p.dv),
