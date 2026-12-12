@@ -1822,12 +1822,19 @@
   }
 
   const POLICE_BADGE = `<path d="M-12,-12H12V2Q10,14 0,18Q-10,14 -12,2Z" fill="#ffdfa0"/><path d="M0,-6L3,0 9,1 5,6 6,12 0,9 -6,12 -5,6 -9,1 -3,0Z" fill="#6a77a3"/>`;
+  function policeLightbar(width, top, x = 0) {
+    const half = width/2;
+    return `<g class="police-lightbar" transform="translate(${x},${top})">
+      <path d="M-15,13h30v8h-30Z" fill="#526688"/>
+      <rect x="${-half}" width="${width}" height="16" rx="6" fill="#fff4df" stroke="#54678b" stroke-width="1.5"/>
+      <rect class="service-beacon" x="${-half+3}" y="2" width="${half-5}" height="12" rx="4" fill="#79bdeb"/>
+      <rect x="2" y="2" width="${half-5}" height="12" rx="4" fill="#ea8995"/>
+    </g>`;
+  }
   function policeMinibusArt(car, view) {
     const blue = '#6385bd', cream = '#fff4df';
     const side = view==='side', front = view==='front';
-    const beacon = `<rect x="-32" y="-194" width="64" height="17" rx="6" fill="${cream}"/>
-      <rect class="service-beacon" x="-29" y="-192" width="27" height="12" rx="4" fill="#79bdeb"/>
-      <rect x="2" y="-192" width="27" height="12" rx="4" fill="#ea8995"/>`;
+    const beacon = policeLightbar(64,-194);
 
     if (side) return `<g class="char police-minibus" data-id="${car.id}"><g class="mover">
       <ellipse cx="0" cy="7" rx="151" ry="12" fill="#4c5aa6" opacity=".29"/>
@@ -1879,9 +1886,9 @@
     art = art.replaceAll('url(#gBip)','#6385bd');
     const equipment = side
       ? `<path d="M-112,-67H115" stroke="#fff4df" stroke-width="18"/><g transform="translate(-18,-64)">${POLICE_BADGE}</g>
-          <rect x="-28" y="-148" width="56" height="16" rx="6" fill="#fff2df"/><rect class="service-beacon" x="-26" y="-146" width="24" height="12" rx="4" fill="#79bdeb"/><rect x="2" y="-146" width="24" height="12" rx="4" fill="#ea8995"/>`
+          ${policeLightbar(56,-168,8)}`
       : `<path d="M-63,-53H63" stroke="#fff4df" stroke-width="17"/><g transform="translate(0,-46) scale(.7)">${POLICE_BADGE}</g>
-          <rect x="-27" y="-140" width="54" height="16" rx="5" fill="#fff1dc"/><rect class="service-beacon" x="-25" y="-138" width="23" height="12" rx="4" fill="#79bdeb"/><rect x="2" y="-138" width="23" height="12" rx="4" fill="#ea8995"/>`;
+          ${policeLightbar(54,-140)}`;
     return side ? art.replace('<g class="body">','<g class="body">'+equipment) : art.slice(0,-4)+equipment+'</g>';
   }
   function towArt(car, view = 'side') {
