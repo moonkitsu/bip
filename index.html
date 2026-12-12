@@ -48,6 +48,13 @@ button { font: inherit; color: inherit; }
 .city-minimap .mini-place { cursor: pointer; }
 .city-minimap .mini-place:focus-visible { outline: 2px solid #5d3b7c; outline-offset: 3px; }
 .city .fountain-water { opacity: .35; }
+.city .airport-ground { cursor: pointer; }
+.city .airport-light-glow, .city .plane-view { display: none; }
+.city.night .airport-light-glow { display: inline; }
+.city.night .airport-light { fill: #ffe4a0; stroke: #f0c77b; }
+.airport-plane[data-view="side"] .plane-side, .airport-plane[data-view="front"] .plane-front,
+.airport-plane[data-view="back"] .plane-back { display: inline; }
+.airport-plane.plane-airborne .plane-gear { display: none; }
 .city .flowing .fountain-water { opacity: 1; }
 @media (max-width: 600px) {
   #citybox .city-mapnav { top: auto; bottom: calc(env(safe-area-inset-bottom) + 88px); right: 10px; width: 160px; padding: 7px; }
@@ -59,20 +66,24 @@ button { font: inherit; color: inherit; }
 @keyframes ambulance-flash { 50% { fill: #428ce7; } }
 .city .service-door { transform-box: fill-box; transform-origin: center top; transition: transform .4s ease; }
 .city .gate-open .service-door { transform: scaleY(.1); }
-.city .rescue-water, .city .rescue-ladder, .city .mission-done, .city .mission-flames { opacity: 0; }
+.city .rescue-ladder, .city .mission-done, .city .mission-flames { opacity: 0; }
+.city .rescue-water { fill: none; stroke: #80c9df; stroke-width: 6; stroke-linecap: round; }
+.city .rescue-water-flow { stroke: #c8eff8; stroke-width: 2; stroke-dasharray: 9 7; }
+.city .fuel-hose-connected { fill: none; stroke: #4e4b7f; stroke-width: 4; stroke-linecap: round; }
+.city .fuel-pump[data-state="filling"] .fuel-hose-rest { opacity: 0; }
 .city .rescue-site[data-state="waiting"] .mission-flames { opacity: 1; }
 .city .rescue-site[data-state="working"] .mission-flames { opacity: var(--fire-left, 1); }
-.city .rescue-site[data-state="working"] :is(.rescue-water, .rescue-ladder),
+.city .rescue-site[data-state="working"] .rescue-ladder,
 .city .rescue-site[data-state="done"] .mission-done { opacity: 1; }
 .city .rescue-site[data-state="idle"] .cat-position { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   #city:not(.hidden) .responding .service-beacon { animation: ambulance-flash .5s steps(2) infinite; }
-  #city:not(.hidden) .rescue-site[data-state="working"] .rescue-water { animation: rescue-water .45s linear infinite; }
+  #city:not(.hidden) .rescue-water-flow { animation: rescue-water .45s linear infinite; }
 }
-@keyframes rescue-water { to { stroke-dashoffset: -34; } }
+@keyframes rescue-water { to { stroke-dashoffset: -32; } }
 @media (prefers-reduced-motion: reduce) { .city .service-door { transition: none; } }
 .city .tow-cargo, .city .tow-ramp, .city .broken-car[hidden], .city .fixed-car[hidden], .city-minimap .mini-place[hidden] { display: none; }
-.city .loaded .tow-cargo, .city .mapcar[data-state="loading"] .tow-ramp, .city .mapcar[data-state="unloading"] .tow-ramp { display: inline; }
+.city .loaded .tow-cargo, .city .mapcar[data-state="loading"] .tow-cargo, .city .mapcar[data-state="loading"] .tow-ramp, .city .mapcar[data-state="unloading"] .tow-ramp { display: inline; }
 .city .broken-car[data-state="loading"] .breakdown-cue { display: none; }
 .city .repair-light.lit { fill: #b7db9d; }
 @media (prefers-reduced-motion: no-preference) {
@@ -416,7 +427,13 @@ button { font: inherit; color: inherit; }
 .mayak.wail .sirenglow, .city .mapcar.wail .sirenglow { animation: wail .5s ease-in-out 3; }
 @keyframes wail { 50% { opacity: .9; } }
 .emptystar { animation: twinkle 2s ease-in-out infinite; }
-.bubble { animation: pop .3s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
+.city-caption {
+  position: absolute; transform: translateX(-50%); pointer-events: none;
+  width: max-content; max-width: min(320px, calc(100% - 24px));
+  padding: 8px 14px; border-radius: 16px; background: #fffdf8; color: #22305f;
+  font-size: clamp(14px, 2.2vw, 18px); font-weight: 750; line-height: 1.25;
+  text-align: center; overflow-wrap: anywhere; box-shadow: 0 3px 14px #30234422;
+}
 @keyframes pop { from { transform: scale(.3); opacity: 0; } }
 .breathe-ring { position: absolute; left: 50%; top: 42%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255, 236, 200, .55), rgba(255, 236, 200, 0) 70%); animation: breath 8s ease-in-out infinite; }
@@ -617,8 +634,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=48"></script>
-<script src="city.js?v=49"></script>
+<script src="city.js?v=51"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=49"></script>
+<script src="app.js?v=51"></script>
 </body>
 </html>
