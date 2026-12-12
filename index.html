@@ -55,6 +55,30 @@ button { font: inherit; color: inherit; }
 .airport-plane[data-view="side"] .plane-side, .airport-plane[data-view="front"] .plane-front,
 .airport-plane[data-view="back"] .plane-back { display: inline; }
 .airport-plane.plane-airborne .plane-gear { display: none; }
+.pedestrian-flash { opacity: 0; }
+.pedestrian-step, .pedestrian-bag, .pedestrian-parcel, .pedestrian-dog-tail,
+.pedestrian-dog-head, .pedestrian-page, .pedestrian-broom { transform-box: fill-box; }
+.pedestrian-step, .pedestrian-bag, .pedestrian-parcel { transform-origin: center top; }
+.pedestrian-broom { transform-origin: 20% 30%; }
+.pedestrian-dog-tail { transform-origin: right bottom; }
+.pedestrian-dog-head { transform-origin: left bottom; }
+.pedestrian-page { transform-origin: left center; }
+@media (prefers-reduced-motion: no-preference) {
+  .city-pedestrian[data-activity="walking"] .pedestrian-step-0 { animation: pedestrian-stride .29s ease-in-out infinite alternate; }
+  .city-pedestrian[data-activity="walking"] .pedestrian-step-1 { animation: pedestrian-stride .29s ease-in-out infinite alternate-reverse; }
+  .city-pedestrian[data-activity="walking"] .pedestrian-bag { animation: pedestrian-swing .46s ease-in-out infinite alternate; }
+  .city-pedestrian[data-activity="busy"] .pedestrian-parcel { animation: pedestrian-swing .9s ease-in-out 2 alternate; }
+  .city-pedestrian .pedestrian-dog-tail { animation: pedestrian-swing .27s ease-in-out infinite alternate; }
+  .city-pedestrian[data-activity="busy"] .pedestrian-dog-head { animation: pedestrian-sniff .66s ease-in-out infinite alternate; }
+  .city-pedestrian .pedestrian-page { animation: pedestrian-read 3.8s ease-in-out infinite; }
+  .city-pedestrian[data-activity="busy"] .pedestrian-flash { animation: pedestrian-photo 1s ease-out; }
+  .city-pedestrian .pedestrian-broom { animation: pedestrian-swing .54s ease-in-out infinite alternate; }
+}
+@keyframes pedestrian-stride { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes pedestrian-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes pedestrian-sniff { to { transform: rotate(18deg); } }
+@keyframes pedestrian-read { 0%, 74%, 100% { transform: scaleX(1); } 87% { transform: scaleX(-.8); } }
+@keyframes pedestrian-photo { 0%, 25%, 51%, 100% { opacity: 0; } 32%, 40% { opacity: 1; } }
 .race-track, .race-car { cursor: pointer; }
 .race-winner-mark { display: none; }
 .race-car[data-rank="1"] .race-winner-mark { display: inline; }
@@ -647,8 +671,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=53"></script>
-<script src="city.js?v=58"></script>
+<script src="city.js?v=59"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=58"></script>
+<script src="app.js?v=59"></script>
 </body>
 </html>

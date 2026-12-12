@@ -109,6 +109,14 @@
     { u: 3260, color: '#e3989d', name: 'Розовый самолёт' },
     { u: 3430, color: '#77baa8', name: 'Мятный самолёт' },
   ];
+  const PEDESTRIANS = [
+    {kind:'shopper',from:[-672,575],to:-476,pace:31,offset:1.4,coat:'#d68b6f',accent:'#78a69b',skin:'#e0a37d',hat:'beanie',label:'Покупательница',line:'Несём покупки домой!'},
+    {kind:'courier',from:[1150,574],to:1260,pace:35,offset:.3,coat:'#6c9eac',accent:'#f2c373',skin:'#f3c294',hat:'cap',label:'Курьер с посылкой',line:'Кому посылку?'},
+    {kind:'dog-walker',from:[1710,895],to:1925,pace:34,offset:3.4,coat:'#8e83bd',accent:'#d998a8',skin:'#bd816e',hat:'earmuffs',label:'Пешеход с собакой',line:'Пойдём гулять, Тоша!'},
+    {kind:'reader',from:[2170,862],coat:'#809bbd',accent:'#e5af78',skin:'#e9b38e',hat:'hood',label:'Читательница на скамейке',line:'Что дальше в сказке?'},
+    {kind:'photographer',from:[3140,254],to:3280,pace:30,offset:4.7,coat:'#b17d95',accent:'#ead0a1',skin:'#b8785a',hat:'hair',label:'Фотограф у аэропорта',line:'Снимаю самолёты!'},
+    {kind:'sweeper',from:[28,987],coat:'#729679',accent:'#edac87',skin:'#efd0a3',hat:'beanie',label:'Дворник с метлой',line:'Подметаю тротуар!'},
+  ];
   const WORKSHOP = [-1430,470], TOW_SCALE = .36, RECOVERY_SCALE = .28;
   const TOW_RAMP = [-224,0], TOW_BED = [-88,-70];
   const TOW_PICKUP = [56,1018], TOW_DROPOFF = [-1368,552];
@@ -826,7 +834,7 @@
         <circle class="airport-light" cy="-1" r="1.8" fill="#eef5ff" stroke="#647391" stroke-width=".7"/>
       </g>`;
     }
-    add(-60,`<g class="airport-ground" data-id="airport">${ground}</g>`);
+    add(-60,`<g class="airport-ground" data-id="airport">${ground}</g><g class="airport-shadows"></g>`);
 
     const terminal = box(3008,-43,3373,24,51,'#f1d0b9','#8b8db6',{flat:true,door:'wide',id:'airport-terminal'})
       .replace('class="tap house" data-id="airport-terminal"','class="house"');
@@ -880,25 +888,28 @@
       </g>${endView(false)}${endView(true)}`;
   }
 
-  function mountAirport(svg, announce, reduced) {
+  function mountAirport(svg, placeInDepth, announce, reduced) {
     const { west,east,strip,taxi,stand,center } = AIRPORT;
-    const field = svg.querySelector('.airport-traffic'), sky = svg.querySelector('.airport-sky');
+    const shadows = svg.querySelector('.airport-shadows');
     const queue = [];
     let active = null;
     const planes = PLANES.map(({u,color,name},i) => {
       const node = document.createElementNS(svg.namespaceURI,'g');
       const shadow = document.createElementNS(svg.namespaceURI,'ellipse');
+      const layerNode = document.createElementNS(svg.namespaceURI,'g');
+      const id = 'airport-plane-'+(i+1);
       shadow.setAttribute('fill','#383d66');
       shadow.setAttribute('pointer-events','none');
       node.setAttribute('class','tap map-control airport-plane');
       node.setAttribute('role','button');
       node.setAttribute('tabindex','0');
       node.setAttribute('aria-label',name+' — отправить в полёт');
-      node.dataset.id = 'airport-plane-'+(i+1);
+      node.dataset.id = id;
       node.dataset.state = 'parked';
       node.innerHTML = airplaneArt(color);
-      field.append(shadow,node);
-      const plane = {u,node,shadow};
+      shadows.appendChild(shadow);
+      layerNode.appendChild(node);
+      const plane = {u,id,node,shadow,layerNode};
       paintPlane(plane,{u,v:stand,du:0,dv:1},0,0);
       return plane;
     });
@@ -911,9 +922,8 @@
       const view = side?'side':dv>0?'front':'back';
       plane.node.dataset.view = view;
       plane.node.classList.toggle('plane-airborne',height>4);
-      const layer = height>40 ? sky : field;
-      if (plane.node.parentNode!==layer) layer.appendChild(plane.node);
       plane.node.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${flipped?-scale:scale},${scale}) rotate(${side?f(pitch):0})`);
+      placeInDepth(plane,x,y,v);
       plane.shadow.setAttribute('cx',f(sx));
       plane.shadow.setAttribute('cy',f(sy+2));
       plane.shadow.setAttribute('rx',f((side?73:61)*scale));
@@ -982,6 +992,100 @@
       if (queue.length) launch(queue.shift());
     }
     return {dispatch,tick};
+  }
+
+  function pedestrianArt({ kind,coat,accent,skin,hat }) {
+    const seated = kind === 'reader';
+    const headwear = {
+      beanie:`<path d="M-13,-53Q-12,-70 1,-70Q12,-68 13,-54Z" fill="${accent}"/><path d="M-13,-54Q0,-60 13,-54" stroke="${accent}" stroke-width="4" fill="none"/><circle cx="0" cy="-69" r="4.3" fill="#fff0d6"/>`,
+      cap:`<path d="M-13,-53Q-13,-67 0,-67Q11,-67 13,-55L21,-53Q15,-48 3,-53Z" fill="${accent}"/>`,
+      earmuffs:`<path d="M-12,-51Q-13,-65 0,-65Q11,-65 13,-51" fill="none" stroke="${accent}" stroke-width="3"/><circle cx="-11" cy="-50" r="5" fill="${accent}"/>`,
+      hood:`<path d="M-13,-43Q-23,-63 -10,-68Q10,-74 16,-56L11,-51Q5,-67 -7,-59Q-13,-54 -9,-46Z" fill="${coat}"/>`,
+      hair:'<path d="M-12,-43Q-17,-43 -15,-59Q-13,-66 -6,-66Q9,-70 13,-57Q4,-54 -2,-59Q-4,-55 -10,-53Z" fill="#5a414d"/><path d="M-11,-52Q-24,-49 -19,-38" fill="none" stroke="#5a414d" stroke-width="5" stroke-linecap="round"/>',
+    }[hat];
+    const prop = {
+      shopper:`<g class="pedestrian-bag"><path d="M-19,-29Q-24,-41 -29,-29" fill="none" stroke="#89657b" stroke-width="2"/><path d="M-32,-30H-16L-17,-12H-31Z" fill="#e2bb81" stroke="#a57e73" stroke-width="1.2"/><path d="M-29,-27v11" stroke="#f8dfa7" stroke-width="1.4"/></g>`,
+      courier:'<g class="pedestrian-parcel"><rect x="7" y="-35" width="21" height="16" rx="3" fill="#e9b97f" stroke="#9e766b" stroke-width="1.1"/><path d="M16,-35v16M20,-29h5" stroke="#fff2cb" stroke-width="2"/></g>',
+      'dog-walker':`<path d="M15,-29Q26,-14 39,-13" fill="none" stroke="#63516b" stroke-width="1.5"/>
+        <g transform="translate(39,0)">
+          <ellipse cx="9" cy="1" rx="19" ry="3" fill="#595273" opacity=".23"/>
+          <path class="pedestrian-dog-tail" d="M-5,-13Q-13,-13 -11,-22" fill="none" stroke="#ad785e" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M-1,-9v7m5,-7v7m11,-7v7m6,-7v7" stroke="#8a625b" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="8" cy="-11" rx="13" ry="7" fill="#e1ae79"/>
+          <g class="pedestrian-dog-head"><path d="M14,-15v-10l7,5 4,-4v9" fill="#ad785e"/><ellipse cx="22" cy="-14" rx="8" ry="6" fill="#ebbb89"/><circle cx="27" cy="-14" r="2" fill="#594556"/><circle cx="22" cy="-17" r="1.2" fill="#594556"/></g>
+        </g>`,
+      reader:`<path d="M-11,-27Q-3,-31 6,-25Q13,-31 24,-28L23,-18Q15,-19 6,-15Q0,-20 -11,-19Z" fill="#ffefcd" stroke="#9d776f" stroke-width="1.3"/><path class="pedestrian-page" d="M6,-25Q11,-33 20,-31L21,-21Q12,-22 6,-15Z" fill="#fff9eb" stroke="#ceb3a5" stroke-width="1"/>`,
+      photographer:`<g class="pedestrian-camera"><rect x="12" y="-40" width="18" height="12" rx="3" fill="#5c5a79"/><rect x="14" y="-43" width="7" height="5" rx="1.5" fill="#68668a"/><circle cx="24" cy="-34" r="4.5" fill="#aed4e2" stroke="#424966" stroke-width="1.5"/><path class="pedestrian-flash" d="M29,-43l4,-6 1,6 6,1-5,3 2,6-6,-4-4,2 1,-5-4,-3Z" fill="#fff4ad"/></g>`,
+      sweeper:`<g class="pedestrian-broom"><path d="M12,-39L34,-9" stroke="#936d5d" stroke-width="3" stroke-linecap="round"/><path d="M31,-12l8,1 9,10-16,1Z" fill="#d5aa6c" stroke="#a38468" stroke-width="1.2"/><path d="M37,-9l6,8m-9,-6 4,6" stroke="#fff1ba" stroke-width="1"/></g>`,
+    }[kind];
+    const legs = seated
+      ? '<path d="M-4,-16l14,4v11m-4,-16 15,3v13" stroke="#655d83" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8,-1h7m5,0h7" stroke="#4d465f" stroke-width="3.8" stroke-linecap="round"/>'
+      : [-6,7].map((x,i)=>`<g class="pedestrian-step pedestrian-step-${i}"><path d="M${x},-15V-2" stroke="#655d83" stroke-width="6" stroke-linecap="round"/><path d="M${x-1},-1h6" stroke="#4d465f" stroke-width="3.8" stroke-linecap="round"/></g>`).join('');
+    return `<ellipse cy="1" rx="16" ry="3.4" fill="#595273" opacity=".23"/>
+      ${legs}
+      <g transform="translate(0,${seated?5:0})">
+        <path d="M-13,-37Q-4,-45 7,-39Q14,-38 16,-17Q4,-11 -15,-16Z" fill="${coat}" stroke="#735d79" stroke-width="1.2"/>
+        <path d="M-9,-35Q-18,-31 -19,-27M8,-35Q11,-29 16,-29" fill="none" stroke="${coat}" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="-19" cy="-27" r="3" fill="${skin}"/><circle cx="16" cy="-29" r="3" fill="${skin}"/>
+        <path d="M-3,-36L-6,-25" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-10,-39Q0,-35 12,-41" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+        <circle cy="-51" r="11.5" fill="${skin}"/>
+        <circle cx="10.5" cy="-49" r="2.7" fill="${skin}"/>
+        ${headwear}
+        <path d="M2,-51h.5m5,0h.5M4,-46q2,2 4,0" fill="none" stroke="#5f4558" stroke-width="1.35" stroke-linecap="round"/>
+        ${prop}
+      </g>`;
+  }
+  function mountPedestrians(svg,placeInDepth,sayAt,reduce) {
+    const residents = new Map(PEDESTRIANS.map(config=>{
+      const {kind,from,to,pace,offset,label} = config;
+      const id = 'pedestrian-'+kind;
+      const layerNode = document.createElementNS(svg.namespaceURI,'g');
+      const node = document.createElementNS(svg.namespaceURI,'g');
+      layerNode.appendChild(node);
+      node.setAttribute('class','tap map-control city-pedestrian');
+      node.dataset.id = id;
+      node.setAttribute('aria-label',label);
+      node.setAttribute('role','button');
+      node.setAttribute('tabindex','0');
+      const reach = kind==='dog-walker' ? 77 : kind==='sweeper' ? 50 : 34;
+      node.innerHTML = `<rect x="-32" y="-72" width="${reach+32}" height="77" rx="12" fill="transparent"/>${pedestrianArt(config)}`;
+      const resident = { ...config,id,layerNode,node,u:from[0],time:offset||0,
+        walkTime:to===undefined?0:Math.abs(to-from[0])/pace,pause:0 };
+      pose(resident,0);
+      return [id,resident];
+    }));
+    function pose(resident,dt) {
+      const {node,from,to,walkTime} = resident, [start,v] = from;
+      let u = start, facing = 1, activity = 'busy';
+      if (walkTime && !reduce) {
+        const period = walkTime+2.35;
+        const time = resident.time%(2*period);
+        const reverse = time>=period, elapsed = time%period;
+        const portion = Math.min(1,elapsed/walkTime);
+        facing = reverse?-1:1;
+        u = lerp(start,to,reverse?1-portion:portion);
+        if (elapsed < walkTime && !resident.pause) activity = 'walking';
+        if (resident.pause) resident.pause = Math.max(0,resident.pause-dt);
+        else resident.time += dt;
+      }
+      if (node.dataset.activity!==activity) node.dataset.activity = activity;
+      if (resident.u===u && resident.facing===facing) return;
+      const [x,y] = P(u,v), k = PF(v)*.92;
+      node.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${(k*facing).toFixed(3)},${k.toFixed(3)})`);
+      resident.u = u;
+      resident.facing = facing;
+      placeInDepth(resident,x,y,v);
+    }
+    return {
+      tick(dt) { for (const resident of residents.values()) pose(resident,dt); },
+      greet(id) {
+        const resident = residents.get(id);
+        resident.pause = 1.8;
+        Scene.sound.click();
+        sayAt([resident.u,resident.from[1],18],resident.line);
+      },
+    };
   }
 
   function racePoint(turn, lane=0) {
@@ -2016,7 +2120,7 @@
       ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
       <g pointer-events="none"><rect x="-2210" y="-1000" width="7510" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/></g>
       <g class="city-snow" pointer-events="none"><rect x="-100" y="-760" width="1760" height="1700" fill="transparent"/>${flakes}</g>
-      <g class="race-traffic"></g><g class="airport-traffic"></g><g class="airport-sky"></g><g class="police-air"></g>
+      <g class="race-traffic"></g><g class="police-air"></g>
       <g class="fx" pointer-events="none"></g>
     </svg>`;
     const svg = el.querySelector('svg');
@@ -2252,7 +2356,8 @@
     let deliveryRequested = false;
     let night = false;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const airport = mountAirport(svg,sayAt,reduce);
+    const airport = mountAirport(svg,placeInDepth,sayAt,reduce);
+    const pedestrians = mountPedestrians(svg,placeInDepth,sayAt,reduce);
     const helicopter = mountPoliceHelicopter(svg,sayAt,reduce);
     const crane = mountCrane(svg,sayAt,sparkle,reduce);
     const race = mountRace(svg,sayAt,reduce);
@@ -2410,9 +2515,9 @@
       fuelHose = effectPath('fuel-hose-connected',
         `M${f(x+14*k)},${f(y-12*k)} C${f(x+34*k)},${f(y+13*k)} ${f(tx-11*k)},${f(ty+39*k)} ${f(tx)},${f(ty)}`);
     }
-    // Закрываем только часть здания перед машинкой. При проезде по улице
-    // сбоку крыша и фасад перекрывают силуэт по своим реальным граням.
-    function maskBehindBuildings(car,x,y,v) {
+    // Учитываем реальную глубину крыши и фасада, даже когда объект
+    // и передний край здания находятся в одной полосе отрисовки.
+    function maskBehindBuildings(actor,x,y,v) {
       const depth = Math.round(v/4)*4;
       let path = '';
       for (const building of buildingColumns.get(columnFor(x)) || []) {
@@ -2423,29 +2528,37 @@
         path += building.slices.get(slice);
       }
       if (!path) {
-        if (car.masked) car.layerNode.removeAttribute('mask');
-        car.masked = false;
+        if (actor.masked) actor.layerNode.removeAttribute('mask');
+        actor.masked = false;
         return;
       }
-      if (!car.occlusionMask) {
+      if (!actor.occlusionMask) {
         const mask = document.createElementNS(svg.namespaceURI,'mask');
-        mask.id = 'city-car-mask-'+car.id;
+        mask.id = 'city-depth-mask-'+actor.id;
         mask.setAttribute('maskUnits','userSpaceOnUse');
         mask.setAttribute('width','560');
         mask.setAttribute('height','370');
         mask.innerHTML = '<rect x="-2500" y="-1800" width="10000" height="6000" fill="#fff"/><path fill="#000"/>';
         defs.appendChild(mask);
-        car.occlusionMask = mask;
-        car.occlusionShape = mask.lastElementChild;
+        actor.occlusionMask = mask;
+        actor.occlusionShape = mask.lastElementChild;
       }
-      if (path !== car.occlusionPath) {
-        car.occlusionPath = path;
-        car.occlusionShape.setAttribute('d',path);
+      if (path !== actor.occlusionPath) {
+        actor.occlusionPath = path;
+        actor.occlusionShape.setAttribute('d',path);
       }
-      car.occlusionMask.setAttribute('x',f(x-280));
-      car.occlusionMask.setAttribute('y',f(y-280));
-      if (!car.masked) car.layerNode.setAttribute('mask',`url(#${car.occlusionMask.id})`);
-      car.masked = true;
+      actor.occlusionMask.setAttribute('x',f(x-280));
+      actor.occlusionMask.setAttribute('y',f(y-280));
+      if (!actor.masked) actor.layerNode.setAttribute('mask',`url(#${actor.occlusionMask.id})`);
+      actor.masked = true;
+    }
+    function placeInDepth(actor,x,y,v) {
+      const band = bucketOf(v);
+      if (band !== actor.band) {
+        roadLayers.get(band).appendChild(actor.layerNode);
+        actor.band = band;
+      }
+      maskBehindBuildings(actor,x,y,v);
     }
     function place(c) {
       if (c.beams !== night) { c.body.classList.toggle('beams',night); c.beams=night; }
@@ -2485,9 +2598,7 @@
         const rotation=`rotate(${f(c.stuntAngle || 0)} 0 -45)`;
         if (c.drawnRotation !== rotation) { c.art.setAttribute('transform',rotation); c.drawnRotation=rotation; }
       }
-      const band = bucketOf(v);
-      if (band !== c.band) { roadLayers.get(band).appendChild(c.layerNode); c.band = band; }
-      maskBehindBuildings(c,x,y,v);
+      placeInDepth(c,x,y,v);
     }
     cars.forEach(place);
     Scene.prepareTapMotion(svg);
@@ -2497,7 +2608,7 @@
     // Snow uses its entire travel envelope, so pausing an offscreen flake cannot
     // prevent it from ever falling into view.
     if (window.IntersectionObserver) {
-      const visuals=new Set([...svg.querySelectorAll('.mapcar, .rescue-site, .fuel-pump')]);
+      const visuals=new Set([...svg.querySelectorAll('.mapcar, .rescue-site, .fuel-pump, .city-pedestrian')]);
       for (const animation of svg.getAnimations?.({subtree:true}) || []) {
         const target=animation.effect?.target;
         if (!target || !('animationName' in animation)) continue;
@@ -2515,6 +2626,7 @@
       if (!running || document.hidden) { stop(); return; }
       const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
       airport.tick(dt);
+      pedestrians.tick(dt);
       helicopter.tick(dt);
       crane.tick(dt);
       race.tick(dt);
@@ -3089,6 +3201,7 @@
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
       if (id==='holiday-gift') { holiday.collect(); return; }
+      if (id.startsWith('pedestrian-')) { pedestrians.greet(id); return; }
       if (id==='airport' || id.startsWith('airport-plane-')) { airport.dispatch(id); return; }
       if (id==='race-track') { race.start(); return; }
       if (id==='accident') { callAccident(); return; }
