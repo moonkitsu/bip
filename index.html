@@ -55,6 +55,9 @@ button { font: inherit; color: inherit; }
 .airport-plane[data-view="side"] .plane-side, .airport-plane[data-view="front"] .plane-front,
 .airport-plane[data-view="back"] .plane-back { display: inline; }
 .airport-plane.plane-airborne .plane-gear { display: none; }
+.city-holiday [hidden] { display: none; }
+.holiday-gnome, .holiday-santa, .holiday-gift[aria-disabled="true"] { pointer-events: none; }
+.holiday-gift[tabindex] { cursor: pointer; }
 .city .flowing .fountain-water { opacity: 1; }
 @media (max-width: 600px) {
   #citybox .city-mapnav { top: auto; bottom: calc(env(safe-area-inset-bottom) + 88px); right: 10px; width: 160px; padding: 7px; }
@@ -633,9 +636,9 @@ button { font: inherit; color: inherit; }
 
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
-<script src="scene.js?v=48"></script>
-<script src="city.js?v=52"></script>
+<script src="scene.js?v=53"></script>
+<script src="city.js?v=53"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 </body>
 </html>

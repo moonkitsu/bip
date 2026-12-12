@@ -1833,5 +1833,5 @@
       sparkleAt: (x, y, n, c) => sparkle(x, y, n || 12, c), svg };
   }
 
-  window.Scene = { mount, face, sound, defs, CHARS, starPath, SKIES, prepareTapMotion, reactToTap };
+  window.Scene = { mount, face, sound, defs, CHARS, gift, starPath, SKIES, prepareTapMotion, reactToTap };
 })();

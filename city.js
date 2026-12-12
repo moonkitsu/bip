@@ -742,6 +742,193 @@
     return {dispatch,tick};
   }
 
+  // Пустые места у дорожек. Второе число у каждой площадки задаёт,
+  // с какой стороны от подарка поместится Дед Мороз.
+  const HOLIDAY_SPOTS = [
+    { point:[334,554], santa:-68 },
+    { point:[247,727], santa:-62 },
+    { point:[853,548], santa:69 },
+    { point:[-531,837], santa:-66 },
+    { point:[3510,417], santa:67 },
+    { point:[3100,982], santa:66 },
+  ];
+  function holidayGnome(coat,hat) {
+    return `<ellipse cy="1" rx="22" ry="5" fill="#554571" opacity=".22"/>
+      <path d="M-19,-7L-10,-11V0H-23Q-25,-4 -19,-7ZM8,-11L20,-7Q26,-3 22,0H8Z" fill="#634353"/>
+      <path d="M-22,-11Q-21,-34 0,-38Q22,-34 22,-11Q0,-4 -22,-11Z" fill="${coat}"/>
+      <path d="M-15,-31Q-23,-27 -26,-20M15,-31Q23,-28 27,-21" stroke="${coat}" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="-26" cy="-19" r="4.3" fill="#ffcbb2"/><circle cx="27" cy="-20" r="4.3" fill="#ffcbb2"/>
+      <path d="M-15,-46Q-21,-27 0,-24Q21,-27 15,-46Z" fill="#fff5ec"/>
+      <circle cy="-46" r="14" fill="#ffd6bb"/>
+      <path d="M-9,-47q3,-3 5,0m8,0q2,-3 5,0M-4,-35q4,4 8,0" fill="none" stroke="#644458" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cy="-40" r="5" fill="#f3a185"/>
+      <path d="M-18,-53Q-17,-82 14,-82Q4,-69 18,-53Z" fill="${hat}"/>
+      <path d="M-18,-54Q0,-59 18,-54" fill="none" stroke="#fff0d9" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="15" cy="-81" r="4.5" fill="#fff6dd"/>`;
+  }
+
+  function holidaySanta() {
+    return `<ellipse cy="1" rx="45" ry="8" fill="#51456b" opacity=".24"/>
+      <path d="M-28,-17h20V0h-26q-7,0 -6,-6q2,-6 12,-7ZM9,-17h20v7q14,-2 13,6q0,4 -8,4H9Z" fill="#49394b"/>
+      <path d="M-30,-26Q-49,-41 -47,-60Q-44,-70 -39,-67L-23,-44" fill="none" stroke="#cc5470" stroke-width="16" stroke-linecap="round"/>
+      <path d="M-41,-82Q-30,-100 0,-100Q34,-99 42,-75L46,-24Q0,-11 -46,-24Z" fill="url(#gSleigh)" stroke="#a95372" stroke-width="2.5"/>
+      <path d="M-40,-32Q0,-21 41,-32M0,-75V-32" fill="none" stroke="#fff6eb" stroke-width="9" stroke-linecap="round"/>
+      <path d="M-42,-43Q0,-34 42,-43" fill="none" stroke="#65435e" stroke-width="8"/>
+      <rect x="-7" y="-47" width="14" height="12" rx="2.5" fill="#eed089"/><rect x="-3.5" y="-44" width="7" height="6" rx="1" fill="#6b4c66"/>
+      <g transform="translate(36,-76)">
+        <g class="holiday-wave"><path d="M0,5Q19,2 26,-20L31,-33" fill="none" stroke="#dc6079" stroke-width="14" stroke-linecap="round"/>
+        <path d="M25,-27l12,5" stroke="#fff6eb" stroke-width="8" stroke-linecap="round"/>
+        <path d="M25,-35q-7,-3 -5,-8q2,-3 6,1l2,3q4,-14 10,-10q7,3 2,14q-4,9 -15,0Z" fill="#94c2b3" stroke="#568f82" stroke-width="2"/></g>
+      </g>
+      <circle cy="-97" r="24" fill="#ffd3b8"/>
+      <path d="M-22,-92Q-30,-74 -15,-63Q0,-48 15,-63Q30,-74 22,-92Q14,-80 0,-85Q-14,-80 -22,-92Z" fill="url(#gFrost)"/>
+      ${Scene.face('happy',0,-99,0,-75,.65)}
+      <path d="M0,-85Q-6,-90 -15,-84Q-8,-79 0,-84Q8,-79 15,-84Q6,-90 0,-85Z" fill="#fffaf4"/>
+      <circle cy="-90" r="4.6" fill="#f1a08f"/>
+      <path d="M-27,-109Q-24,-143 1,-145Q21,-145 32,-131Q21,-135 23,-109Z" fill="url(#gSleigh)" stroke="#af6584" stroke-width="1.6"/>
+      <rect x="-27" y="-117" width="52" height="13" rx="6" fill="#fff6eb"/>
+      <circle cx="33" cy="-133" r="7" fill="#fff6eb"/>`;
+  }
+
+  function mountHoliday(svg, layers, sparkle, reduce) {
+    const group = document.createElementNS(svg.namespaceURI,'g');
+    group.setAttribute('class','city-holiday');
+    group.innerHTML = `<g class="holiday-gnome" aria-hidden="true" hidden>${holidayGnome('#77ab99','#d46880')}</g>
+      <g class="holiday-gnome" aria-hidden="true" hidden>${holidayGnome('#977caf','#67a493')}</g>
+      <g class="holiday-gift map-control" data-id="holiday-gift" role="button" aria-label="Открыть рождественский подарок" aria-disabled="true" hidden>
+        <rect x="-33" y="-52" width="66" height="59" rx="12" fill="transparent"/>
+        ${Scene.gift(0,0,'#e8738f','#ffe5a0',.83).replace('class="tap gift" data-id="gift"','class="holiday-gift-art"')}
+      </g>
+      <g class="holiday-santa" role="img" aria-label="Дед Мороз машет рукой" hidden>${holidaySanta()}</g>`;
+    const [carrier, friend] = group.querySelectorAll('.holiday-gnome');
+    const gift = group.querySelector('.holiday-gift'), santa = group.querySelector('.holiday-santa');
+    const hand = santa.querySelector('.holiday-wave');
+    const clamp = value => Math.max(0,Math.min(1,value));
+    const smooth = value => value*value*(3-2*value);
+    let elapsed = 0, phase = 'waiting', available = false, cue = false;
+    let site = Math.floor(Math.random()*3);
+    group.dataset.phase = phase;
+    selectSite();
+
+    function selectSite() {
+      const {point} = HOLIDAY_SPOTS[site], [x,y] = P(...point), k = PF(point[1]);
+      group.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})`);
+      layers.get(bucketOf(point[1])).appendChild(group);
+    }
+    function nextPhase(next) {
+      phase = next;
+      elapsed = 0;
+      group.dataset.phase = next;
+    }
+    function enableGift(enable) {
+      if (available===enable) return;
+      available = enable;
+      if (enable) gift.setAttribute('tabindex','0');
+      else gift.removeAttribute('tabindex');
+      gift.setAttribute('aria-disabled',String(!enable));
+    }
+    function hideGnomes() {
+      carrier.setAttribute('hidden','');
+      friend.setAttribute('hidden','');
+    }
+    function gnomeAt(node,x,y,opacity,flipped) {
+      node.removeAttribute('hidden');
+      node.setAttribute('opacity',f(opacity));
+      node.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${flipped?-1:1},1)`);
+    }
+    function stars(x,y,count,color,radius) {
+      const {point} = HOLIDAY_SPOTS[site], [gx,gy] = P(...point), k = PF(point[1]);
+      sparkle(gx+x*k,gy+y*k,count,color,radius*k);
+    }
+    function showSanta(time) {
+      const {santa:offset} = HOLIDAY_SPOTS[site];
+      const appear = clamp(time/.38), vanish = 1-clamp((time-2.4)/.48);
+      const visibility = Math.min(appear,vanish);
+      const size = reduce ? 1 : .83+.17*smooth(appear)*vanish;
+      const waving = smooth(clamp((time-.18)/.21))*smooth(clamp((2.26-time)/.28));
+      santa.setAttribute('transform',`translate(${offset},2) scale(${size})`);
+      santa.setAttribute('opacity',reduce ? (time<2.8?'1':'0') : f(visibility));
+      hand.setAttribute('transform',`rotate(${reduce?12:f(waving*17*Math.sin(time*10))})`);
+    }
+    function collect() {
+      if (!available) return;
+      enableGift(false);
+      if (document.activeElement===gift) svg.focus({preventScroll:true});
+      gift.setAttribute('hidden','');
+      hideGnomes();
+      Scene.sound.gift();
+      stars(0,-23,14,'#ffe9a8',55);
+      santa.removeAttribute('hidden');
+      cue = false;
+      showSanta(.09);
+      nextPhase('celebrating');
+    }
+    function tick(dt) {
+      if (phase==='done' || dt<=0) return;
+      elapsed += dt;
+      if (phase==='waiting') {
+        if (elapsed>=2.6) nextPhase('placing');
+        return;
+      }
+      if (phase==='ready') {
+        if (elapsed>=40 && document.activeElement!==gift) nextPhase('retrieving');
+        return;
+      }
+      if (phase==='celebrating') {
+        showSanta(elapsed);
+        if (!cue && elapsed>=2.4) {
+          cue = true;
+          const {santa:offset} = HOLIDAY_SPOTS[site];
+          stars(offset,-75,18,'#fff0af',83);
+          stars(offset,-45,8,'#f8badf',54);
+        }
+        if (elapsed>=2.9) {
+          santa.setAttribute('hidden','');
+          nextPhase('done');
+        }
+        return;
+      }
+
+      const placing = phase==='placing', end = placing ? 2.3 : 1.65;
+      if (!placing && available && document.activeElement===gift) {
+        hideGnomes();
+        nextPhase('ready');
+        return;
+      }
+      const approach = smooth(clamp(elapsed/.76)), leave = smooth(clamp((elapsed-(placing?1.38:.96))/(end-(placing?1.38:.96))));
+      const position = reduce ? 1 : approach*(1-leave);
+      const left = -101+70*position, right = 95-51*position;
+      const opacity = reduce ? 1 : Math.min(clamp(elapsed/.3),clamp((end-elapsed)/.35));
+      const step = reduce ? 0 : (1-position)*3*Math.abs(Math.sin(elapsed*18));
+      gnomeAt(carrier,left,-step,opacity,false);
+      gnomeAt(friend,right,-step*.7,opacity,true);
+      if (placing && elapsed>=.29) {
+        const drop = smooth(clamp((elapsed-.82)/.32));
+        const sight = reduce && drop<1 ? 0 : 1;
+        gift.removeAttribute('hidden');
+        gift.setAttribute('opacity',sight);
+        gift.setAttribute('transform',`translate(${f(lerp(left+26,0,drop))},${f(lerp(-17,0,drop))})`);
+        if (drop===1) enableGift(true);
+      }
+      if (!placing && elapsed>=.75) {
+        enableGift(false);
+        const lift = smooth(clamp((elapsed-.75)/.22));
+        gift.setAttribute('transform',`translate(${f(lerp(0,left+26,lift))},${f(-17*lift)})`);
+        gift.setAttribute('opacity',reduce ? 0 : opacity);
+      }
+      if (elapsed<end) return;
+      hideGnomes();
+      if (placing) nextPhase('ready');
+      else {
+        gift.setAttribute('hidden','');
+        site = (site+1+Math.floor(Math.random()*(HOLIDAY_SPOTS.length-1)))%HOLIDAY_SPOTS.length;
+        selectSite();
+        nextPhase('waiting');
+      }
+    }
+    return {tick,collect};
+  }
+
   // Altstadt: тесный ряд оштукатуренных домов, разные готические и барочные фронтоны.
   // Деревянная резьба принадлежит ставням, дверям и балконам.
   function oldTownHouse(u0, width, v1, h, rh, wall, kind, n) {
@@ -1544,6 +1731,7 @@
     let night = false;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const airport = mountAirport(svg,sayAt,reduce);
+    const holiday = mountHoliday(svg,roadLayers,sparkle,reduce);
 
     function parkingOffset(car,p) {
       if (car.ring || car.home || car.traffic) return 0;
@@ -1762,6 +1950,7 @@
       if (!running || document.hidden) { stop(); return; }
       const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
       airport.tick(dt);
+      holiday.tick(dt);
       updateCrossing(dt);
       updateSnow(dt);
       if (deliveryRequested && !deliveryVan.job) startDelivery();
@@ -2242,12 +2431,20 @@
         caption.textContent = '';
       },1800);
     }
-    function sparkle(x, y, n = 8, color = '#fff6c8') {
+    function sparkle(x, y, n = 8, color = '#fff6c8', radius=70) {
       for (let i = 0; i < n; i++) {
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), a = i / n * Math.PI * 2, d = 40 + Math.random() * 30;
-        g.innerHTML = Scene.starPath(6 + Math.random() * 4, 2.5, color); fx.appendChild(g);
-        g.animate([{ transform: `translate(${f(x)}px,${f(y)}px) scale(.3)`, opacity: 1 }, { transform: `translate(${f(x + Math.cos(a) * d)}px,${f(y + Math.sin(a) * d)}px)`, opacity: 0 }], { duration: 800, easing: 'ease-out' });
-        setTimeout(() => g.remove(), 820);
+        const g = document.createElementNS(svg.namespaceURI,'g');
+        const a = i/n*Math.PI*2, d = radius*(.57+Math.random()*.43);
+        const tx = f(x+Math.cos(a)*d), ty = f(y+Math.sin(a)*d);
+        g.setAttribute('class','city-spark');
+        g.innerHTML = Scene.starPath(6+Math.random()*4,2.5,color);
+        fx.appendChild(g);
+        if (reduce || !g.animate) g.setAttribute('transform',`translate(${tx},${ty})`);
+        else g.animate([
+          { transform:`translate(${f(x)}px,${f(y)}px) scale(.3)`, opacity:1 },
+          { transform:`translate(${tx}px,${ty}px)`, opacity:0 }
+        ],{duration:800,easing:'ease-out'});
+        setTimeout(()=>g.remove(),820);
       }
     }
     function setNight(on) {
@@ -2265,6 +2462,7 @@
       const t = evt.target.closest('[data-id]');
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
+      if (id==='holiday-gift') { holiday.collect(); return; }
       if (id==='airport' || id.startsWith('airport-plane-')) { airport.dispatch(id); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
       if(districtCar){Scene.sound.object(districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
