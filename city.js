@@ -75,8 +75,14 @@
   }
   const HSTREETS = [300, 620, 940, 1260, 1580];
   const VSTREETS = [-1200, -760, -320, 120, 560, 1000, 1600, 2040, 2480, 2920];
-  const WORLD = { x: -1450, y: -220, w: 6600, h: 2200 };
+  const WORLD = { x: -2210, y: -220, w: 7360, h: 2760 };
   const HOSPITAL = [1820, 470], MARKET = [-550, 470], OLDTOWN = [-760, 205];
+  const RACE = {center:[-1470,1505], overview:[-1520,1550], bounds:[-1701,1175,-1253,1839], laps:2, grid:-65, samples:144};
+  const RACE_CARS = [
+    {name:'Алый',color:'#db6982',lane:-36},
+    {name:'Синий',color:'#7287d4',lane:0},
+    {name:'Мятный',color:'#52ac96',lane:36},
+  ];
   const FIRE_STATION = [815, 760], POLICE_STATION = [-985, 760], ARENA = [3320, 795];
   const AIRPORT = {
     center: [3336,125], runway: [2998,175,3680,250], apron: [2998,26,3643,170],
@@ -102,15 +108,16 @@
   const PLAZA = [560, 620];
   const CROSSING = { u: 375, v: 940, north: 882, south: 996 };
   const SNOWBANK = [1006, 530], PUMP = [1068, 820];
+  const westRoadEnd = v => v >= 1260 ? -1252 : -1700;
   function streets() {
     let s = '';
     const ROAD = '#aab9e8', ROADN = '#635f9f', SIDE = '#e5edff';
     const eastEnd = v => v === 620 || v === 940 ? 3720 : 3300;
-    for (const v of HSTREETS) s += quad(-1700, v - 52, eastEnd(v), v + 52, SIDE, '#8686c0');
+    for (const v of HSTREETS) s += quad(westRoadEnd(v), v - 52, eastEnd(v), v + 52, SIDE, '#8686c0');
     for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2300, SIDE, '#8686c0');
-    for (const v of HSTREETS) s += quad(-1700, v - 40, eastEnd(v), v + 40, ROAD, ROADN);
+    for (const v of HSTREETS) s += quad(westRoadEnd(v), v - 40, eastEnd(v), v + 40, ROAD, ROADN);
     for (const u of VSTREETS) s += quad(u - 40, -60, u + 40, 2300, ROAD, ROADN);
-    for (const v of HSTREETS) s += `<polyline points="${pts([P(-1700, v), P(eastEnd(v), v)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/>`;
+    for (const v of HSTREETS) s += `<polyline points="${pts([P(westRoadEnd(v), v), P(eastEnd(v), v)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/>`;
     for (const u of VSTREETS) s += `<polyline points="${pts([P(u, -60), P(u, 2300)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="20 22" opacity=".6"/>`;
     // зебры у перекрёстков
     for (const u of VSTREETS) for (const v of HSTREETS) {
@@ -742,6 +749,191 @@
     return {dispatch,tick};
   }
 
+  function racePoint(turn, lane=0) {
+    const a = .59+turn*2*Math.PI;
+    const u = RACE.center[0]+153*Math.cos(a)+7*Math.sin(2*a);
+    const v = RACE.center[1]+264*Math.sin(a);
+    const du = -153*Math.sin(a)+14*Math.cos(2*a), dv = 264*Math.cos(a);
+    const length = Math.hypot(du,dv);
+    return [u-dv*lane/length,v+du*lane/length];
+  }
+  function raceTrack() {
+    const edge = offset=>Array.from({length:RACE.samples},(_,i)=>P(...racePoint(i/RACE.samples,offset)));
+    const outline = offset=>`M${pts(edge(offset))}Z`;
+    const sampleMark = (a,b,near,far,color)=>`<polygon fill="${color}" points="${pts([
+      racePoint(a,near),racePoint(b,near),racePoint(b,far),racePoint(a,far)
+    ].map(p=>P(...p)))}"/>`;
+    let ground = quad(...RACE.bounds,'#e1e9fa','#7774a8');
+    ground += `<path ${paint('#a4a5c2','#57567a')} fill-rule="evenodd" d="${outline(-57)}${outline(57)}"
+      stroke="#e9e9fa" stroke-width="2.5"/>`;
+    ground += `<path ${paint('#dce6e1','#656b91')} d="${outline(60)}"/>`;
+    for (const lane of [-17,17]) {
+      ground += `<path d="${outline(lane)}" fill="none" stroke="#f7f1ed" stroke-opacity=".67" stroke-width="1.7" stroke-dasharray="11 11"/>`;
+    }
+    for (let i=0;i<80;i++) {
+      const color = i%2 ? '#f5e8e4' : '#dc838a';
+      ground += sampleMark(i/80,(i+1)/80,-57,-51,color);
+      ground += sampleMark(i/80,(i+1)/80,51,57,color);
+    }
+
+    // Клетки лежат на дорожном полотне по обе стороны линии финиша.
+    for (let i=0;i<10;i++) for (let row=0;row<2;row++) {
+      const near = -50+i*10;
+      ground += sampleMark(-.006+row*.007,.001+row*.007,near,near+10,
+        (i+row)%2?'#55536f':'#fff7ef');
+    }
+
+    // Трибуна внутри кольца.
+    ground += quad(-1535,1397,-1396,1517,'#c7c6de','#73739c');
+    for (const v of [1404,1441,1478]) {
+      ground += quad(-1531,v,-1400,v+9,'#f3e4da','#af95b4');
+      const colors = ['#da829a','#6998bf','#e3b571','#84b8a4'];
+      for (let i=0;i<7;i++) {
+        const [x,y] = P(-1519+i*18,v+13,7);
+        ground += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(4.4*PF(v))}" fill="${colors[(i+v)%colors.length]}"/>`;
+      }
+    }
+    ground += placeSign(-1463,1400,'Гоночная трасса','#69567f',9);
+    const [x,y] = P(...racePoint(0,82));
+    ground += `<g transform="translate(${f(x)},${f(y)})" pointer-events="none">
+      <path d="M-21,0V-29M21,0V-29" stroke="#777b9c" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-24" y="-38" width="48" height="19" rx="6" fill="#4a476a"/>
+      ${[-14,0,14].map(dx=>`<circle class="race-light" cx="${dx}" cy="-28.5" r="4.3" fill="#817c9c"/>`).join('')}
+    </g>`;
+    return `<g class="tap map-control race-track" data-id="race-track" role="button" tabindex="0"
+      aria-label="Гоночная трасса — запустить гонку">${ground}</g>`;
+  }
+
+  function raceCarArt(color) {
+    return `<ellipse cx="1" cy="3" rx="44" ry="20" fill="#4c426d" opacity=".27"/>
+      <path d="M-28,-17V17M27,-17V17" stroke="#69687e" stroke-width="5"/>
+      ${[-30,27].flatMap(x=>[-16,16].map(y=>`<g transform="translate(${x},${y})">
+        <rect x="-7" y="-4.8" width="14" height="9.6" rx="2.5" fill="#383747"/>
+        <path d="M-5,-2H5M-5,1.2H5" stroke="#646077" stroke-width="1.2"/>
+      </g>`)).join('')}
+      <path d="M-33,-10H-15L1,-15L19,-6L36,-3V3L19,6L1,15L-15,10H-33Z"
+        fill="${color}" stroke="#fff0e8" stroke-width="1.8"/>
+      <path d="M-14,-9Q-1,-12 8,-7L11,0L8,7Q-1,12 -14,9Z" fill="#4e4e6a"/>
+      <ellipse cx="-2" cy="0" rx="5.9" ry="5.1" fill="#ffe4a8"/>
+      <path d="M2,-3Q6,0 2,3" stroke="#89a1bc" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M10,0H35" stroke="#fff5ec" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="-37" y="-15" width="8" height="30" rx="2" fill="${color}" stroke="#faeae4" stroke-width="1.5"/>
+      <rect x="34" y="-15" width="7" height="30" rx="2" fill="${color}" stroke="#faeae4" stroke-width="1.5"/>
+      <path class="race-winner-mark" d="M-48,0Q-48,-27 0,-25Q48,-25 48,0Q48,25 0,25Q-48,25 -48,0Z"
+        stroke="#f8d889" stroke-width="3" fill="none"/>`;
+  }
+
+  function mountRace(svg, announce, reduce) {
+    const track = svg.querySelector('.race-track');
+    const lights = [...track.querySelectorAll('.race-light')], layer = svg.querySelector('.race-traffic');
+    const limit = RACE_PATH.length*RACE.laps;
+    let phase = 'ready', elapsed = 0, reducedFrame = 0, signal = '', places = 0;
+    const racers = RACE_CARS.map(({name,color,lane})=>{
+      const node = document.createElementNS(svg.namespaceURI,'g');
+      node.setAttribute('class','race-car');
+      node.setAttribute('role','img');
+      node.setAttribute('aria-label',name+' болид');
+      node.dataset.id = 'race-track';
+      node.innerHTML = raceCarArt(color);
+      layer.appendChild(node);
+      const car = {node,name,lane,d:RACE.grid,rank:0};
+      placeRacer(car);
+      return car;
+    });
+    function placeRacer(car) {
+      const {u,v,du,dv} = posAt(RACE_PATH,car.d);
+      const laneU = u-dv*car.lane, laneV = v+du*car.lane;
+      const [x,y] = P(laneU,laneV), [px,py] = P(laneU+du*12,laneV+dv*12);
+      const [sx,sy] = P(laneU-dv*12,laneV+du*12);
+      const heading = Math.atan2(py-y,px-x);
+      const along = Math.hypot(px-x,py-y)/12;
+      const across = Math.abs((sy-y)*Math.cos(heading)-(sx-x)*Math.sin(heading))/12;
+      car.node.setAttribute('transform',`translate(${f(x)},${f(y)}) rotate(${f(heading*180/Math.PI)}) scale(${f(along*.74)},${f(across*.61)})`);
+    }
+    function setPhase(next) {
+      phase = next;
+      elapsed = 0;
+      track.dataset.state = next;
+    }
+    function setLights(red,green=false) {
+      const next = green?'green':String(red);
+      if (next===signal) return;
+      signal = next;
+      lights.forEach((light,i)=>light.setAttribute('fill',green?'#9ae6b2':i<red?'#ff8b95':'#817c9c'));
+    }
+    function start() {
+      if (phase==='countdown' || phase==='racing') return;
+      places = 0;
+      reducedFrame = 0;
+      const pace = [[1.19,.87],[1,1.09],[.89,1.22]];
+      for (const car of racers) {
+        const [early,late] = pace.splice(Math.floor(Math.random()*pace.length),1)[0];
+        Object.assign(car,{d:RACE.grid,rank:0,early,late,beat:Math.random()*2*Math.PI});
+        delete car.node.dataset.rank;
+        car.node.setAttribute('aria-label',car.name+' болид');
+        placeRacer(car);
+      }
+      setPhase('countdown');
+      setLights(1);
+      Scene.sound.click();
+      announce(RACE.center,'На старт!');
+    }
+    function tick(dt) {
+      if (dt<=0 || phase==='ready' || phase==='finished') return;
+      elapsed += dt;
+      if (phase==='countdown') {
+        setLights(Math.min(3,1+Math.floor(elapsed/.63)));
+        if (elapsed>=2.1) {
+          setPhase('racing');
+          setLights(3,true);
+          Scene.sound.ping();
+          announce(RACE.center,'Старт!');
+        }
+        return;
+      }
+
+      if (elapsed>=1.5) setLights(0);
+      const finish = [];
+      let atRest = true;
+      reducedFrame += dt;
+      const render = !reduce || reducedFrame>=1.05;
+      if (render) reducedFrame = 0;
+      for (const car of racers) {
+        if (car.rank) {
+          const left = limit+81-car.d;
+          if (left>.001) {
+            car.d = Math.min(limit+81, car.d+dt*Math.max(33,left*1.6));
+            atRest = false;
+          }
+        } else {
+          const before = car.d, progress = Math.max(0,before/limit);
+          const pace = lerp(car.early,car.late,progress)+.025*Math.sin(elapsed*.92+car.beat);
+          const ramp = Math.min(1,.3+elapsed/1.2);
+          car.d += 169*pace*ramp*dt;
+          if (car.d>=limit) finish.push({car,fraction:(limit-before)/(car.d-before)});
+          atRest = false;
+        }
+        if (render) placeRacer(car);
+      }
+      finish.sort((a,b)=>a.fraction-b.fraction);
+      for (const {car} of finish) {
+        car.rank = ++places;
+        car.node.dataset.rank = String(car.rank);
+        car.node.setAttribute('aria-label',car.name+' болид — место '+car.rank);
+        if (car.rank===1) {
+          Scene.sound.found();
+          announce(RACE.center,'Победил '+car.name.toLowerCase()+' болид!');
+        }
+      }
+      if (atRest) {
+        racers.forEach(placeRacer);
+        setPhase('finished');
+      }
+    }
+    setPhase('ready');
+    return {start,tick};
+  }
+
   // Пустые места у дорожек. Второе число у каждой площадки задаёт,
   // с какой стороны от подарка поместится Дед Мороз.
   const HOLIDAY_SPOTS = [
@@ -1050,6 +1242,7 @@
     add(824,parking(668,824,3,true));
     add(678,monsterArena());
     airportBuildings();
+    add(RACE.bounds[1],raceTrack());
     for (const call of FIRE_CALLS) add(call.point[1],rescueSite(call));
     for (const u of [-1200,-760,-320,1600,2040,2480,2920]) for (const v of [300,940,1260,1580]) add(v-60,tlight(u+56,v-56,u+','+v));
   }
@@ -1130,7 +1323,7 @@
     extraDistricts();
     oldTown();
     // фонари вдоль улиц
-    for (const v of HSTREETS) for (let u = -1300; u < 3100; u += 220) if (!VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170 && !(v === 620 && ((u > 1700 && u < 1940) || (u > -720 && u < -380)))) add(v - 56, lamp(u, v - 56));
+    for (const v of HSTREETS) for (let u = v>=1260?-1080:-1300; u < 3100; u += 220) if (!VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170 && !(v === 620 && ((u > 1700 && u < 1940) || (u > -720 && u < -380)))) add(v - 56, lamp(u, v - 56));
     // светофоры
     const lights = [[120, 300], [1000, 300], [120, 940], [560, 940], [1000, 940], [120, 620], [1000, 620]];
     for (const [u, v] of lights) add(v - 60, tlight(u + 56, v - 56, u + ',' + v));
@@ -1219,6 +1412,7 @@
     return { segments, length, loop };
   }
   const road = makePath(MAIN,true,true), circleRoad = makePath(CIRCLE,true);
+  const RACE_PATH = makePath(Array.from({length:RACE.samples},(_,i)=>racePoint(i/RACE.samples)),true);
   const districtRoads = Object.fromEntries(Object.entries(DISTRICT_ROUTES).map(([id,points])=>[id,makePath(points,true,true)]));
   const wrapDistance = (d, length) => ((d % length) + length) % length;
   function posAt(path, distance) {
@@ -1482,8 +1676,8 @@
 
     el.innerHTML = `<svg class="city" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">
       ${Scene.defs(Scene.SKIES.blue)}${sky}<defs>${StoryArt.cityDefs()}</defs>
-      <rect x="-1700" y="-1400" width="7000" height="1600" fill="url(#cityDay)"/>
-      <rect class="nightsky" x="-1700" y="-1400" width="7000" height="1600" fill="url(#cityNight)"/>
+      <rect x="-2210" y="-1400" width="7510" height="1600" fill="url(#cityDay)"/>
+      <rect class="nightsky" x="-2210" y="-1400" width="7510" height="1600" fill="url(#cityNight)"/>
       <g class="city-day-art" transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.citySky('blue')}</g>
       <g class="city-night-art" transform="translate(0 -254) scale(1.57 1.45)">${StoryArt.citySky('night')}</g>
       <g class="stars">${stars}</g>
@@ -1504,15 +1698,15 @@
           <path d="M-28 20Q-15 33 4 28Q18 23 29 11C13 39-19 40-28 20Z" fill="#d9a66a" opacity=".48"/>
         </g>
       </g>
-      <rect x="-1700" y="140" width="7000" height="3200" fill="url(#cityGround)" class="groundrect"/>
-      <rect x="-1700" y="140" width="7000" height="3200" fill="${NIGHT}" class="groundnight"/>
+      <rect x="-2210" y="140" width="7510" height="3200" fill="url(#cityGround)" class="groundrect"/>
+      <rect x="-2210" y="140" width="7510" height="3200" fill="${NIGHT}" class="groundnight"/>
       ${streets()}
       ${lawns()}
       ${plaza()}
       ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
-      <g pointer-events="none"><rect x="-1700" y="-1000" width="7000" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/></g>
+      <g pointer-events="none"><rect x="-2210" y="-1000" width="7510" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/></g>
       <g class="city-snow" pointer-events="none"><rect x="-100" y="-760" width="1760" height="1700" fill="transparent"/>${flakes}</g>
-      <g class="airport-traffic"></g><g class="airport-sky"></g>
+      <g class="race-traffic"></g><g class="airport-traffic"></g><g class="airport-sky"></g>
       <g class="fx" pointer-events="none"></g>
     </svg>`;
     const svg = el.querySelector('svg');
@@ -1540,7 +1734,7 @@
       const [x,y]=mapPoint([u0,v0]);
       return `<rect x="${f(x)}" y="${f(y)}" width="${f((u1-u0)*MAP.scale)}" height="${f((v1-v0)*MAP.scale)}" fill="${color}" ${extra}/>`;
     };
-    const miniRoads = HSTREETS.map(v => `M${pts([mapPoint([MAP.u0,v])])}H${mapPoint([MAP.u1,v])[0]}`).join(' ')
+    const miniRoads = HSTREETS.map(v => `M${pts([mapPoint([westRoadEnd(v),v])])}H${mapPoint([MAP.u1,v])[0]}`).join(' ')
       + ' ' + VSTREETS.map(u => `M${pts([mapPoint([u,MAP.v0])])}V${mapPoint([u,MAP.v1])[1]}`).join(' ');
     const parks = [[190,680,480,888],[-708,680,-372,888],[2092,680,2428,888],[1652,1000,1988,1208]];
     const parkArt = parks.map(([u0,v0,u1,v1])=>mapRect(u0,v0,u1,v1,'#b4d6b1','rx="3"')
@@ -1551,6 +1745,8 @@
         <path d="M${f(x+w/2)},${f(y+1)}V${f(y+h-1)}" fill="none" stroke="#77647c" stroke-opacity=".3" stroke-width=".5"/></g>`;
     }).join('');
     const miniPlaces = [
+      { id:'race', point:RACE.overview, fitWidth:1130, name:'Гоночная трасса', color:'#825871',
+        art:'<path d="M-7 11V-10" stroke="#78516d" stroke-width="2" stroke-linecap="round"/><path d="M-6-10H9V2H-6Z" fill="#fffaf0" stroke="#78516d" stroke-width="1.3"/><path d="M-6-10h5v4h-5m5 0h5v4h-5M4-10h5v4H4m0 4h5v4H4M-6-2h5v4h-5" fill="#78516d"/>' },
       { id:'airport', point:AIRPORT.center, fitWidth:875, name:'Аэропорт', color:'#52698b', art:'<path d="M0-10c2 0 2 2 2 4v3l8 5v3L2 3v4l3 2v2l-5-1-5 1V9l3-2V3l-8 2V2l8-5v-3c0-2 0-4 2-4Z" fill="#708eb1"/>' },
       { id:'tree', point:PLAZA, name:'Ёлка', color:'#467f68', art:'<path d="M0-9 7 0H4L9 6H2V10H-2V6H-9L-4 0H-7Z" fill="#5b9c72"/><circle cy="-9" r="2" fill="#efbe62"/>' },
       { id:'hospital', point:HOSPITAL, name:'Больница', color:'#34838b', art:'<rect x="-8" y="-7" width="16" height="15" rx="2" fill="#e6eeed"/><path d="M-2-5H2V-1H6V3H2V7H-2V3H-6V-1H-2Z" fill="#34838b"/>' },
@@ -1576,6 +1772,8 @@
       ${mapRect(-1130,824,-844,890,'#c7ccd6','rx="2"')}${mapRect(668,824,954,890,'#c7ccd6','rx="2"')}${mapRect(2985,678,3635,894,'#cdbb9e','rx="3"')}
       ${mapRect(-1570,515,-1284,581,'#c7ccd6','rx="2"')}
       ${mapRect(...AIRPORT.apron,'#ccd7e0','rx="1"')}${mapRect(...AIRPORT.runway,'#928fac','rx="1"')}
+      <polygon points="${pts(Array.from({length:36},(_,i)=>mapPoint(racePoint(i/36))))}" fill="#dbe6db"
+        stroke="#8c7c9a" stroke-width="3" pointer-events="none"/>
       ${roofs}
       <polygon class="city-miniview" fill="#674e8230" stroke="#5d3b7c" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
       ${placeArt}
@@ -1731,6 +1929,7 @@
     let night = false;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const airport = mountAirport(svg,sayAt,reduce);
+    const race = mountRace(svg,sayAt,reduce);
     const holiday = mountHoliday(svg,roadLayers,sparkle,reduce);
 
     function parkingOffset(car,p) {
@@ -1950,6 +2149,7 @@
       if (!running || document.hidden) { stop(); return; }
       const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
       airport.tick(dt);
+      race.tick(dt);
       holiday.tick(dt);
       updateCrossing(dt);
       updateSnow(dt);
@@ -2464,6 +2664,7 @@
       const id = t.dataset.id, p = toSvg(evt);
       if (id==='holiday-gift') { holiday.collect(); return; }
       if (id==='airport' || id.startsWith('airport-plane-')) { airport.dispatch(id); return; }
+      if (id==='race-track') { race.start(); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
       if(districtCar){Scene.sound.object(districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }

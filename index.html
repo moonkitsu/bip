@@ -55,6 +55,9 @@ button { font: inherit; color: inherit; }
 .airport-plane[data-view="side"] .plane-side, .airport-plane[data-view="front"] .plane-front,
 .airport-plane[data-view="back"] .plane-back { display: inline; }
 .airport-plane.plane-airborne .plane-gear { display: none; }
+.race-track, .race-car { cursor: pointer; }
+.race-winner-mark { display: none; }
+.race-car[data-rank="1"] .race-winner-mark { display: inline; }
 .city-holiday [hidden] { display: none; }
 .holiday-gnome, .holiday-santa, .holiday-gift[aria-disabled="true"] { pointer-events: none; }
 .holiday-gift[tabindex] { cursor: pointer; }
@@ -637,8 +640,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=53"></script>
-<script src="city.js?v=53"></script>
+<script src="city.js?v=54"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=53"></script>
+<script src="app.js?v=54"></script>
 </body>
 </html>
