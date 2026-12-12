@@ -82,6 +82,9 @@ button { font: inherit; color: inherit; }
 .city .rescue-site[data-state="working"] .rescue-ladder,
 .city .rescue-site[data-state="done"] .mission-done { opacity: 1; }
 .city .rescue-site[data-state="idle"] .cat-position { opacity: 0; }
+.city .accident-check, .city .accident-site[data-state="cleared"] .accident-alert,
+.city .accident-site[data-state="cleared"] .accident-wrecks { display: none; }
+.city .accident-site[data-state="cleared"] .accident-check { display: inline; }
 @media (prefers-reduced-motion: no-preference) {
   #city:not(.hidden) .responding .service-beacon { animation: ambulance-flash .5s steps(2) infinite; }
   #city:not(.hidden) .rescue-water-flow { animation: rescue-water .45s linear infinite; }
@@ -640,8 +643,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=53"></script>
-<script src="city.js?v=55"></script>
+<script src="city.js?v=56"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=55"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>

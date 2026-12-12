@@ -84,6 +84,9 @@
     {name:'Мятный',color:'#52ac96',lane:36},
   ];
   const FIRE_STATION = [815, 760], POLICE_STATION = [-985, 760], ARENA = [3320, 795];
+  const POLICE_ROOF = { left:-1148, back:682, right:-832, front:804, height:104 };
+  const HELIPAD = [-911,743,POLICE_ROOF.height];
+  const ACCIDENT = { point:[1430,427], policeBay:[1330,510], ambulanceBay:[1510,510] };
   const AIRPORT = {
     center: [3336,125], runway: [2998,175,3680,250], apron: [2998,26,3643,170],
     west: 3038, east: 3634, strip: 213, taxi: 140, stand: 70,
@@ -503,13 +506,16 @@
       <g class="recovery-body">${Scene.CHARS.fara({x:0,y:0,face:repaired?'happy':'sad',hideNumber:true}).replaceAll('data-id="fara"','')}</g>${cue}</g>`;
   }
   function serviceStation(kind) {
-    const fire = kind === 'fire', u0 = fire ? 672 : -1148, u1 = u0 + (fire ? 276 : 316);
+    const fire = kind === 'fire';
+    const {left:u0,back,right:u1,front,height} = fire
+      ? { left:672, back:682, right:948, front:804, height:104 } : POLICE_ROOF;
     const id = fire ? 'firestation' : 'police-station';
     const label = fire ? 'Пожарная часть' : 'Полиция';
     const color = fire ? '#b95162' : '#446caa';
-    let s = box(u0, 682, u1, 804, 104, fire ? '#f5b2b4' : '#bcd6ed', fire ? '#cf6b7b' : '#587db3', { flat: true, id: kind+'-building' });
+    let s = box(u0, back, u1, front, height, fire ? '#f5b2b4' : '#bcd6ed', fire ? '#cf6b7b' : '#587db3', { flat: true, id: kind+'-building' });
+    if (!fire) s += policeHelipad();
     // Doors and signs use the same projected facade as the building.
-    const [x,y] = P(u0,804), k = PF(804);
+    const [x,y] = P(u0,front), k = PF(front);
     let doors = '';
     const bayStep = fire ? 84 : 96, bayWidth = fire ? 72 : 84;
     for (let i=0;i<3;i++) doors += `<rect x="${12+i*bayStep}" y="-59" width="${bayWidth}" height="59" rx="6" fill="#49466b"/>
@@ -521,9 +527,110 @@
       : '<path d="M0,-17L16,-10V3Q15,14 0,21Q-15,14 -16,3V-10Z" fill="#557cb1"/><path d="M0,-7L3,0 10,1 5,6 6,13 0,10 -6,13 -5,6 -10,1 -3,0Z" fill="#ffe2a0"/>';
     s += `<g pointer-events="none" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">${doors}
       <g transform="translate(${(u1-u0)/2},-123)"><rect x="-24" y="-23" width="48" height="48" rx="12" fill="#fff3d9"/>${badge}</g></g>`;
-    s += placeSign((u0+u1)/2,804,label,color,88);
+    s += placeSign((u0+u1)/2,front,label,color,88);
     s = `<g class="tap map-control service-station" data-id="${id}" role="button" tabindex="0" aria-label="${label} — отправить машину">${s.replaceAll('class="tap house"', 'class="house"').replaceAll(` data-id="${kind}-building"`, '')}</g>`;
     return s;
+  }
+  function policeHelipad() {
+    const [u,v,z] = HELIPAD;
+    const marking = path => pts(path.map(([du,dv])=>P(u+du,v+dv,z+1)));
+    return `<g class="police-helipad" pointer-events="none">
+      ${circle(u,v,55,'#54688e','#f9e3ad',z+1)}
+      <path d="M${marking([[-14,-24],[-14,24]])} M${marking([[14,-24],[14,24]])} M${marking([[-14,0],[14,0]])}"
+        fill="none" stroke="#fff1cd" stroke-width="3.2" stroke-linecap="round"/>
+      ${[-47,47].flatMap(du=>[-25,25].map(dv=>circle(u+du,v+dv,3,'#ffdea2','#a78966',z+2))).join('')}
+    </g>`;
+  }
+  function mountPoliceHelicopter(svg, sayAt, reduce) {
+    const layer = svg.querySelector('.police-air');
+    const [homeU,homeV,roofZ] = HELIPAD;
+    const [x,y] = P(...HELIPAD), k = PF(homeV);
+    layer.innerHTML = `<ellipse class="helicopter-shadow" cx="${f(x)}" cy="${f(y)}" rx="${f(34*k)}" ry="${f(6*k)}" fill="#333858" opacity=".24" pointer-events="none"/>
+      <g class="tap map-control" data-id="police-helicopter" data-state="parked" role="button" tabindex="0" aria-label="Полицейский вертолёт — взлететь">
+        <rect x="-78" y="-62" width="147" height="70" rx="14" fill="transparent"/>
+        <g stroke="#4c5378" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M-25,-17l-4,14m33,-14 5,14M-39,-8q0,7 6,7h49" fill="none" stroke="#93a2c2" stroke-width="3.5"/>
+          <path d="M-30,-35l-32,-9-5,-13-8,1 3,21 39,12" fill="#7295c8" stroke-width="2"/>
+          <path d="M-8,-43v-9" stroke-width="3"/>
+          <path d="M-32,-39q7,-12 27,-12 20,0 30,16 7,7 4,14-6,9-32,9h-18q-15,-2-15,-14v-5q0,-5 4,-8Z" fill="#6c94cf" stroke-width="2"/>
+          <path d="M0,-45q16,1 22,16H0ZM-19,-43q5,-3 14,-2v16h-19v-8Z" fill="#dbeafa" stroke-width="1.5"/>
+          <path d="M-30,-24h55" stroke="#f4e3bf" stroke-width="2.4"/>
+          <path d="M18,-25h5" stroke="#fff0b0" stroke-width="3"/>
+          <g class="helicopter-rotor" transform="translate(-8,-53)">
+            <path d="M-56,0H56M-20,-6L20,6" stroke-width="2.7"/>
+            <circle r="3.5" fill="#f3d9a8" stroke-width="1.5"/>
+          </g>
+          <g class="helicopter-tail-rotor" transform="translate(-70,-43)">
+            <path d="M-6,-6L6,6M-6,6L6,-6" stroke-width="1.8"/>
+            <circle r="2" fill="#ffdfa7"/>
+          </g>
+        </g>
+      </g>`;
+    const craft = layer.querySelector('[data-id="police-helicopter"]');
+    const rotor = craft.querySelector('.helicopter-rotor'), tailRotor = craft.querySelector('.helicopter-tail-rotor');
+    const shadow = layer.querySelector('.helicopter-shadow');
+    let flight = null;
+    function place(u,v,lift) {
+      const [x,y] = P(u,v,roofZ+lift);
+      craft.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${PF(v).toFixed(3)})`);
+    }
+    place(homeU,homeV,0);
+    function launch() {
+      if (flight !== null) return;
+      Scene.sound.click();
+      craft.dataset.state = 'airborne';
+      flight = 0;
+      sayAt(HELIPAD,'Вертолёт взлетает!');
+    }
+    function tick(dt) {
+      if (flight === null) return;
+      flight += dt;
+      if (flight >= (reduce ? .8 : 7)) {
+        flight = null;
+        craft.dataset.state = 'parked';
+        place(homeU,homeV,0);
+        shadow.setAttribute('opacity','.24');
+        rotor.setAttribute('transform','translate(-8,-53)');
+        tailRotor.setAttribute('transform','translate(-70,-43)');
+        sayAt(HELIPAD,'Вертолёт на площадке!');
+        return;
+      }
+      if (reduce) return;
+      const lift = 171*Math.sin(Math.PI * flight/7)**2;
+      const orbit = Math.max(0,Math.min(1,(flight-1.6)/3.8))*2*Math.PI;
+      place(homeU+135*Math.sin(orbit),homeV-52*(1-Math.cos(orbit)),lift);
+      const turn = flight*920;
+      rotor.setAttribute('transform',`translate(-8,-53) scale(${f(Math.cos(turn*Math.PI/180))},1)`);
+      tailRotor.setAttribute('transform',`translate(-70,-43) rotate(${f(turn)})`);
+      shadow.setAttribute('opacity',f(Math.max(0,.24-lift/320)));
+    }
+    return { launch, tick };
+  }
+  function accidentSite() {
+    const apron = quad(1298,421,1540,566,'#c7cfe5','#858aae')
+      + [ACCIDENT.policeBay,ACCIDENT.ambulanceBay].map(([u])=>quad(u-29,551,u+29,582,'#c7cfe5','#858aae')).join('');
+    const car = (id,u,v,flip) => {
+      const [x,y] = P(u,v), k = .24*PF(v);
+      const art = Scene.CHARS[id]({x:0,y:0,face:'sad',hideNumber:true}).replaceAll(`data-id="${id}"`,'');
+      return `<g transform="translate(${f(x)},${f(y)}) scale(${flip?-k:k},${k})">${art}</g>`;
+    };
+    const cones = [[1382,520],[1469,523],[1425,544]].map(([u,v])=>{
+      const [x,y] = P(u,v);
+      return `<g transform="translate(${f(x)},${f(y)})"><ellipse rx="9" ry="3" fill="#736782" opacity=".4"/>
+        <path d="M-6,0l4,-14h4l4,14Z" fill="#e99463" stroke="#966e70" stroke-width="1.2"/><path d="M-4,-6h8" stroke="#fff1d3" stroke-width="2.6"/></g>`;
+    }).join('');
+    const [x,y] = P(...ACCIDENT.point);
+    add(420,apron);
+    add(ACCIDENT.point[1],`<g class="tap map-control accident-site" data-id="accident" data-state="ready" role="button" tabindex="0" aria-label="Авария — вызвать полицию и скорую">
+      <g class="accident-wrecks">${car('fara',1457,485,true)}${car('bip',1391,492,false)}${cones}</g>
+      <g class="accident-sign" transform="translate(${f(x)},${f(y)})">
+        <path d="M0,0V-18" stroke="#786489" stroke-width="3"/>
+        <rect x="-60" y="-45" width="120" height="35" rx="12" fill="#fff3db" stroke="#ad807d" stroke-width="1.5"/>
+        <path class="accident-alert" d="M-43,-37l11,18h-22Z" fill="#f3bf80" stroke="#a8757e" stroke-width="1.2" stroke-linejoin="round"/>
+        <path class="accident-alert" d="M-43,-31v4m0,3v.2" stroke="#845969" stroke-width="2" stroke-linecap="round"/>
+        <path class="accident-check" d="M-53,-28l5,5 9,-10" fill="none" stroke="#5d947f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="11" y="-23" text-anchor="middle" font-size="12" font-weight="800" fill="#744f6e">Авария</text>
+      </g></g>`);
   }
   function rescueSite(call) {
     const [u,v] = call.point, [x,y] = P(u,v), k = PF(v);
@@ -1238,6 +1345,7 @@
     add(360,towWorkshop()); add(515,parking(-1570,515,3,true));
     add(568,quad(-1570,568,-1284,620,'#becce3','#5b659b'));
     add(BROKEN_CAR[1],recoveryCar()); add(REPAIR_BAY[1],recoveryCar(true));
+    accidentSite();
     add(680,serviceStation('police')); add(824,parking(-1130,824,3,true));
     add(824,parking(668,824,3,true));
     add(678,monsterArena());
@@ -1323,7 +1431,11 @@
     extraDistricts();
     oldTown();
     // фонари вдоль улиц
-    for (const v of HSTREETS) for (let u = v>=1260?-1080:-1300; u < 3100; u += 220) if (!VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170 && !(v === 620 && ((u > 1700 && u < 1940) || (u > -720 && u < -380)))) add(v - 56, lamp(u, v - 56));
+    for (const v of HSTREETS) for (let u = v>=1260?-1080:-1300; u < 3100; u += 220) {
+      const coversDriveway = v === 620 && ((u > 1700 && u < 1940) || (u > -720 && u < -380)
+        || [ACCIDENT.policeBay,ACCIDENT.ambulanceBay].some(([bay])=>Math.abs(u-bay)<38));
+      if (!coversDriveway && !VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170) add(v - 56, lamp(u, v - 56));
+    }
     // светофоры
     const lights = [[120, 300], [1000, 300], [120, 940], [560, 940], [1000, 940], [120, 620], [1000, 620]];
     for (const [u, v] of lights) add(v - 60, tlight(u + 56, v - 56, u + ',' + v));
@@ -1478,7 +1590,8 @@
   }
 
   const trafficJunctions=VSTREETS.flatMap(u=>HSTREETS.map(v=>({key:u+','+v,point:[u,v]})));
-  const isEmergency = car => car.job?.type === 'fire' || car.job?.type === 'ambulance';
+  const isEmergency = car => car.job?.type === 'fire' || car.job?.type === 'ambulance'
+    || (car.job?.type === 'accident' && car.g.dataset.state === 'outbound');
   function reserveJunctions(cars,owners,lights) {
     const driving=car=>!car.backing && !car.yieldTime && (car.go||car.job?.steps[0]?.path);
     for(const {key,point:[u,v]} of trafficJunctions) {
@@ -1754,7 +1867,7 @@
       ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
       <g pointer-events="none"><rect x="-2210" y="-1000" width="7510" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/></g>
       <g class="city-snow" pointer-events="none"><rect x="-100" y="-760" width="1760" height="1700" fill="transparent"/>${flakes}</g>
-      <g class="race-traffic"></g><g class="airport-traffic"></g><g class="airport-sky"></g>
+      <g class="race-traffic"></g><g class="airport-traffic"></g><g class="airport-sky"></g><g class="police-air"></g>
       <g class="fx" pointer-events="none"></g>
     </svg>`;
     const svg = el.querySelector('svg');
@@ -1798,6 +1911,7 @@
       { id:'airport', point:AIRPORT.center, fitWidth:875, name:'Аэропорт', color:'#52698b', art:'<path d="M0-10c2 0 2 2 2 4v3l8 5v3L2 3v4l3 2v2l-5-1-5 1V9l3-2V3l-8 2V2l8-5v-3c0-2 0-4 2-4Z" fill="#708eb1"/>' },
       { id:'tree', point:PLAZA, name:'Ёлка', color:'#467f68', art:'<path d="M0-9 7 0H4L9 6H2V10H-2V6H-9L-4 0H-7Z" fill="#5b9c72"/><circle cy="-9" r="2" fill="#efbe62"/>' },
       { id:'hospital', point:HOSPITAL, name:'Больница', color:'#34838b', art:'<rect x="-8" y="-7" width="16" height="15" rx="2" fill="#e6eeed"/><path d="M-2-5H2V-1H6V3H2V7H-2V3H-6V-1H-2Z" fill="#34838b"/>' },
+      { id:'accident', point:ACCIDENT.point, fitWidth:690, name:'Авария', color:'#a86d72', art:'<path d="M0-9 10 8H-10Z" fill="#f3bf80" stroke="#a86d72" stroke-width="1.5" stroke-linejoin="round"/><path d="M0-4v5m0,3v.2" stroke="#845969" stroke-width="2" stroke-linecap="round"/>' },
       { id:'police', point:POLICE_STATION, name:'Полиция', color:'#557cb1', art:'<path d="M0-9 8-5V2Q7 8 0 11Q-7 8-8 2V-5Z" fill="#557cb1"/><path d="m0-4 2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Z" fill="#ffe2a0"/>' },
       { id:'workshop', point:WORKSHOP, name:'Автомастерская', color:'#517985', art:'<path d="M-7-8-10-4-5 1-1 0 7 9 10 6 1-3 2-7-2-10-3-5-6-4Z" fill="#d5ad68" stroke="#517985" stroke-width="1.3" stroke-linejoin="round"/>' },
       { id:'breakdown', point:BROKEN_CAR, drawAt:[-65,1130], name:'Сломанная машинка', color:'#b9786a', art:'<path d="M-9 5V-2H-5L-3-7H4L7-2H10V5Z" fill="#d49bb4"/><circle cx="-5" cy="6" r="2.5" fill="#69627c"/><circle cx="6" cy="6" r="2.5" fill="#69627c"/><path d="M9-10 6-6 10-4 7 0" stroke="#c1855f" fill="none" stroke-width="1.6"/>' },
@@ -1954,6 +2068,9 @@
     const deliveryVan = cars.find(c => c.id === 'ryzhik');
     const firestation = svg.querySelector('[data-id="firestation"]');
     const policeStation = svg.querySelector('[data-id="police-station"]');
+    const accidentNode = svg.querySelector('[data-id="accident"]');
+    const accidentLabel = accidentNode.querySelector('.accident-sign text');
+    let accident = null;
     const towWorkshopNode = svg.querySelector('[data-id="tow-workshop"]');
     const brokenCarNode = svg.querySelector('[data-id="broken-car"]');
     const fixedCarNode = svg.querySelector('[data-id="fixed-car"]');
@@ -1977,6 +2094,7 @@
     let night = false;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const airport = mountAirport(svg,sayAt,reduce);
+    const helicopter = mountPoliceHelicopter(svg,sayAt,reduce);
     const race = mountRace(svg,sayAt,reduce);
     const holiday = mountHoliday(svg,roadLayers,sparkle,reduce);
 
@@ -2201,8 +2319,10 @@
       if (!running || document.hidden) { stop(); return; }
       const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
       airport.tick(dt);
+      helicopter.tick(dt);
       race.tick(dt);
       holiday.tick(dt);
+      updateAccident(dt);
       updateCrossing(dt);
       updateSnow(dt);
       if (deliveryRequested && !deliveryVan.job) startDelivery();
@@ -2216,7 +2336,7 @@
         if (step && !step.path) {
           step.elapsed += dt;
           step.tick?.(Math.min(1, step.elapsed / step.seconds));
-          if (step.elapsed >= step.seconds) finishStep(c);
+          if (step.elapsed >= step.seconds && (!step.until || step.until())) finishStep(c);
           entry.pose = groundPose(c);
           place(c);
           continue;
@@ -2482,6 +2602,64 @@
       ],home);
     }
 
+    function setAccidentState(state, label, caption) {
+      accidentNode.dataset.state = state;
+      accidentLabel.textContent = label;
+      if (caption) sayAt(ACCIDENT.point,caption);
+    }
+
+    function callAccident() {
+      if (accident) {
+        sayAt(ACCIDENT.point, {
+          waiting:'Ждём свободные машины', outbound:'Полиция и скорая едут!',
+          helping:'Полиция и скорая на месте!', cleared:'Машины возвращаются на стоянки',
+        }[accidentNode.dataset.state]);
+        return;
+      }
+      accident = { arrivals:0, returns:0, assistTime:0 };
+      setAccidentState('waiting','Ждём помощь');
+      updateAccident(0);
+      if (accidentNode.dataset.state === 'waiting') sayAt(ACCIDENT.point,'Ждём свободные машины');
+    }
+
+    function updateAccident(dt) {
+      if (!accident) return;
+      const { state } = accidentNode.dataset;
+      if (state === 'helping') {
+        accident.assistTime += dt;
+        if (accident.assistTime >= 3.2) {
+          setAccidentState('cleared','Всё хорошо','Все в порядке!');
+          Scene.sound.found();
+        }
+      } else if (state === 'waiting') {
+        const police = cars.find(c=>c.service === 'police' && !c.job);
+        const ambulance = cars.find(c=>isAmbulance(c.id) && !c.job);
+        if (!police || !ambulance) return;
+        setAccidentState('outbound','Помощь едет','Полиция и скорая едут!');
+        Scene.sound.object('mayak');
+        const policeRoute = [police.home,[police.home[0],940],[1000,940],[1000,620],[ACCIDENT.policeBay[0],620],ACCIDENT.policeBay];
+        const ambulanceRoute = [ambulance.home,[ambulance.home[0],620],[ACCIDENT.ambulanceBay[0],620],ACCIDENT.ambulanceBay];
+        for (const [car,route] of [[police,policeRoute],[ambulance,ambulanceRoute]]) {
+          car.g.classList.add('responding');
+          car.g.dataset.state = 'outbound';
+          beginTrip(car,'accident',[
+            drive(route,182),
+            { ...dwell(.1,()=>{
+              car.g.classList.remove('responding');
+              car.g.dataset.state = 'helping';
+              if (++accident.arrivals === 2) setAccidentState('helping','Помощь здесь','Полиция и скорая на месте!');
+            }), until:()=>accidentNode.dataset.state === 'cleared' },
+            dwell(.2,()=>{ car.g.dataset.state = 'returning'; }),
+            drive([...route].reverse(),135),
+          ],car.home,()=>{
+            if (car.service === 'police') updateGarage('police');
+            if (++accident.returns === 2) accident = null;
+          });
+        }
+        updateGarage('police');
+      }
+    }
+
     function dispatchTow() {
       const car = cars.find(c => c.id === 'towTruck');
       if (car.job) { sayAt(WORKSHOP, 'Эвакуатор уже помогает машинке'); return; }
@@ -2717,6 +2895,8 @@
       if (id==='holiday-gift') { holiday.collect(); return; }
       if (id==='airport' || id.startsWith('airport-plane-')) { airport.dispatch(id); return; }
       if (id==='race-track') { race.start(); return; }
+      if (id==='accident') { callAccident(); return; }
+      if (id==='police-helicopter') { helicopter.launch(); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
       if(districtCar){Scene.sound.object(districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
