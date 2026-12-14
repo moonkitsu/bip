@@ -84,6 +84,17 @@
     {name:'Мятный',color:'#52ac96',lane:36},
   ];
   const FIRE_STATION = [815, 760], POLICE_STATION = [-985, 760], ARENA = [3320, 795];
+  const SCHOOL = { point:[2256,1500], stop:[2256,1580], door:[2256,1456] };
+  const SCHOOL_STOPS = [
+    { point:[2244,940], name:'Снежный парк', wait:[[2221,997],[2237,1009]], home:[[2196,1018],[2222,1025]] },
+    { point:[2680,940], name:'Восточные дома', wait:[[2657,997],[2673,1009]], home:[[2632,1022],[2660,1028]] },
+  ];
+  const SCHOOL_KIDS = [
+    {coat:'#dc718c',accent:'#ffcf73',skin:'#e0a37d',hat:'beanie'},
+    {coat:'#678dc6',accent:'#8dd3c0',skin:'#ad765f',hat:'cap'},
+    {coat:'#8a76bd',accent:'#ffa68b',skin:'#f3c294',hat:'earmuffs'},
+    {coat:'#5b9d91',accent:'#f2cf66',skin:'#bb8269',hat:'hood'},
+  ].map(kid=>({...kid,kind:'schoolkid'}));
   const POLICE_ROOF = { left:-1148, back:682, right:-832, front:804, height:104 };
   const GARAGES = {
     fire:{ front:804, street:940, width:78, bays:[[720,'fireA'],[810,'fireB'],[900,'mayak']] },
@@ -1016,6 +1027,7 @@
         </g>`,
       reader:`<path d="M-11,-27Q-3,-31 6,-25Q13,-31 24,-28L23,-18Q15,-19 6,-15Q0,-20 -11,-19Z" fill="#ffefcd" stroke="#9d776f" stroke-width="1.3"/><path class="pedestrian-page" d="M6,-25Q11,-33 20,-31L21,-21Q12,-22 6,-15Z" fill="#fff9eb" stroke="#ceb3a5" stroke-width="1"/>`,
       photographer:`<g class="pedestrian-camera"><rect x="12" y="-40" width="18" height="12" rx="3" fill="#5c5a79"/><rect x="14" y="-43" width="7" height="5" rx="1.5" fill="#68668a"/><circle cx="24" cy="-34" r="4.5" fill="#aed4e2" stroke="#424966" stroke-width="1.5"/><path class="pedestrian-flash" d="M29,-43l4,-6 1,6 6,1-5,3 2,6-6,-4-4,2 1,-5-4,-3Z" fill="#fff4ad"/></g>`,
+      schoolkid:`<path class="pedestrian-bag" d="M-12,-36Q-25,-40 -25,-27V-18Q-25,-14 -18,-14H-12Z" fill="${accent}" stroke="#735d79" stroke-width="1.5"/><path d="M-23,-23h8" stroke="#fff4e3" stroke-width="1.5"/>`,
       sweeper:`<g class="pedestrian-broom"><path d="M12,-39L34,-9" stroke="#936d5d" stroke-width="3" stroke-linecap="round"/><path d="M31,-12l8,1 9,10-16,1Z" fill="#d5aa6c" stroke="#a38468" stroke-width="1.2"/><path d="M37,-9l6,8m-9,-6 4,6" stroke="#fff1ba" stroke-width="1"/></g>`,
     }[kind];
     const legs = seated
@@ -1540,12 +1552,47 @@
     add(246,placeSign(-970,246,'Старый город','#79566b'));
   }
 
+  function schoolHouse() {
+    const [u,v] = SCHOOL.door;
+    const [x,y] = P(u,v), k = PF(v);
+    add(1320,quad(2093,1320,2427,1527,'#e1ecef','#6778a1'));
+    add(1440,quad(u-37,v,u+37,1532,'#d7cbd1','#72729b'));
+    const wings = box(2128,1350,2384,v,96,'#efbf9f','#659ba3',{id:'school',rh:28});
+    const building = wings.replace('class="tap house"', 'class="tap house school-house map-control" role="button" tabindex="0" aria-label="Школа — отправить школьный автобус"');
+    const entrance = `<g pointer-events="none" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
+      <path d="M-45,-100H45V-10H-45Z" ${paint('#f3d09f')}/>
+      <path d="M-51,-99L0,-142 51,-99Z" ${paint('#568b98')}/>
+      <path d="M-51,-99L0,-142 51,-99" fill="none" stroke="#fff5ed" stroke-width="5" stroke-linejoin="round"/>
+      <circle cy="-115" r="13" fill="#fff5d9" stroke="#61818a" stroke-width="2"/>
+      <path d="M0,-123v8l5,3" fill="none" stroke="#526981" stroke-width="2" stroke-linecap="round"/>
+      <rect x="-40" y="-89" width="80" height="22" rx="6" fill="#fff3d4"/>
+      <text x="0" y="-73" text-anchor="middle" font-size="16" font-weight="800" fill="#385a69">ШКОЛА</text>
+      <rect x="-24" y="-58" width="48" height="55" rx="7" ${paint('#5d838c')}/>
+      <path d="M0,-55V-4" stroke="#3d6270" stroke-width="3"/><path d="M-7,-26h3m8,0h3" stroke="#ffe0a6" stroke-width="2"/>
+      <path d="M-29,-3h58m-63,5h68" stroke="#a49ba8" stroke-width="4" stroke-linecap="round"/>
+    </g>`;
+    add(1350,building.replace(/<\/g>$/,entrance+'</g>'));
+    add(1500,fir(2119,1500,.76));
+    add(1502,bench(2350,1502));
+    add(1505,fence(2089,2180,1505,'#a5c9ca')+fence(2334,2416,1505,'#a5c9ca'));
+  }
+  function schoolStop(u,v,label) {
+    const [x,y] = P(u,v), k = PF(v);
+    return `<g class="school-stop" role="img" aria-label="${label}" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
+      <title>${label}</title><path d="M0,0V-45" stroke="#587684" stroke-width="4"/>
+      <rect x="-13" y="-57" width="26" height="25" rx="6" fill="#fff7db" stroke="#718a8b" stroke-width="2"/>
+      <rect x="-8" y="-51" width="16" height="12" rx="3" fill="#e6a544"/>
+      <path d="M-5,-48H5v4H-5Z" fill="#fff3ce"/><path d="M-5,-39v2m10,-2v2" stroke="#555570" stroke-width="2"/>
+    </g>`;
+  }
+
   function extraDistricts() {
     const blocks=[[-1148,-812],[-708,-372],[1652,1988],[2092,2428],[2532,2868]];
     const colors=[['#ffccaf','#bc84b4'],['#bde7dd','#579ba9'],['#d5c8f6','#8c8ed1'],['#f5c2d4','#ab759c'],['#f9dfa6','#6c9ebd']];
     for (let row=0;row<5;row++) for (let col=0;col<blocks.length;col++) {
       const [u0,u1]=blocks[col], v0=352+row*320, v1=v0+216;
       if (row===0 && (col===1 || col===2)) continue;
+      if (row===3 && col===3) continue; // school
       if (row===1 && col===0) continue; // police station and its own parking court
       const park=(row===1 && (col===1 || col===3)) || (row===2 && col===2);
       if (park) {
@@ -1561,12 +1608,22 @@
       }
       for (let i=0;i<2;i++) {
         const u=u0+18+i*160,w=122,[wall,roof]=colors[(row+col+i)%colors.length], h=76+((col+row+i)%3)*23;
-        if ((row+col+i)%4===0) add(v0+35,town(u,v0+35,u+w,v1-32,h+25,wall,roof));
+        if (row===2 && col>=3 && i===0) {
+          // Keep the sidewalk and the curb visible in front of both bus stops.
+          add(1116,box(u,1116,u+w,1206,54,wall,roof,{door:true,rh:18}));
+        } else if ((row+col+i)%4===0) add(v0+35,town(u,v0+35,u+w,v1-32,h+25,wall,roof));
         else if ((row+col+i)%4===1) add(v0+45,gableV(u,v0+45,u+w,v1-36,h,44,wall,roof,{style:'round'}));
         else if ((row+col+i)%4===2) add(v0+50,box(u,v0+50,u+w,v1-32,h,wall,roof,{door:true}));
         else add(v0+50,shop(u,v0+50,u+w,v1-32,72,wall,roof,['Цветы','Игрушки','Кафе'][row%3]));
       }
       add(v1-15,roundTree(u1-16,v1-15,.65));
+    }
+    schoolHouse();
+    add(1525,schoolStop(2289,1525,'Школьная остановка'));
+    for (const stop of SCHOOL_STOPS) {
+      const [u,v] = stop.point;
+      add(v+53,quad(u-70,v+53,u+68,v+119,'#e1e9ed','#67799d'));
+      add(v+54,schoolStop(u+52,v+54,'Школьная остановка: '+stop.name));
     }
     // Два общественных квартала: стоянки выходят на улицу 620.
     add(360,hospital());
@@ -1688,6 +1745,7 @@
     south: [[578,1278],[1582,1278],[1582,1562],[578,1562]],
     hospital: [[1618,318],[2902,318],[2902,922],[1618,922]],
     eastPark: [[2058,638],[2462,638],[2462,1242],[2058,1242]],
+    school: [[2040,940],[2920,940],[2920,1580],[2040,1580]],
     eastHomes: [[2498,958],[2902,958],[2902,1562],[2498,1562]],
   };
   const DISTRICT_CARS = [
@@ -1704,6 +1762,8 @@
   ];
   const CARS = [
     ...DISTRICT_CARS.map(c=>({...c,face:'happy',traffic:true,go:true})),
+    {id:'schoolBus',kind:'bus',label:'Школьный автобус — начать рейс',route:'school',
+      speed:117,scale:.32,start:SCHOOL.stop,face:'happy',traffic:true,go:false},
     ...GARAGES.ambulance.bays.map(([u,id],i)=>({id,label:'Скорая номер '+(i+1),garage:'ambulance',
       home:[u,GARAGES.ambulance.front-63],exitY:620,speed:140,scale:.34,at:0,face:'happy'})),
     { id: 'towTruck', label: 'Эвакуатор', service: 'tow', home: [-1540,552], exitY:620, speed:110, scale:TOW_SCALE, at:0, face:'happy' },
@@ -1781,7 +1841,40 @@
     return distance;
   }
 
+  function schoolBusArt(view) {
+    if (view!=='side') return trafficLargeFB('bus',view).replaceAll('#ef94ab','#53647c');
+    const windows = SCHOOL_KIDS.map((kid,i)=>{
+      const x = -148+i*49;
+      return `<rect x="${x}" y="-145" width="42" height="48" rx="7" fill="url(#gWin)"/>
+        <g class="school-passenger" visibility="hidden">
+          <circle cx="${x+21}" cy="-117" r="11" fill="${kid.skin}"/>
+          <path d="M${x+9},-121q12,-18 24,0Z" fill="${kid.accent}"/>
+          <path d="M${x+17},-116h1m6,0h1" stroke="#433957" stroke-width="2" stroke-linecap="round"/>
+        </g>`;
+    }).join('');
+    return `<g class="char bus" data-id="schoolBus"><g class="mover">
+      <ellipse cy="2" rx="168" ry="12" fill="#4c5aa6" opacity=".27"/>
+      <path d="M-167,-42V-144Q-167,-164 -145,-164H140Q165,-164 171,-133L176,-42Q177,-19 153,-19H-147Q-167,-19 -167,-42Z" fill="#ffca59"/>
+      <path d="M-163,-81H174m-337,16H174" stroke="#53647c" stroke-width="7"/>
+      ${windows}
+      <rect x="121" y="-145" width="42" height="51" rx="8" fill="url(#gWin)"/>
+      ${Scene.face('happy',142,-123,146,-60,.53)}
+      <g class="school-bus-door">
+        <rect x="55" y="-145" width="56" height="117" rx="8" fill="#d8943e"/>
+        <g class="school-door-closed"><rect x="59" y="-141" width="48" height="108" rx="6" fill="#ffd675"/>
+          <rect x="63" y="-136" width="18" height="49" rx="4" fill="url(#gWin)"/><rect x="85" y="-136" width="18" height="49" rx="4" fill="url(#gWin)"/>
+          <path d="M83,-138V-34" stroke="#ba7d43" stroke-width="2"/></g>
+        <g class="school-door-open"><rect x="59" y="-141" width="48" height="108" rx="5" fill="#594e67"/>
+          <path d="M61,-56h44m-44,10h44m-44,10h44" stroke="#efc071" stroke-width="3"/></g>
+      </g>
+      <rect x="-163" y="-54" width="15" height="11" rx="4" fill="#f57b7b"/>
+      <rect x="160" y="-54" width="14" height="11" rx="4" fill="#fff4c2"/>
+      ${[-106,122].map(x=>`<g class="wheel" transform="translate(${x},-18)"><circle r="23" fill="#393652"/><circle r="10" fill="#a0a9c5"/><circle r="4" fill="#e5e8ee"/></g>`).join('')}
+    </g></g>`;
+  }
+
   function districtArt(car, view='side') {
+    if (car.id==='schoolBus') return schoolBusArt(view);
     let art=view==='side'
       ? Scene.CHARS[car.kind]({x:0,y:0,face:'happy',hideNumber:true})
       : car.kind==='bus'||car.kind==='truck' ? trafficLargeFB(car.kind,view) : carFB(car.kind,view,'happy');
@@ -2169,6 +2262,7 @@
       { id:'workshop', point:WORKSHOP, name:'Автомастерская', color:'#517985', art:'<path d="M-7-8-10-4-5 1-1 0 7 9 10 6 1-3 2-7-2-10-3-5-6-4Z" fill="#d5ad68" stroke="#517985" stroke-width="1.3" stroke-linejoin="round"/>' },
       { id:'breakdown', point:BROKEN_CAR, drawAt:[-65,1130], name:'Сломанная машинка', color:'#b9786a', art:'<path d="M-9 5V-2H-5L-3-7H4L7-2H10V5Z" fill="#d49bb4"/><circle cx="-5" cy="6" r="2.5" fill="#69627c"/><circle cx="6" cy="6" r="2.5" fill="#69627c"/><path d="M9-10 6-6 10-4 7 0" stroke="#c1855f" fill="none" stroke-width="1.6"/>' },
       { id:'fire', point:FIRE_STATION, drawAt:[1040,850], name:'Пожарная часть', color:'#b95162', art:'<path d="M0-10C-10-2-12 5-6 9C0 14 10 8 8 0C5 4 3 4 3 1C3-4 1-6 0-10Z" fill="#d5775f"/>' },
+      { id:'school', point:SCHOOL.point, fitWidth:740, name:'Школа', color:'#518492', art:'<path d="M-10-2 0-10 10-2H8V8H-8V-2Z" fill="#518492"/><circle cy="-3" r="2" fill="#fff1cd"/><path d="M-2 8V2H2V8" fill="#fff1cd"/>' },
       { id:'arena', point:ARENA, name:'Монстр-арена', color:'#8b5a69', art:'<rect x="-8" y="-6" width="16" height="10" rx="3" fill="#d6a168"/><circle cx="-7" cy="6" r="4" fill="#5b526e"/><circle cx="7" cy="6" r="4" fill="#5b526e"/>' },
       { id:'market', point:MARKET, name:'Супермаркет', color:'#8a674b', art:'<path d="M-9-6H-6L-3 5H6L9-3H-5M-1 0H7" fill="none" stroke="#8a674b" stroke-width="2" stroke-linejoin="round"/><circle cx="-2" cy="8" r="1.7" fill="#8a674b"/><circle cx="6" cy="8" r="1.7" fill="#8a674b"/>' },
       { id:'oldtown', point:OLDTOWN, drawAt:[OLDTOWN[0],95], name:'Старый город', color:'#9f6370', art:'<path d="M-9 8V-2L-5-8-1-2V8M-1 8V-5L3-10 7-5V8Z" fill="#e6b29a" stroke="#9f6370" stroke-width="1.4"/><path d="M-6 0H-4M2-2H4M2 3H4" stroke="#fff8e9" stroke-width="2"/>' },
@@ -2202,7 +2296,7 @@
     caption.hidden = true;
     el.appendChild(caption);
     let captionPoint, captionTimeout;
-    let drag = null, suppressMapClick = 0;
+    let drag = null, suppressMapClick = 0, followSchoolBus = false;
     const minimumZoom = () => Math.max(.35, camera.base / Math.min(WORLD.w, WORLD.h * camera.ratio));
     function updateCamera() {
       camera.zoom = Math.max(minimumZoom(), Math.min(2, camera.zoom));
@@ -2232,6 +2326,7 @@
       camera.ratio=r.width/r.height; camera.base=r.width<600?760:camera.ratio>1.2?1500:1120; updateCamera();
     }
     function zoomBy(factor, clientX, clientY) {
+      followSchoolBus = false;
       const r=svg.getBoundingClientRect(),nx=clientX == null ? .5 : (clientX-r.left)/r.width,ny=clientY == null ? .5 : (clientY-r.top)/r.height;
       const oldW=camera.w,oldH=camera.h;
       camera.zoom=Math.max(.35,Math.min(2,camera.zoom*factor)); updateCamera();
@@ -2241,7 +2336,7 @@
     svg.addEventListener('keydown',evt=>{
       if(evt.target!==svg)return;
       const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-      if(moves[evt.key]){evt.preventDefault();camera.x+=moves[evt.key][0]*camera.w*.2;camera.y+=moves[evt.key][1]*camera.h*.2;updateCamera();}
+      if(moves[evt.key]){evt.preventDefault();followSchoolBus=false;camera.x+=moves[evt.key][0]*camera.w*.2;camera.y+=moves[evt.key][1]*camera.h*.2;updateCamera();}
       if(evt.key==='+'||evt.key==='='){evt.preventDefault();zoomBy(1.25);}
       if(evt.key==='-'){evt.preventDefault();zoomBy(.8);}
     });
@@ -2262,6 +2357,7 @@
       if(!drag||drag.id!==evt.pointerId)return;
       const dx=evt.clientX-drag.x,dy=evt.clientY-drag.y;
       if(!drag.moved && Math.hypot(dx,dy)<7)return;
+      followSchoolBus = false;
       drag.moved=true;svg.setPointerCapture(evt.pointerId);svg.classList.add('panning');
       const r=svg.getBoundingClientRect();camera.x=drag.cx-dx*camera.w/r.width;camera.y=drag.cy-dy*camera.h/r.height;updateCamera();
     });
@@ -2275,6 +2371,7 @@
     svg.addEventListener('click',evt=>{if(performance.now()<suppressMapClick){evt.preventDefault();evt.stopImmediatePropagation();}},{capture:true});
     let miniDragging=false;
     function goMini(point,fitWidth) {
+      followSchoolBus = false;
       [camera.x,camera.y] = P(...point);
       if (fitWidth) camera.zoom = Math.min(camera.zoom,camera.base/fitWidth);
       updateCamera();
@@ -2319,14 +2416,16 @@
         ${c.id === 'ryzhik' ? '<g class="bread-load" pointer-events="none"><path d="M-25 -166 Q-26 -197 4 -203 Q27 -209 25 -189 Q21 -171 -25 -166Z" fill="#ffdb9a" stroke="#ae705d" stroke-width="4"/><path d="M-14 -187 l9 11 M-2 -193 l9 11 M11 -198 l7 10" stroke="#ae705d" stroke-width="3" stroke-linecap="round"/></g>' : ''}</g>`;
       if (c.service) g.dataset.service = c.service;
       const loop = c.route ? districtRoads[c.route] : c.home ? makePath([c.home, [c.home[0],c.exitY ?? 620]], true) : c.ring ? circleRoad : road;
-      const pos = posAt(loop,c.at);
+      const d = c.start ? distanceAt(loop,c.start) : c.at;
+      const pos = posAt(loop,d);
       const bay = c.garage ? svg.querySelector(`[data-garage-bay="${c.id}"]`) : null;
       const portal = bay?.querySelector('.garage-view');
       if (portal) portal.innerHTML = carFB(c.id,'front',c.face)+carFB(c.id,'back',c.face);
       return { ...c,g,layerNode,bay,portal,body:g.querySelector('.sideview .char'),art:g.querySelector('.vehicle-art'),
-        loop,pos,d:c.at,band:-1,velocity:0,curb:parkingOffset(c,pos),queueDelay:0,
+        loop,pos,d,band:-1,velocity:0,curb:parkingOffset(c,pos),queueDelay:0,
         blocked:0,backing:0,yieldTime:0 };
     });
+    const schoolBus = cars.find(c=>c.id==='schoolBus');
     const deliveryVan = cars.find(c => c.id === 'ryzhik');
     const accidentNode = svg.querySelector('[data-id="accident"]');
     const accidentLabel = accidentNode.querySelector('.accident-sign text');
@@ -2355,6 +2454,7 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const airport = mountAirport(svg,placeInDepth,sayAt,reduce);
     const pedestrians = mountPedestrians(svg,placeInDepth,sayAt,reduce);
+    const schoolRoute = mountSchoolRoute(schoolBus);
     const helicopter = mountPoliceHelicopter(svg,sayAt,reduce);
     const crane = mountCrane(svg,sayAt,sparkle,reduce);
     const race = mountRace(svg,sayAt,reduce);
@@ -2418,7 +2518,7 @@
       const needsRoom = traffic.filter(({other})=>other.yieldTo || (other.garage && other.job?.steps[0]?.path));
       for (const {other:driver,pose:service} of needsRoom) {
         for (const {other,pose} of traffic) {
-          if (!other.traffic || other.go || other.yieldTo) continue;
+          if (!other.traffic || other === schoolBus || other.go || other.yieldTo) continue;
           if (approaching(service,[pose.u,pose.v],-25,193) || Math.hypot(pose.u-service.u,pose.v-service.v)<128) {
             other.yieldTo = driver.yieldTo || driver;
             needsRoom.push({other,pose});
@@ -2703,6 +2803,16 @@
         entry.pose = groundPose(c);
         showDriving(c, moving);
       }
+      if (followSchoolBus && schoolBus.job && !drag && !pinch) {
+        const {u,v} = groundPose(schoolBus);
+        const [x,y] = P(u,v,48);
+        if (Math.hypot(x-camera.x,y-camera.y)>1) {
+          const easing = 1-Math.exp(-dt*5);
+          camera.x = lerp(camera.x,x,easing);
+          camera.y = lerp(camera.y,y,easing);
+          updateCamera();
+        }
+      }
       raf = requestAnimationFrame(frame);
     }
     function showDriving(c, moving) {
@@ -2739,6 +2849,7 @@
     function beginStep(car) {
       const step = car.job.steps[0];
       if (step.path) {
+        step.begin?.();
         const next = posAt(step.path,step.d);
         const here = groundPose(car), there = groundPose(car,next);
         // Keep the arrival pose through a stop. The first moving frame checks
@@ -2774,6 +2885,107 @@
           fuelLights.forEach(light => light.classList.remove('lit'));
         }
       }
+    }
+
+    function mountSchoolRoute(bus) {
+      const passengers = [...bus.g.querySelectorAll('.school-passenger')];
+      const kids = SCHOOL_KIDS.map((kid,i)=>{
+        const id = 'school-child-'+i;
+        const layerNode = document.createElementNS(svg.namespaceURI,'g');
+        const node = document.createElementNS(svg.namespaceURI,'g');
+        layerNode.appendChild(node);
+        layerNode.setAttribute('pointer-events','none');
+        node.setAttribute('class','city-pedestrian school-child');
+        node.innerHTML = pedestrianArt(kid);
+        return {id,node,layerNode,seat:passengers[i]};
+      });
+      const stops = SCHOOL_STOPS.map((stop,i)=>({...stop,kids:kids.slice(i*2,i*2+2)}));
+      bus.g.dataset.state = 'parked';
+
+      function pose(kid, [u,v], facing, walking) {
+        const [x,y] = P(u,v), k = PF(v)*.72;
+        kid.node.dataset.activity = walking && !reduce ? 'walking' : 'waiting';
+        kid.node.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${(k*facing).toFixed(3)},${k.toFixed(3)})`);
+        kid.layerNode.setAttribute('visibility','visible');
+        placeInDepth(kid,x,y,v);
+      }
+      function seat(kid,occupied) {
+        kid.seat.setAttribute('visibility',occupied?'visible':'hidden');
+        kid.layerNode.setAttribute('visibility','hidden');
+      }
+      function transfer(group,points,boarding,state,line,hideAtEnd=false) {
+        const seconds = reduce ? .8 : 2.45;
+        return dwell(seconds,()=>{
+          bus.g.dataset.state = state;
+          bus.g.dataset.doors = 'open';
+          Scene.sound.click();
+          sayAt([bus.pos.u,bus.pos.v,38],line);
+          if (!boarding) group.forEach(kid=>seat(kid,false));
+        },progress=>{
+          const p = groundPose(bus);
+          const door = [p.u+27*p.du,p.v+13*p.du];
+          group.forEach((kid,i)=>{
+            const delay = reduce ? 0 : i * .12;
+            const walk = Math.max(0,Math.min(1,(progress-delay)/.62));
+            const t = reduce ? Number(walk>=.5) : walk;
+            const point = points[i];
+            const from = boarding ? point : door, to = boarding ? door : point;
+            if (progress<delay && !boarding) return;
+            if (t===1 && (boarding || hideAtEnd)) {
+              seat(kid,boarding);
+              return;
+            }
+            const facing = to[0]+K*to[1]>=from[0]+K*from[1] ? 1 : -1;
+            pose(kid,[lerp(from[0],to[0],t),lerp(from[1],to[1],t)],facing,t>0&&t<1);
+          });
+        });
+      }
+      const gate = kids.map((_,i)=>[SCHOOL.door[0]+(i-1.5)*11,SCHOOL.door[1]+4]);
+      stops.forEach(stop=>stop.kids.forEach((kid,i)=>pose(kid,stop.wait[i],1,false)));
+
+      return {
+        start() {
+          followSchoolBus = !reduce;
+          if (bus.job) {
+            sayAt([bus.pos.u,bus.pos.v,38],bus.g.dataset.state==='class'?'Сейчас урок!':'Школьный автобус уже в рейсе!');
+            return;
+          }
+          let distance = bus.d;
+          const driveTo = (point,state) => {
+            const path = bus.loop, d = distance;
+            distance += wrapDistance(distanceAt(path,point)-d,path.length);
+            return {path,d,end:distance,speed:bus.speed,elapsed:0,begin:()=>{
+              bus.g.dataset.state = state;
+              bus.g.dataset.doors = 'closed';
+            }};
+          };
+          const steps = [];
+          for (const stop of stops) {
+            stop.kids.forEach((kid,i)=>pose(kid,stop.wait[i],1,false));
+            steps.push(driveTo(stop.point,'collecting'),transfer(stop.kids,stop.wait,true,'boarding','Садитесь! Едем в школу.'));
+          }
+          steps.push(driveTo(SCHOOL.stop,'to-school'),
+            transfer(kids,gate,false,'arriving','Приехали в школу!',true),
+            dwell(2,()=>{
+              Scene.sound.ping();
+              bus.g.dataset.state = 'class';
+              bus.g.dataset.doors = 'closed';
+              sayAt(SCHOOL.door,'Звенит звонок, начинается урок!');
+            }),
+            transfer(kids,gate,true,'leaving-school','Уроки закончились. Едем домой!'));
+          for (const stop of stops) {
+            steps.push(driveTo(stop.point,'to-homes'),transfer(stop.kids,stop.home,false,'dropping-off','До завтра! Мы у дома.',true));
+          }
+          steps.push(driveTo(SCHOOL.stop,'returning'));
+          Scene.sound.object('bus');
+          sayAt(SCHOOL.stop,'Поехали за школьниками!');
+          beginTrip(bus,'school',steps,SCHOOL.stop,()=>{
+            followSchoolBus = false;
+            bus.g.dataset.state = 'parked';
+            showDriving(bus,false);
+          });
+        },
+      };
     }
 
     function placePuppy(v, north) {
@@ -3200,6 +3412,7 @@
       if (id==='accident') { callAccident(); return; }
       if (id==='police-helicopter') { helicopter.launch(); return; }
       if (id==='construction-crane') { crane.start(); return; }
+      if (id==='school' || id==='schoolBus') { schoolRoute.start(); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
       if(districtCar){Scene.sound.object(districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }

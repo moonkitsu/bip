@@ -700,7 +700,7 @@
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=59', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=61', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }
