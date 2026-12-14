@@ -2298,14 +2298,11 @@
     svg.querySelectorAll('.tlight').forEach(t => { lightState[t.dataset.k] = 'green'; });
     lightState['560,300'] = 'green';
     const lightPts = Object.keys(lightState).map(key => ({ key, point: key.split(',').map(Number) }));
-    const signalHolds = new Map();
     function setTrafficSignal(node,color) {
       node.dataset.light = color;
       const semyon = node.dataset.id === 'semyon';
       lightState[semyon?'560,300':node.dataset.k] = color;
       node.querySelectorAll(semyon?'.light':'.tl').forEach(lamp=>lamp.classList.toggle('on',lamp.classList.contains(color)));
-      if (color === 'green') signalHolds.delete(node);
-      else signalHolds.set(node,8);
     }
     const roadLayers = new Map([...svg.querySelectorAll('.C')].map(g => [Number(g.dataset.b), g]));
     const cars = CARS.map(c => {
@@ -2634,10 +2631,6 @@
       updateAccident(dt);
       updateCrossing(dt);
       updateSnow(dt);
-      for (const [signal,remaining] of signalHolds) {
-        if (remaining <= dt) setTrafficSignal(signal,'green');
-        else signalHolds.set(signal,remaining-dt);
-      }
       if (deliveryRequested && !deliveryVan.job) startDelivery();
       const respondingCar = cars.find(c=>isEmergency(c) && lightPts.some(({point})=>approaching(c.pos,point,-27,145)));
       const priorityJunction = respondingCar && lightPts.find(({point})=>approaching(respondingCar.pos,point,-27,145))?.point;
