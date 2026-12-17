@@ -1740,6 +1740,7 @@
   const MAIN = [[138, 318], [982, 318], [982, 922], [138, 922]];
   const CIRCLE = ring(...PLAZA, 112);
   const DISTRICT_ROUTES = {
+    center: [[1000,300],[120,300],[120,940],[1000,940]],
     oldtown: [[-1182,318],[-338,318],[-338,922],[-1182,922]],
     westPark: [[-742,638],[102,638],[102,1242],[-742,1242]],
     south: [[578,1278],[1582,1278],[1582,1562],[578,1562]],
@@ -1749,6 +1750,7 @@
     eastHomes: [[2498,958],[2902,958],[2902,1562],[2498,1562]],
   };
   const DISTRICT_CARS = [
+    {id:'limousine',kind:'limousine',label:'Лимузин — остановить или поехать',route:'center',speed:76,scale:.38,at:205,sound:'fara'},
     {id:'oldBus',kind:'bus',label:'Автобус старого города',route:'oldtown',speed:58,scale:.29,at:80},
     {id:'postVan',kind:'ryzhik',label:'Почтовый фургон',route:'oldtown',speed:72,scale:.32,at:950,color:'#9b87c8'},
     {id:'westMint',kind:'fara',label:'Мятная машинка у парка',route:'westPark',speed:64,scale:.34,at:350,color:'#75bfa9'},
@@ -1873,8 +1875,50 @@
     </g></g>`;
   }
 
+  function limousineArt(view) {
+    const body = '#884365', roof = '#613451', trim = '#f4cc94';
+    const front = view === 'front';
+    if (view !== 'side') {
+      return `<g class="fb ${view}">
+        <ellipse cy="4" rx="83" ry="12" fill="#4c5aa6" opacity=".28"/>
+        <path d="M-66,-36v31m132,-31v31" stroke="#382d47" stroke-width="20" stroke-linecap="round"/>
+        <path d="M-74,-23Q-81,-54 -57,-69L-40,-102Q-34,-115 -19,-115H19Q34,-115 40,-102L57,-69Q81,-54 74,-23Q72,-15 62,-15H-62Q-72,-15 -74,-23Z" fill="${body}"/>
+        <path d="M-50,-71L-35,-101Q-30,-108 -18,-108H18Q30,-108 35,-101L50,-71Z" fill="${roof}"/>
+        <path d="M-43,-75L-30,-99Q-26,-103 -18,-103H18Q26,-103 30,-99L43,-75Z" fill="url(#gWin)"/>
+        ${front ? Scene.face('happy',0,-87,0,-61,.62) : ''}
+        <path d="M-66,-61H66" stroke="${trim}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-61,-43h21m80,0h21" stroke="${front ? '#fff1be' : '#ff8597'}" stroke-width="9" stroke-linecap="round"/>
+        ${front ? `<rect x="-21" y="-49" width="42" height="24" rx="6" fill="${roof}"/>
+          <path d="M-13,-44v14m9,-14v14m8,-14v14m9,-14v14" stroke="${trim}" stroke-width="2.5"/>
+          <circle class="hlg" cx="-51" cy="-43" r="32" fill="url(#gWarm)"/><circle class="hlg" cx="51" cy="-43" r="32" fill="url(#gWarm)"/>`
+        : `<rect x="-16" y="-42" width="32" height="12" rx="3" fill="#fff1d2"/>`}
+        <path d="M-66,-21H66" stroke="${trim}" stroke-width="4" stroke-linecap="round"/>
+      </g>`;
+    }
+    return `<g class="char limousine"><g class="mover"><g class="body">
+      <ellipse cy="4" rx="184" ry="11" fill="#4c5aa6" opacity=".28"/>
+      <path d="M-180,-29V-57Q-180,-68 -167,-69L-149,-71L-134,-99Q-126,-115 -106,-115H62Q79,-115 90,-101L113,-72L157,-67Q180,-64 182,-48V-29Q182,-19 170,-19H-168Q-180,-19 -180,-29Z" fill="${body}"/>
+      <path d="M-149,-71L-134,-99Q-126,-115 -106,-115H62Q79,-115 90,-101L113,-72Z" fill="${roof}"/>
+      <path d="M-137,-77L-125,-98Q-120,-106 -108,-106H-86V-77Z
+        M-78,-106H-25V-77H-78Z M-17,-106H40V-77H-17Z
+        M48,-106H61Q72,-106 81,-95L96,-77H48Z" fill="url(#gWin)"/>
+      <path d="M-172,-68H111Q147,-68 169,-61" fill="none" stroke="${trim}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M-166,-32H170" stroke="${roof}" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+      <path d="M-80,-54h11m48,0h11m56,0h11M-177,-53h10" stroke="${trim}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-177,-48h12" stroke="#ff8597" stroke-width="7" stroke-linecap="round"/>
+      <path d="M165,-53h13" stroke="#fff1be" stroke-width="8" stroke-linecap="round"/>
+      <circle class="hlg" cx="172" cy="-51" r="31" fill="url(#gWarm)"/>
+      ${[-116,119].map(x=>`<g transform="translate(${x},-18)">
+        <circle r="22" fill="#342b46"/><circle r="13" fill="#efd5ad"/>
+        <path class="spin" d="M-9,0H9M0,-9V9" stroke="#9c7d80" stroke-width="3" stroke-linecap="round"/>
+        <circle r="3.5" fill="#fff0ca"/>
+      </g>`).join('')}
+    </g></g></g>`;
+  }
+
   function districtArt(car, view='side') {
     if (car.id==='schoolBus') return schoolBusArt(view);
+    if (car.kind==='limousine') return limousineArt(view);
     let art=view==='side'
       ? Scene.CHARS[car.kind]({x:0,y:0,face:'happy',hideNumber:true})
       : car.kind==='bus'||car.kind==='truck' ? trafficLargeFB(car.kind,view) : carFB(car.kind,view,'happy');
@@ -2527,6 +2571,7 @@
       }
     }
     function vehicleLength(car) {
+      if (car.kind==='limousine') return 69;
       if (car.service==='tow') return 57;
       if (car.kind==='minibus') return 50;
       if (car.service==='monster' || isQuarry(car.id) || car.kind==='bus' || car.kind==='truck') return 49;
@@ -3414,7 +3459,7 @@
       if (id==='construction-crane') { crane.start(); return; }
       if (id==='school' || id==='schoolBus') { schoolRoute.start(); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
-      if(districtCar){Scene.sound.object(districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
+      if(districtCar){Scene.sound.object(districtCar.sound ?? districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
       if (id === 'old-fountain') { t.classList.toggle('flowing'); Scene.sound.object('fish'); bubble(p.x,p.y-40,t.classList.contains('flowing')?'Фонтан журчит!':'Тихий фонтан'); return; }
       if (id === 'hospital' || isAmbulance(id)) { dispatchAmbulance(cars.find(c => c.id === id)); return; }
