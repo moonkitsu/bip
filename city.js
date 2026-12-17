@@ -77,6 +77,12 @@
   const VSTREETS = [-1200, -760, -320, 120, 560, 1000, 1600, 2040, 2480, 2920];
   const WORLD = { x: -2210, y: -220, w: 7360, h: 2760 };
   const HOSPITAL = [1820, 470], MARKET = [-550, 470], OLDTOWN = [-760, 205];
+  const POST = { door:[-208,222], stop:[-208,300] };
+  const POST_STOPS = [
+    { door:[-498,182], house:7, toy:'Медвежонок!', kind:'bear' },
+    { door:[-582,188], house:6, toy:'Паровозик!', kind:'train' },
+    { door:[-854,182], house:4, toy:'Уточка!', kind:'duck' },
+  ];
   const RACE = {center:[-1470,1505], overview:[-1520,1550], bounds:[-1701,1175,-1253,1839], laps:2, grid:-65, samples:144};
   const RACE_CARS = [
     {name:'Алый',color:'#db6982',lane:-36},
@@ -1552,6 +1558,13 @@
     add(246,placeSign(-970,246,'Старый город','#79566b'));
   }
 
+  function postOffice() {
+    const [u,v] = POST.door;
+    add(v,quad(u-70,v,u+77,251,'#ded4e6','#807aa4'));
+    const building = shop(u-86,126,u+86,v,80,'#f1d8ba','#8c76bd','Почта',{id:'post-office'});
+    add(126,building.replace('class="tap house"', 'class="tap house map-control" role="button" tabindex="0" aria-label="Почта — отправить фургон"'));
+  }
+
   function schoolHouse() {
     const [u,v] = SCHOOL.door;
     const [x,y] = P(u,v), k = PF(v);
@@ -1716,6 +1729,7 @@
     }
     extraDistricts();
     oldTown();
+    postOffice();
     // фонари вдоль улиц
     for (const v of HSTREETS) for (let u = v>=1260?-1080:-1300; u < 3100; u += 220) {
       const coversGarage = Object.values(GARAGES).some(({street,width,bays})=>
@@ -1742,6 +1756,7 @@
   const DISTRICT_ROUTES = {
     center: [[1000,300],[120,300],[120,940],[1000,940]],
     oldtown: [[-1182,318],[-338,318],[-338,922],[-1182,922]],
+    post: [[120,300],[-1200,300],[-1200,620],[120,620]],
     westPark: [[-742,638],[102,638],[102,1242],[-742,1242]],
     south: [[578,1278],[1582,1278],[1582,1562],[578,1562]],
     hospital: [[1618,318],[2902,318],[2902,922],[1618,922]],
@@ -1752,7 +1767,6 @@
   const DISTRICT_CARS = [
     {id:'limousine',kind:'limousine',label:'Лимузин — остановить или поехать',route:'center',speed:76,scale:.38,at:205,sound:'fara'},
     {id:'oldBus',kind:'bus',label:'Автобус старого города',route:'oldtown',speed:58,scale:.29,at:80},
-    {id:'postVan',kind:'ryzhik',label:'Почтовый фургон',route:'oldtown',speed:72,scale:.32,at:950,color:'#9b87c8'},
     {id:'westMint',kind:'fara',label:'Мятная машинка у парка',route:'westPark',speed:64,scale:.34,at:350,color:'#75bfa9'},
     {id:'westTaxi',kind:'bip',label:'Жёлтое такси',route:'westPark',speed:82,scale:.32,at:1750,color:'#e6bc62',taxi:true},
     {id:'southRose',kind:'fara',label:'Розовая машинка южных улиц',route:'south',speed:69,scale:.34,at:200,color:'#e2a2b9'},
@@ -1764,6 +1778,8 @@
   ];
   const CARS = [
     ...DISTRICT_CARS.map(c=>({...c,face:'happy',traffic:true,go:true})),
+    {id:'postVan',kind:'ryzhik',label:'Почтовый фургон — развезти посылки',route:'post',
+      speed:116,scale:.39,start:POST.stop,color:'#9b87c8',face:'happy',traffic:true,go:false},
     {id:'schoolBus',kind:'bus',label:'Школьный автобус — начать рейс',route:'school',
       speed:117,scale:.32,start:SCHOOL.stop,face:'happy',traffic:true,go:false},
     ...GARAGES.ambulance.bays.map(([u,id],i)=>({id,label:'Скорая номер '+(i+1),garage:'ambulance',
@@ -1925,12 +1941,53 @@
     const grad={bip:'gBip',fara:'gFara',ryzhik:'gRyzhik'}[car.kind];
     if(car.color&&grad)art=art.replaceAll(`url(#${grad})`,car.color);
     art=art.replaceAll(`data-id="${car.kind}"`,`data-id="${car.id}"`);
+    if (car.id==='postVan') {
+      const badge = view==='side' ? envelopeMark(-49,-80,2.7) : envelopeMark(0,-93,2.35);
+      art = view==='side' ? art.slice(0,-12)+badge+'</g></g></g>' : art.slice(0,-4)+badge+'</g>';
+    }
     if(car.taxi) {
       const sign=view==='side'?'<rect x="-28" y="-167" width="48" height="18" rx="5" fill="#fff0c1"/><path d="M-20-163h8v8h-8m16-8h8v8h-8" fill="#6c5463"/>'
         : '<rect x="-23" y="-142" width="46" height="16" rx="5" fill="#fff0c1"/>';
       art=view==='side'?art.replace('<g class="body">','<g class="body">'+sign):art.slice(0,-4)+sign+'</g>';
     }
     return art;
+  }
+
+  function envelopeMark(x,y,scale=1) {
+    return `<g transform="translate(${x},${y}) scale(${scale})">
+      <rect x="-9" y="-6" width="18" height="12" rx="2" fill="#fff7db" stroke="#67558b" stroke-width="1.25"/>
+      <path d="M-8,-4 0,1 8,-4" fill="none" stroke="#8c76bd" stroke-width="1.3" stroke-linejoin="round"/>
+    </g>`;
+  }
+
+  const POST_TOYS = {
+    bear:`<g fill="#ce915e" stroke="#865846" stroke-width="1.5">
+      <ellipse cy="-11" rx="13" ry="12"/><ellipse cx="-10" cy="-4" rx="6" ry="4"/><ellipse cx="10" cy="-4" rx="6" ry="4"/>
+      <circle cx="-10" cy="-32" r="6"/><circle cx="10" cy="-32" r="6"/><circle cy="-24" r="13"/>
+      </g><ellipse cy="-20" rx="6" ry="4.5" fill="#fbe0ad"/><path d="M-5,-26h.2m9.8,0h.2m-5,4h.2" stroke="#513e54" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M0,-12 -7,-16v8ZM0,-12 7,-16v8Z" fill="#dc6a83"/>`,
+    train:`<path d="M-20,-9v-20h15v10h19q5 0 5 5v5Z" fill="#71c5b5" stroke="#4d7296" stroke-width="1.8"/>
+      <rect x="-22" y="-31" width="19" height="5" rx="2" fill="#e97389"/><rect x="-16" y="-23" width="8" height="8" rx="2" fill="#fff1ce"/>
+      <path d="M10,-19v-8h6v9" fill="#e97389" stroke="#4d7296" stroke-width="1.4"/>
+      <path d="M-22,-9h42" stroke="#4d7296" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-13" cy="-6" r="6" fill="#66618e"/><circle cx="8" cy="-5" r="5" fill="#66618e"/>
+      <circle cx="-13" cy="-6" r="2" fill="#fff1ce"/><circle cx="8" cy="-5" r="2" fill="#fff1ce"/>`,
+    duck:`<path d="M-9,-14c-6 0-9-5-12-7 0 13 7 19 20 19 12 0 18-7 17-17l-15-5Z" fill="#ffd675" stroke="#ab784f" stroke-width="1.7"/>
+      <circle cx="7" cy="-24" r="10" fill="#ffe38d" stroke="#ab784f" stroke-width="1.5"/>
+      <path d="M15,-24q12 2 3 6l-4-1" fill="#ee9563" stroke="#ab784f" stroke-width="1.3"/>
+      <circle cx="10" cy="-27" r="1.7" fill="#513e54"/><path d="M-11,-13q8 6 14 0" fill="none" stroke="#d39a50" stroke-width="2" stroke-linecap="round"/>`,
+  };
+  function parcelArt(kind) {
+    return `<rect x="-36" y="-42" width="72" height="53" rx="8" fill="transparent"/>
+      <ellipse cy="2" rx="21" ry="5" fill="#5b4b79" opacity=".27"/>
+      <rect x="-18" y="-23" width="36" height="23" rx="4" fill="#edb879" stroke="#8d6054" stroke-width="1.7"/>
+      <rect x="-4" y="-23" width="8" height="22" fill="#fff0bd"/>
+      <rect x="7" y="-16" width="8" height="6" rx="1" fill="#fff7dc"/>
+      <g class="parcel-toy" opacity="0" pointer-events="none">${POST_TOYS[kind]}</g>
+      <g class="parcel-lid" pointer-events="none">
+        <rect x="-21" y="-29" width="42" height="10" rx="3" fill="#ffd49a" stroke="#8d6054" stroke-width="1.7"/>
+        <path d="M0,-28v8" stroke="#fff1c4" stroke-width="8"/>
+      </g>`;
   }
   function trafficLargeFB(kind,view) {
     const front = view === 'front', w = 86, top = -166;
@@ -2310,6 +2367,7 @@
       { id:'arena', point:ARENA, name:'Монстр-арена', color:'#8b5a69', art:'<rect x="-8" y="-6" width="16" height="10" rx="3" fill="#d6a168"/><circle cx="-7" cy="6" r="4" fill="#5b526e"/><circle cx="7" cy="6" r="4" fill="#5b526e"/>' },
       { id:'market', point:MARKET, name:'Супермаркет', color:'#8a674b', art:'<path d="M-9-6H-6L-3 5H6L9-3H-5M-1 0H7" fill="none" stroke="#8a674b" stroke-width="2" stroke-linejoin="round"/><circle cx="-2" cy="8" r="1.7" fill="#8a674b"/><circle cx="6" cy="8" r="1.7" fill="#8a674b"/>' },
       { id:'oldtown', point:OLDTOWN, drawAt:[OLDTOWN[0],95], name:'Старый город', color:'#9f6370', art:'<path d="M-9 8V-2L-5-8-1-2V8M-1 8V-5L3-10 7-5V8Z" fill="#e6b29a" stroke="#9f6370" stroke-width="1.4"/><path d="M-6 0H-4M2-2H4M2 3H4" stroke="#fff8e9" stroke-width="2"/>' },
+      { id:'post', point:POST.door, drawAt:[POST.door[0],98], overview:[-588,201], name:'Почта', color:'#8c76bd', art:envelopeMark(0,0) },
     ];
     const placeArt = miniPlaces.map(place=>{
       const [x,y]=mapPoint(place.drawAt||place.point);
@@ -2427,9 +2485,9 @@
       const v=Math.max(MAP.v0,Math.min(MAP.v1,(at.y-MAP.pad)/MAP.scale+MAP.v0));
       goMini([u,v]);
     }
-    mini.addEventListener('pointerdown',evt=>{miniDragging=true;mini.setPointerCapture(evt.pointerId);const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place)goMini(place.point,place.fitWidth);else pointMini(evt);});
+    mini.addEventListener('pointerdown',evt=>{miniDragging=true;mini.setPointerCapture(evt.pointerId);const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place)goMini(place.overview||place.point,place.fitWidth);else pointMini(evt);});
     mini.addEventListener('pointermove',evt=>{if(miniDragging)pointMini(evt);});
-    mini.addEventListener('keydown',evt=>{const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place&&(evt.key==='Enter'||evt.key===' ')){evt.preventDefault();goMini(place.point,place.fitWidth);}});
+    mini.addEventListener('keydown',evt=>{const place=miniPlaces.find(p=>p.id===evt.target.closest('[data-map-place]')?.dataset.mapPlace);if(place&&(evt.key==='Enter'||evt.key===' ')){evt.preventDefault();goMini(place.overview||place.point,place.fitWidth);}});
     mini.addEventListener('pointerup',()=>{miniDragging=false;});mini.addEventListener('pointercancel',()=>{miniDragging=false;});
     fit();
     if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
@@ -2499,6 +2557,7 @@
     const airport = mountAirport(svg,placeInDepth,sayAt,reduce);
     const pedestrians = mountPedestrians(svg,placeInDepth,sayAt,reduce);
     const schoolRoute = mountSchoolRoute(schoolBus);
+    const postRoute = mountPostRoute(cars.find(c=>c.id==='postVan'));
     const helicopter = mountPoliceHelicopter(svg,sayAt,reduce);
     const crane = mountCrane(svg,sayAt,sparkle,reduce);
     const race = mountRace(svg,sayAt,reduce);
@@ -2773,6 +2832,7 @@
       crane.tick(dt);
       race.tick(dt);
       holiday.tick(dt);
+      postRoute.tick(dt);
       updateAccident(dt);
       updateCrossing(dt);
       updateSnow(dt);
@@ -2873,8 +2933,8 @@
 
     // У каждого выезда есть участки дороги и остановки. Тот же кадр, что ведёт
     // обычные машинки, проводит их через светофоры и возвращает на круг.
-    function loopTo(car, point, speed) {
-      const path = car.loop, d = wrapDistance(car.d, path.length);
+    function loopTo(car, point, speed, from=car.d) {
+      const path = car.loop, d = wrapDistance(from, path.length);
       return { path, d, end: d + wrapDistance(distanceAt(path, point) - d, path.length), speed, elapsed: 0 };
     }
     function drive(points, speed) {
@@ -2930,6 +2990,122 @@
           fuelLights.forEach(light => light.classList.remove('lit'));
         }
       }
+    }
+
+    function mountPostRoute(van) {
+      const stops = POST_STOPS.map(stop=>({...stop,id:'post-parcel-'+stop.house}));
+      let nextTrip = 1.5;
+      van.g.dataset.state = 'loading';
+
+      function deliver(stop) {
+        const [u,v] = stop.door;
+        const [x,y] = P(u,v), scale = PF(v)*1.13;
+        let parcel, origin;
+        const land = (x,y) => parcel.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${scale.toFixed(3)})`);
+        return dwell(.85,()=>{
+          van.g.dataset.state = 'delivering';
+          parcel = document.createElementNS(svg.namespaceURI,'g');
+          parcel.dataset.id = stop.id;
+          parcel.dataset.state = 'arriving';
+          parcel.setAttribute('class','post-parcel map-control');
+          parcel.setAttribute('pointer-events','none');
+          parcel.innerHTML = parcelArt(stop.kind);
+          origin = vehicleSocket(van,-80,-55);
+          land(...(reduce ? [x,y] : origin));
+          roadLayers.get(bucketOf(v)).appendChild(parcel);
+          stop.parcel = parcel;
+        },progress=>{
+          const t = reduce ? 1 : Math.min(1,progress/.85);
+          if (parcel.dataset.state !== 'arriving') return;
+          land(lerp(origin[0],x,t),lerp(origin[1],y,t)-Math.sin(t*Math.PI)*29);
+          if (t===1) {
+            parcel.dataset.state = 'ready';
+            parcel.removeAttribute('pointer-events');
+            parcel.setAttribute('role','button');
+            parcel.setAttribute('tabindex','0');
+            parcel.setAttribute('aria-label',`Открыть посылку у дома ${stop.house}`);
+          }
+        });
+      }
+
+      function send() {
+        if (van.job) return false;
+        const pending = stops.filter(stop=>!stop.parcel);
+        if (!pending.length) return false;
+        const steps = [];
+        let distance = van.d;
+        function driveTo(point,state) {
+          const step = loopTo(van,point,van.speed,distance);
+          distance = step.end;
+          steps.push({...step,begin:()=>{ van.g.dataset.state = state; }});
+        }
+        for (const stop of pending) {
+          driveTo([stop.door[0],POST.stop[1]],'outbound');
+          steps.push(deliver(stop));
+        }
+        driveTo(POST.stop,'returning');
+        beginTrip(van,'post',steps,POST.stop,()=>{
+          van.g.dataset.state = 'loading';
+          nextTrip = 2.5;
+          showDriving(van,false);
+        });
+        return true;
+      }
+
+      function open(id) {
+        const stop = stops.find(stop=>stop.id===id);
+        const parcel = stop?.parcel;
+        if (parcel?.dataset.state !== 'ready') return;
+        parcel.dataset.state = 'opening';
+        parcel.removeAttribute('tabindex');
+        parcel.setAttribute('aria-disabled','true');
+        parcel.setAttribute('pointer-events','none');
+        stop.reveal = 0;
+        stop.lid = parcel.querySelector('.parcel-lid');
+        stop.toyNode = parcel.querySelector('.parcel-toy');
+        const [x,y] = P(...stop.door,23);
+        Scene.sound.found();
+        sparkle(x,y,13,'#ffe7a0',41);
+        sayAt([...stop.door,44],stop.toy);
+        reveal(stop,0);
+      }
+
+      function reveal(stop,dt) {
+        stop.reveal += dt;
+        const time = stop.reveal;
+        if (time>=1.8) {
+          stop.parcel.remove();
+          stop.parcel = null;
+          stop.lid = stop.toyNode = null;
+          return;
+        }
+        const rise = reduce ? 1 : Math.min(1,time/.32);
+        const lift = 1-(1-rise)**2;
+        const fade = Math.max(0,1-(time-1.23)/.57);
+        stop.lid.setAttribute('transform',`translate(${f(-13*lift)},${f(-13*lift)}) rotate(${f(-28*lift)},-15,-22)`);
+        stop.lid.setAttribute('opacity',1-lift);
+        stop.toyNode.setAttribute('transform',`translate(0,${f(-37*lift)}) scale(${f(.5+.8*lift)})`);
+        stop.toyNode.setAttribute('opacity',rise);
+        stop.parcel.setAttribute('opacity',Math.min(1,fade));
+      }
+
+      return {
+        tick(dt) {
+          for (const stop of stops) if (stop.parcel?.dataset.state==='opening') reveal(stop,dt);
+          if (van.job) return;
+          nextTrip = Math.max(0,nextTrip-dt);
+          if (nextTrip===0) send();
+        },
+        start(point) {
+          if (send()) {
+            Scene.sound.object('ryzhik');
+            sayAt(point,'Везу посылки!');
+          } else {
+            sayAt(point,van.job?'Почтовый фургон в рейсе!':'Посылки у дверей. Открой их!');
+          }
+        },
+        open,
+      };
     }
 
     function mountSchoolRoute(bus) {
@@ -3458,6 +3634,9 @@
       if (id==='police-helicopter') { helicopter.launch(); return; }
       if (id==='construction-crane') { crane.start(); return; }
       if (id==='school' || id==='schoolBus') { schoolRoute.start(); return; }
+      if (id==='post-office') { postRoute.start(POST.door); return; }
+      if (id==='postVan') { const van = cars.find(c=>c.id===id); postRoute.start([van.pos.u,van.pos.v]); return; }
+      if (id.startsWith('post-parcel-')) { postRoute.open(id); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
       if(districtCar){Scene.sound.object(districtCar.sound ?? districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
