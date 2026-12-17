@@ -1766,6 +1766,9 @@
   };
   const DISTRICT_CARS = [
     {id:'limousine',kind:'limousine',label:'Лимузин — остановить или поехать',route:'center',speed:76,scale:.38,at:205,sound:'fara'},
+    {id:'teslaPink',kind:'tesla',label:'Розовая Tesla',route:'center',speed:82,scale:.38,at:430,color:'#e369a5',sound:'bip'},
+    {id:'teslaPurple',kind:'tesla',label:'Фиолетовая Tesla',route:'westPark',speed:80,scale:.38,at:1010,color:'#9560d2',sound:'bip'},
+    {id:'teslaBlue',kind:'tesla',label:'Синяя Tesla',route:'center',speed:74,scale:.38,at:1900,color:'#4b80d9',sound:'bip'},
     {id:'oldBus',kind:'bus',label:'Автобус старого города',route:'oldtown',speed:58,scale:.29,at:80},
     {id:'westMint',kind:'fara',label:'Мятная машинка у парка',route:'westPark',speed:64,scale:.34,at:350,color:'#75bfa9'},
     {id:'westTaxi',kind:'bip',label:'Жёлтое такси',route:'westPark',speed:82,scale:.32,at:1750,color:'#e6bc62',taxi:true},
@@ -1932,9 +1935,52 @@
     </g></g></g>`;
   }
 
+  function teslaArt(color, view) {
+    const glass = '#434463', reflection = '#c9e6f4', tire = '#2c2d48';
+    const shade = mix(color,'#30284e',.38), highlight = mix(color,'#fff2eb',.48);
+    if (view === 'side') {
+      return `<g class="char tesla"><g class="mover"><g class="body">
+        <ellipse cy="4" rx="113" ry="10" fill="#4c5aa6" opacity=".28"/>
+        <path d="M-112,-27V-52Q-112,-62 -98,-64L-81,-67Q-53,-101 -20,-109Q4,-115 29,-107Q48,-100 71,-72L98,-65Q115,-59 116,-45V-29Q115,-19 105,-18H-100Q-112,-18 -112,-27Z" fill="${color}"/>
+        <path d="M-76,-68Q-46,-103 -12,-106Q12,-110 31,-101Q48,-91 64,-73L-74,-68Z" fill="${glass}"/>
+        <path d="M-64,-73Q-37,-99 -9,-101L-15,-74Z M-2,-101Q17,-102 30,-96Q44,-87 54,-77L-8,-74Z" fill="${reflection}" opacity=".72"/>
+        <path d="M-104,-42Q-40,-31 25,-36L111,-44V-30Q110,-23 102,-23H-100Q-105,-23 -104,-29Z" fill="${shade}"/>
+        <path d="M-84,-62Q-18,-58 66,-66L95,-61" fill="none" stroke="${highlight}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-49,-56h12m37,-2h12" stroke="${shade}" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M-109,-55h15l8,5-21,2Z" fill="#ffb3bf"/>
+        <path d="M91,-59l20,6 3,8-16,-4Z" fill="#fff9dc"/>
+        <circle class="hlg" cx="105" cy="-51" r="31" fill="url(#gWarm)"/>
+        ${[-67,68].map(x=>`<g transform="translate(${x},-18)">
+          <circle r="22" fill="${tire}"/><circle r="14" fill="#adbbd1"/>
+          <path class="spin" d="M-10,0H10M0,-10V10M-7,-7L7,7M7,-7L-7,7" stroke="#525878" stroke-width="2.7" stroke-linecap="round"/>
+          <circle r="4" fill="#e1e9f4"/>
+        </g>`).join('')}
+      </g></g></g>`;
+    }
+
+    const front = view === 'front';
+    return `<g class="fb ${view}">
+      <ellipse cy="4" rx="77" ry="11" fill="#4c5aa6" opacity=".28"/>
+      <path d="M-60,-27V-7M60,-27V-7" stroke="${tire}" stroke-width="20" stroke-linecap="round"/>
+      <path d="M-73,-28Q-76,-50 -54,-69L-40,-96Q-36,-108 -18,-111H18Q36,-108 40,-96L54,-69Q76,-50 73,-28Q72,-17 60,-17H-60Q-72,-17 -73,-28Z" fill="${color}"/>
+      <path d="M-49,-72L-34,-99Q-29,-107 -16,-107H16Q29,-107 34,-99L49,-72Z" fill="${glass}"/>
+      <path d="M-40,-77L-29,-97Q-25,-102 -15,-102H15Q25,-102 29,-97L40,-77Z" fill="${reflection}" opacity=".72"/>
+      <path d="M-59,-65Q0,-54 59,-65" fill="none" stroke="${highlight}" stroke-width="4" stroke-linecap="round"/>
+      ${front ? `${Scene.face('happy',0,-88,0,-58,.65)}
+        <path d="M-66,-55q15,2 28,12l-23,-3Z M66,-55q-15,2 -28,12l23,-3Z" fill="#fff9dc"/>
+        <path d="M-7,-46q7,-4 14,0M0,-47v9" fill="none" stroke="#eef3fc" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M-35,-28h70l-8,6h-54Z" fill="${shade}"/>
+        <circle class="hlg" cx="-53" cy="-49" r="29" fill="url(#gWarm)"/><circle class="hlg" cx="53" cy="-49" r="29" fill="url(#gWarm)"/>`
+      : `<path d="M-65,-57l23,4 9,7-29,-3Z M65,-57l-23,4-9,7 29,-3Z" fill="#ff98ad"/>
+        <rect x="-16" y="-42" width="32" height="11" rx="3" fill="#f3eff8"/>
+        <path d="M-56,-24H56" stroke="${shade}" stroke-width="4" stroke-linecap="round"/>`}
+    </g>`;
+  }
+
   function districtArt(car, view='side') {
     if (car.id==='schoolBus') return schoolBusArt(view);
     if (car.kind==='limousine') return limousineArt(view);
+    if (car.kind==='tesla') return teslaArt(car.color,view);
     let art=view==='side'
       ? Scene.CHARS[car.kind]({x:0,y:0,face:'happy',hideNumber:true})
       : car.kind==='bus'||car.kind==='truck' ? trafficLargeFB(car.kind,view) : carFB(car.kind,view,'happy');
