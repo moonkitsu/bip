@@ -23,3 +23,5 @@
 
 Эффекты `animal-sneeze.wav`, `animal-owl.wav`, `animal-hop.wav`, `animal-rustle.wav` и `animal-splash.wav` синтезированы для этой сказки.
 Короткая сирена `siren.wav` записана из двух синтезированных тонов, которые уже использовались для Динь-Дона.
+
+`electric-car.wav` — короткий фрагмент записи разгона Tesla Model S Plaid [Acceleration of an electric car](https://freesound.org/people/justVova/sounds/761685/) автора justVova, лицензия [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Фрагмент отфильтрован и дополнен мягким синтезированным нарастающим тоном.

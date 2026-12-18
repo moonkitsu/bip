@@ -1766,9 +1766,9 @@
   };
   const DISTRICT_CARS = [
     {id:'limousine',kind:'limousine',label:'Лимузин — остановить или поехать',route:'center',speed:76,scale:.38,at:205,sound:'fara'},
-    {id:'teslaPink',kind:'tesla',label:'Розовая Tesla',route:'center',speed:82,scale:.38,at:430,color:'#e369a5',sound:'bip'},
-    {id:'teslaPurple',kind:'tesla',label:'Фиолетовая Tesla',route:'westPark',speed:80,scale:.38,at:1010,color:'#9560d2',sound:'bip'},
-    {id:'teslaBlue',kind:'tesla',label:'Синяя Tesla',route:'center',speed:74,scale:.38,at:1900,color:'#4b80d9',sound:'bip'},
+    {id:'teslaPink',kind:'tesla',label:'Розовая Tesla',route:'center',speed:82,scale:.38,at:430,color:'#e369a5'},
+    {id:'teslaPurple',kind:'tesla',label:'Фиолетовая Tesla',route:'westPark',speed:80,scale:.38,at:1010,color:'#9560d2'},
+    {id:'teslaBlue',kind:'tesla',label:'Синяя Tesla',route:'center',speed:74,scale:.38,at:1900,color:'#4b80d9'},
     {id:'oldBus',kind:'bus',label:'Автобус старого города',route:'oldtown',speed:58,scale:.29,at:80},
     {id:'westMint',kind:'fara',label:'Мятная машинка у парка',route:'westPark',speed:64,scale:.34,at:350,color:'#75bfa9'},
     {id:'westTaxi',kind:'bip',label:'Жёлтое такси',route:'westPark',speed:82,scale:.32,at:1750,color:'#e6bc62',taxi:true},

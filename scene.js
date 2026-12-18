@@ -10,6 +10,7 @@
   const sampleFiles = {
     hornSmall: 'sounds/horn-small.mp3', hornClassic: 'sounds/horn-classic.mp3',
     hornDouble: 'sounds/horn-double.mp3', hornTruck: 'sounds/horn-truck.mp3',
+    electricCar: 'sounds/electric-car.wav',
     star: 'sounds/star.mp3', sparkle: 'sounds/sparkle.mp3', crunch: 'sounds/crunch.mp3',
     dog: 'sounds/dog.mp3', bird: 'sounds/bird-melodic.mp3', mouse: 'sounds/mouse.mp3',
     sneeze: 'sounds/animal-sneeze.wav', owl: 'sounds/animal-owl.wav', hop: 'sounds/animal-hop.wav',
@@ -191,6 +192,7 @@
   // The map, reader, and search scenes all use these recordings. A cue is [sample, volume, rate].
   const cueGroups = [
     [['bip'], ['hornSmall', .30, 1.04]],
+    [['tesla'], ['electricCar', .28]],
     [['fara'], ['hornClassic', .27, .97]],
     [['papa'], ['hornTruck', .26, .88]],
     [['ryzhik'], ['hornSmall', .27, 1.14]],

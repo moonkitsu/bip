@@ -1,7 +1,7 @@
-const CACHE = 'bip-v65';
+const CACHE = 'bip-v66';
 const FILES = ['./', './index.html', './app.js', './scene.js', './art.js', './story.js', './city.js', './tasks.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
-  './sounds/horn-small.mp3', './sounds/horn-classic.mp3', './sounds/horn-double.mp3', './sounds/horn-truck.mp3',
+  './sounds/horn-small.mp3', './sounds/horn-classic.mp3', './sounds/horn-double.mp3', './sounds/horn-truck.mp3', './sounds/electric-car.wav',
   './sounds/star.mp3', './sounds/sparkle.mp3', './sounds/crunch.mp3', './sounds/dog.mp3',
   './sounds/bird-melodic.mp3', './sounds/mouse.mp3', './sounds/animal-sneeze.wav', './sounds/animal-owl.wav',
   './sounds/animal-hop.wav', './sounds/animal-rustle.wav', './sounds/animal-splash.wav',
