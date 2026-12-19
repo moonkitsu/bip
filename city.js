@@ -75,25 +75,37 @@
   }
   const HSTREETS = [300, 620, 940, 1260, 1580];
   const VSTREETS = [-1200, -760, -320, 120, 560, 1000, 1600, 2040, 2480, 2920];
+  const LANE = 32, ROAD_HALF = 64, SIDEWALK = 14;
+  const BLOCK_EDGE = ROAD_HALF + SIDEWALK, WALK_LINE = ROAD_HALF + SIDEWALK / 2;
+  const PARKING_BAYS = [
+    {street:300, side:-1, u0:640, u1:732, depth:58},
+    {street:940, side:1, u0:-242, u1:42, depth:60},
+    {street:940, side:1, u0:200, u1:482, depth:60, slots:[333]},
+    {street:940, side:1, u0:642, u1:920, depth:60, slots:[780]},
+    {street:300, side:-1, u0:-240, u1:-84, depth:58},
+    {street:1580, side:-1, u0:2184, u1:2328, depth:52},
+  ];
+  const MARKET_PARK = {u:-682,v:490,count:3,depth:52};
+  const TOW_PARK = {u:-1620,v:490,count:3,depth:52,width:344};
   const WORLD = { x: -2210, y: -220, w: 7360, h: 2760 };
   const HOSPITAL = [1820, 470], MARKET = [-550, 470], OLDTOWN = [-760, 205];
-  const POST = { door:[-208,222], stop:[-208,300] };
+  const POST = { door:[-162,164], stop:[-162,300] };
   const POST_STOPS = [
-    { door:[-498,182], house:7, toy:'Медвежонок!', kind:'bear' },
-    { door:[-582,188], house:6, toy:'Паровозик!', kind:'train' },
-    { door:[-854,182], house:4, toy:'Уточка!', kind:'duck' },
+    { door:[-512,182], house:7, toy:'Медвежонок!', kind:'bear' },
+    { door:[-584,188], house:6, toy:'Паровозик!', kind:'train' },
+    { door:[-872,182], house:4, toy:'Уточка!', kind:'duck' },
   ];
-  const RACE = {center:[-1470,1505], overview:[-1520,1550], bounds:[-1701,1175,-1253,1839], laps:2, grid:-65, samples:144};
+  const RACE = {center:[-1485,1505], overview:[-1535,1550], bounds:[-1701,1175,-1279,1839], laps:2, grid:-65, samples:144};
   const RACE_CARS = [
     {name:'Алый',color:'#db6982',lane:-36},
     {name:'Синий',color:'#7287d4',lane:0},
     {name:'Мятный',color:'#52ac96',lane:36},
   ];
   const FIRE_STATION = [815, 760], POLICE_STATION = [-985, 760], ARENA = [3320, 795];
-  const SCHOOL = { point:[2256,1500], stop:[2256,1580], door:[2256,1456] };
+  const SCHOOL = { point:[2256,1500], stop:[2256,1580], door:[2256,1446] };
   const SCHOOL_STOPS = [
-    { point:[2244,940], name:'Снежный парк', wait:[[2221,997],[2237,1009]], home:[[2196,1018],[2222,1025]] },
-    { point:[2680,940], name:'Восточные дома', wait:[[2657,997],[2673,1009]], home:[[2632,1022],[2660,1028]] },
+    { point:[2244,940], name:'Снежный парк', wait:[[2221,940+WALK_LINE],[2237,940+WALK_LINE]], home:[[2196,1030],[2222,1038]] },
+    { point:[2680,940], name:'Восточные дома', wait:[[2657,940+WALK_LINE],[2673,940+WALK_LINE]], home:[[2632,1034],[2660,1040]] },
   ];
   const SCHOOL_KIDS = [
     {coat:'#dc718c',accent:'#ffcf73',skin:'#e0a37d',hat:'beanie'},
@@ -101,9 +113,9 @@
     {coat:'#8a76bd',accent:'#ffa68b',skin:'#f3c294',hat:'earmuffs'},
     {coat:'#5b9d91',accent:'#f2cf66',skin:'#bb8269',hat:'hood'},
   ].map(kid=>({...kid,kind:'schoolkid'}));
-  const POLICE_ROOF = { left:-1148, back:682, right:-832, front:804, height:104 };
+  const POLICE_ROOF = { left:-1122, back:698, right:-838, front:804, height:104 };
   const GARAGES = {
-    fire:{ front:804, street:940, width:78, bays:[[720,'fireA'],[810,'fireB'],[900,'mayak']] },
+    fire:{ front:804, street:940, width:78, bays:[[710,'fireA'],[795,'fireB'],[880,'mayak']] },
     police:{ front:POLICE_ROOF.front, street:940, width:82, bays:[[-1078,'policeA'],[-988,'policeB','minibus'],[-898,'policeC']] },
     ambulance:{ front:492, street:620, width:82, bays:[[1770,'ambulanceA'],[1860,'ambulanceB']] },
   };
@@ -118,8 +130,8 @@
   const HELIPAD = [-911,743,POLICE_ROOF.height];
   const ACCIDENT = { point:[1430,427], policeBay:[1330,510], ambulanceBay:[1510,510] };
   const AIRPORT = {
-    center: [3336,125], runway: [2998,175,3680,250], apron: [2998,26,3643,170],
-    west: 3038, east: 3634, strip: 213, taxi: 140, stand: 70,
+    center: [3336,125], runway: [2998,150,3680,222], apron: [2998,26,3643,145],
+    west: 3038, east: 3634, strip: 186, taxi: 132, stand: 70,
   };
   const PLANES = [
     { u: 3090, color: '#78a3d8', name: 'Голубой самолёт' },
@@ -127,16 +139,16 @@
     { u: 3430, color: '#77baa8', name: 'Мятный самолёт' },
   ];
   const PEDESTRIANS = [
-    {kind:'shopper',from:[-672,575],to:-476,pace:31,offset:1.4,coat:'#d68b6f',accent:'#78a69b',skin:'#e0a37d',hat:'beanie',label:'Покупательница',line:'Несём покупки домой!'},
-    {kind:'courier',from:[1150,574],to:1260,pace:35,offset:.3,coat:'#6c9eac',accent:'#f2c373',skin:'#f3c294',hat:'cap',label:'Курьер с посылкой',line:'Кому посылку?'},
-    {kind:'dog-walker',from:[1710,895],to:1925,pace:34,offset:3.4,coat:'#8e83bd',accent:'#d998a8',skin:'#bd816e',hat:'earmuffs',label:'Пешеход с собакой',line:'Пойдём гулять, Тоша!'},
+    {kind:'shopper',from:[-672,620-WALK_LINE],to:-476,pace:31,offset:1.4,coat:'#d68b6f',accent:'#78a69b',skin:'#e0a37d',hat:'beanie',label:'Покупательница',line:'Несём покупки домой!'},
+    {kind:'courier',from:[1150,620-WALK_LINE],to:1260,pace:35,offset:.3,coat:'#6c9eac',accent:'#f2c373',skin:'#f3c294',hat:'cap',label:'Курьер с посылкой',line:'Кому посылку?'},
+    {kind:'dog-walker',from:[1710,940-WALK_LINE],to:1925,pace:34,offset:3.4,coat:'#8e83bd',accent:'#d998a8',skin:'#bd816e',hat:'earmuffs',label:'Пешеход с собакой',line:'Пойдём гулять, Тоша!'},
     {kind:'reader',from:[2170,862],coat:'#809bbd',accent:'#e5af78',skin:'#e9b38e',hat:'hood',label:'Читательница на скамейке',line:'Что дальше в сказке?'},
-    {kind:'photographer',from:[3140,254],to:3280,pace:30,offset:4.7,coat:'#b17d95',accent:'#ead0a1',skin:'#b8785a',hat:'hair',label:'Фотограф у аэропорта',line:'Снимаю самолёты!'},
-    {kind:'sweeper',from:[28,987],coat:'#729679',accent:'#edac87',skin:'#efd0a3',hat:'beanie',label:'Дворник с метлой',line:'Подметаю тротуар!'},
+    {kind:'photographer',from:[3140,300-WALK_LINE],to:3280,pace:30,offset:4.7,coat:'#b17d95',accent:'#ead0a1',skin:'#b8785a',hat:'hair',label:'Фотограф у аэропорта',line:'Снимаю самолёты!'},
+    {kind:'sweeper',from:[28,940+WALK_LINE],coat:'#729679',accent:'#edac87',skin:'#efd0a3',hat:'beanie',label:'Дворник с метлой',line:'Подметаю тротуар!'},
   ];
   const WORKSHOP = [-1430,470], TOW_SCALE = .36, RECOVERY_SCALE = .28;
   const TOW_RAMP = [-224,0], TOW_BED = [-88,-70];
-  const TOW_PICKUP = [56,1018], TOW_DROPOFF = [-1368,552];
+  const TOW_PICKUP = [0,1047], TOW_DROPOFF = [-1368,516];
   const rampFoot = ([u,v]) => [u + TOW_RAMP[0]*TOW_SCALE,v];
   const BROKEN_CAR = rampFoot(TOW_PICKUP), REPAIR_BAY = rampFoot(TOW_DROPOFF);
   const ARENA_RAMP = { start:3290, crest:3370, height:35, north:832, south:862, run:842 };
@@ -147,30 +159,29 @@
     { id: 'workshop-fire', kind: 'fire', point: [3036,554], stop: [3085,582], via: [[982,922],[982,638],[1618,638],[2498,638],[2975,638],[3023,582]], label: 'Поможем соседям потушить огонь!' },
   ];
   const PLAZA = [560, 620];
-  const CROSSING = { u: 375, v: 940, north: 882, south: 996 };
-  const SNOWBANK = [1006, 530], PUMP = [1068, 820];
+  const CROSSING = { u: 375, v: 940, north: 940-WALK_LINE, south: 940+WALK_LINE };
+  const SNOWBANK = [1006, 530], PUMP = [1090, 820];
   const westRoadEnd = v => v >= 1260 ? -1252 : -1700;
   function streets() {
     let s = '';
     const ROAD = '#aab9e8', ROADN = '#635f9f', SIDE = '#e5edff';
     const eastEnd = v => v === 620 || v === 940 ? 3720 : 3300;
-    for (const v of HSTREETS) s += quad(westRoadEnd(v), v - 52, eastEnd(v), v + 52, SIDE, '#8686c0');
-    for (const u of VSTREETS) s += quad(u - 52, -60, u + 52, 2300, SIDE, '#8686c0');
-    for (const v of HSTREETS) s += quad(westRoadEnd(v), v - 40, eastEnd(v), v + 40, ROAD, ROADN);
-    for (const u of VSTREETS) s += quad(u - 40, -60, u + 40, 2300, ROAD, ROADN);
+    for (const v of HSTREETS) s += quad(westRoadEnd(v), v - BLOCK_EDGE, eastEnd(v), v + BLOCK_EDGE, SIDE, '#8686c0');
+    for (const u of VSTREETS) s += quad(u - BLOCK_EDGE, -60, u + BLOCK_EDGE, 2300, SIDE, '#8686c0');
+    for (const v of HSTREETS) s += quad(westRoadEnd(v), v - ROAD_HALF, eastEnd(v), v + ROAD_HALF, ROAD, ROADN, 'data-road-axis="horizontal"');
+    for (const u of VSTREETS) s += quad(u - ROAD_HALF, -60, u + ROAD_HALF, 2300, ROAD, ROADN, 'data-road-axis="vertical"');
     for (const v of HSTREETS) s += `<polyline points="${pts([P(westRoadEnd(v), v), P(eastEnd(v), v)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/>`;
     for (const u of VSTREETS) s += `<polyline points="${pts([P(u, -60), P(u, 2300)])}" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="20 22" opacity=".6"/>`;
     // зебры у перекрёстков
     for (const u of VSTREETS) for (const v of HSTREETS) {
       if (u === PLAZA[0] && v === PLAZA[1]) continue;
-      for (let i = 0; i < 5; i++) s += quad(u - 34 + i * 15, v - 64, u - 26 + i * 15, v - 46, '#f4f6ff', '#8f98cc');
+      for (let x = u - ROAD_HALF + 6; x < u + ROAD_HALF - 8; x += 16) {
+        s += quad(x, v - ROAD_HALF - 21, x + 8, v - ROAD_HALF - 3, '#f4f6ff', '#8f98cc');
+      }
     }
     const { u, v } = CROSSING;
-    s += quad(u - 23, v - 40, u + 23, v + 40, ROAD, ROADN);
-    for (let dv = -36; dv < 40; dv += 15) s += quad(u - 23, v + dv, u + 23, v + dv + 8, '#fffaf2', '#d2d7fa');
-    s += quad(1010, PUMP[1] - 18, 1285, 907, SIDE, '#8686c0');
-    s += quad(-300, 1002, 106, 1034, SIDE, '#8686c0');
-    s += quad(2998,535,3140,605,SIDE,'#8686c0');
+    s += quad(u - 23, v - ROAD_HALF, u + 23, v + ROAD_HALF, ROAD, ROADN);
+    for (let dv = -ROAD_HALF + 4; dv < ROAD_HALF - 4; dv += 15) s += quad(u - 23, v + dv, u + 23, v + dv + 8, '#fffaf2', '#d2d7fa');
     return s;
   }
   function plaza() {
@@ -280,7 +291,7 @@
            ${door ? '<path d="M-4,0v-12q4,-6 8,0V0Z" fill="#8b7098"/><path d="M-14,-19h7v8h-7zM7,-19h7v8H7z" fill="#fff1cd"/>' : '<path d="M-14,-7H13" stroke="#fff1cf" stroke-width="2" opacity=".8"/>'}`;
       return `<g class="crane-material" data-block="${i}" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">${shape}</g>`;
     };
-    const workyard = quad(1056,368,1290,473,'#dcd6d8','#7d7793')
+    const workyard = quad(1000+BLOCK_EDGE,300+BLOCK_EDGE,1290,473,'#dcd6d8','#7d7793')
       + quad(1241,392,1286,442,'#bfc9df','#8581a4')
       + blocks.map(({u})=>quad(u-20,412,u+26,441,'#e5e2e8','#8e8aa9')).join('');
     return `<g class="tap map-control" data-id="construction-crane" data-state="ready" data-built="0" role="button" tabindex="0" aria-label="Строительный кран — построить домик">
@@ -560,8 +571,9 @@
   // газоны-кварталы чуть приподняты
   function lawns() {
     const edges = [-1700, ...VSTREETS, 3300];
-    const U = edges.slice(0, -1).map((u, i) => [u + (i ? 52 : 0), edges[i + 1] - (i < edges.length - 2 ? 52 : 0)]);
-    const V = [[-60, 248], [352, 568], [672, 888], [992, 1208], [1312, 1528], [1632, 1848], [1952, 2300]];
+    const U = edges.slice(0, -1).map((u, i) => [u + (i ? BLOCK_EDGE : 0), edges[i + 1] - (i < edges.length - 2 ? BLOCK_EDGE : 0)]);
+    const rows = [-60,...HSTREETS,1900,2300];
+    const V = rows.slice(0,-1).map((v,i)=>[v+(i?BLOCK_EDGE:0),rows[i+1]-(i<rows.length-2?BLOCK_EDGE:0)]);
     let s = '';
     for (const [v0, v1] of V) for (const [u0, u1] of U) {
       s += `<polygon ${paint('#cbd0fb', '#6e6cae')} points="${pts([P(u0, v1), P(u1, v1), P(u1, v1, 6), P(u0, v1, 6)])}"/>`;
@@ -594,14 +606,27 @@
     const [x,y] = P(u,v,z), k = PF(v), w = Math.max(100, label.length * 10) * k;
     return `<g pointer-events="none"><rect x="${f(x-w/2)}" y="${f(y-29*k)}" width="${f(w)}" height="${f(26*k)}" rx="${f(9*k)}" fill="#fff7e6"/><text x="${f(x)}" y="${f(y-11*k)}" text-anchor="middle" font-size="${f(16*k)}" font-weight="800" fill="${color}">${label}</text></g>`;
   }
-  function parking(u0, v0, count, medical = false) {
-    let s = quad(u0, v0, u0+count*90+16, v0+66, '#becce3', '#5b659b');
-    for (let i=0;i<=count;i++) s += `<polyline points="${pts([P(u0+8+i*90,v0+6),P(u0+8+i*90,v0+58)])}" stroke="#fff8e9" stroke-width="3" fill="none"/>`;
+  function parking(u0, v0, count, medical = false, depth=66, width=count*90+16) {
+    let s = quad(u0, v0, u0+width, v0+depth, '#becce3', '#5b659b', 'data-parking="lot"');
+    const space = (width-16)/count;
+    for (let i=0;i<=count;i++) s += `<polyline points="${pts([P(u0+8+i*space,v0+4),P(u0+8+i*space,v0+depth-4)])}" stroke="#fff8e9" stroke-width="3" fill="none"/>`;
     const [x,y]=P(u0+25,v0+20);
     s += `<text x="${f(x)}" y="${f(y)}" font-size="18" font-weight="800" fill="#4c5c8f">P</text>`;
     if (!medical) for (let i=0;i<count-1;i++) {
-      const [x,y]=P(u0+56+i*90,v0+44), k=PF(v0+44);
+      const v = v0+depth/2, [x,y]=P(u0+8+(i+.5)*space,v), k=PF(v);
       s += `<g transform="translate(${f(x)},${f(y)}) scale(${f(k*.22)})" pointer-events="none">${Scene.CHARS[['fara','papa','ryzhik'][i%3]]({x:0,y:0,hideNumber:true})}</g>`;
+    }
+    return s;
+  }
+  function parkingBay(bay) {
+    const {street,side,u0,u1,depth,slots=[]} = bay;
+    const curb = street+side*BLOCK_EDGE, end = curb+side*depth;
+    const near = Math.min(curb,end), far = Math.max(curb,end);
+    const edge = street+side*ROAD_HALF;
+    let s = quad(u0,Math.min(edge,curb),u1,Math.max(edge,curb),'#d0d8e8','#747da4');
+    s += quad(u0,near,u1,far,'#becce3','#5b659b','data-parking="bay"');
+    for (const u of [u0+4,...slots,u1-4]) {
+      s += `<polyline points="${pts([P(u,near+4),P(u,far-4)])}" stroke="#fff8e9" stroke-width="2.5" fill="none"/>`;
     }
     return s;
   }
@@ -644,7 +669,7 @@
     const fire = kind === 'fire';
     const garage = GARAGES[kind];
     const {left:u0,back,right:u1,front,height} = fire
-      ? { left:672, back:682, right:948, front:garage.front, height:104 } : POLICE_ROOF;
+      ? { left:664, back:698, right:924, front:garage.front, height:104 } : POLICE_ROOF;
     const id = fire ? 'firestation' : 'police-station';
     const label = fire ? 'Пожарная часть' : 'Полиция';
     const color = fire ? '#b95162' : '#446caa';
@@ -662,7 +687,7 @@
     return garageApron(garage)+s+garageDoors(garage,fire?'Пожарная':'Полиция',fire?'#e7828b':'#6d91bc');
   }
   function garageApron({ front,street,width,bays }) {
-    return bays.map(([u])=>quad(u-width/2,front,u+width/2,street-35,'#c8d4e9','#8390b7')).join('');
+    return bays.map(([u])=>quad(u-width/2,front,u+width/2,street-ROAD_HALF,'#c8d4e9','#8390b7')).join('');
   }
   function garageDoors({ front,width,bays },label,color) {
     return bays.map(([u,id,kind],i)=>{
@@ -760,8 +785,8 @@
     return { launch, tick };
   }
   function accidentSite() {
-    const apron = quad(1298,421,1540,566,'#c7cfe5','#858aae')
-      + [ACCIDENT.policeBay,ACCIDENT.ambulanceBay].map(([u])=>quad(u-29,551,u+29,582,'#c7cfe5','#858aae')).join('');
+    const apron = quad(1298,421,1540,620-ROAD_HALF,'#c7cfe5','#858aae')
+      + [ACCIDENT.policeBay,ACCIDENT.ambulanceBay].map(([u])=>quad(u-29,551,u+29,620-ROAD_HALF,'#c7cfe5','#858aae')).join('');
     const car = (id,u,v,flip) => {
       const [x,y] = P(u,v), k = .24*PF(v);
       const art = Scene.CHARS[id]({x:0,y:0,face:'sad',hideNumber:true}).replaceAll(`data-id="${id}"`,'');
@@ -806,8 +831,8 @@
     return `<g class="rescue-site" data-incident="${call.id}" data-kind="${call.kind}" data-state="idle" pointer-events="none" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">${art}</g>`;
   }
   function monsterArena() {
-    let s = quad(2985,678,3635,894,'#d7c1a8','#84769a');
-    s += quad(3010,700,3610,872,'#a7abc8','#66628c');
+    let s = quad(2998,620+BLOCK_EDGE,3635,940-BLOCK_EDGE,'#d7c1a8','#84769a');
+    s += quad(3010,700,3610,862,'#a7abc8','#66628c');
     s += `<polyline points="${pts([[3060,795],[3536,795],[3580,813],[3536,852],[3060,852],[3020,825],[3060,795]].map(p=>P(...p)))}" fill="none" stroke="#fff1cc" stroke-width="3" stroke-dasharray="14 10"/>`;
     s += quad(3160,788,3425,818,'#c6af96','#8b718e');
     // The wedge has a rising deck and a visible landing strip beyond it.
@@ -816,18 +841,18 @@
     s += `<polygon points="${deck}" fill="#e9b468"/>
       <polygon points="${pts([P(crest,north),P(crest,north,height),P(crest,south,height),P(crest,south)])}" fill="#a77a6a"/>
       <polyline points="${deck}" stroke="#fff1c8" stroke-width="3" fill="none"/>`;
-    s += parking(3024,686,3,true);
-    for (const v of [685,885]) for(let u=3000;u<3620;u+=28) {
+    s += parking(3024,620+BLOCK_EDGE,3,true,68);
+    for (const v of [701,858]) for(let u=3000;u<3620;u+=28) {
       const [x,y]=P(u,v,10);
       s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(11*PF(v))}" ry="${f(5*PF(v))}" fill="${(u-3000)/28%2?'#9c8db6':'#f3d9ac'}"/>`;
     }
-    for (let i=0;i<3;i++) s += quad(3380,684-i*13,3610,696-i*13,'#c6a9c5','#7f6d9c',`data-seat-row="${i}"`);
-    s += placeSign(3310,680,'Монстр-арена','#8b5a69',42);
+    for (let i=0;i<3;i++) s += quad(3380,700+i*13,3610,712+i*13,'#c6a9c5','#7f6d9c',`data-seat-row="${i}"`);
+    s += placeSign(3310,700,'Монстр-арена','#8b5a69',42);
     return `<g class="tap map-control monster-arena" data-id="monster-arena" role="button" tabindex="0" aria-label="Монстр-арена — запустить трюки">${s}</g>`;
   }
   function airportBuildings() {
     const { runway, apron, strip, taxi, stand } = AIRPORT;
-    let ground = quad(2987,-58,3694,252,'#e1e9fa','#7774a8');
+    let ground = quad(2998,-58,3694,300-BLOCK_EDGE,'#e1e9fa','#7774a8');
     ground += quad(...apron,'#c9d6e7','#656c99');
     ground += quad(...runway,'#9998b8','#56547e');
     ground += quad(2998,taxi-13,3048,strip+10,'#a8adc8','#5f638d');
@@ -844,7 +869,7 @@
     for (const end of [3018,3650]) for (let v=strip-23; v<strip+28; v+=10) {
       ground += quad(end,v,end+14,v+4,'#fff9ee','#d6d3eb');
     }
-    for (const v of [179,247]) for (let u=3006; u<=3666; u+=55) {
+    for (const v of [runway[1]+4,runway[3]-3]) for (let u=3006; u<=3666; u+=55) {
       const [x,y] = P(u,v);
       ground += `<g transform="translate(${f(x)},${f(y)})" pointer-events="none">
         <circle class="airport-light-glow" cy="-1" r="6" fill="url(#gWarm)"/>
@@ -1538,13 +1563,14 @@
     const kinds=['gothic','stepped','pinnacle','curved','curved','gothic','stepped','pinnacle'];
     const heights=[146,165,155,148,158,142,170,152];
     let n=0;
-    for(const u0 of [-1148,-708]) {
-      let ground=quad(u0-4,164,u0+340,248,'#ddd3cd','#8581a4');
+    for(const u0 of [-1200+BLOCK_EDGE,-760+BLOCK_EDGE]) {
+      const end = u0+4*71;
+      let ground=quad(u0,164,end,300-BLOCK_EDGE,'#ddd3cd','#8581a4');
       // Камни мостовой в проекции, со сдвигом рядов.
-      for(let v=172;v<247;v+=13)for(let u=u0+((v-172)/13%2)*14;u<u0+332;u+=28)
+      for(let v=172;v+10<=300-BLOCK_EDGE;v+=13)for(let u=u0+((v-172)/13%2)*14;u+24<=end;u+=28)
         ground+=`<polygon points="${pts([P(u,v),P(u+24,v),P(u+24,v+10),P(u,v+10)])}" ${paint((u-u0)%3?'#ece2d7':'#d7c9bd','#8c88aa')} stroke="#b6a8ad" stroke-width=".4"/>`;
       add(25,ground);
-      for(let i=0;i<4;i++,n++) add(46,oldTownHouse(u0+i*84,84,160,heights[n],55+(n%3)*10,palette[n],kinds[n],n));
+      for(let i=0;i<4;i++,n++) add(46,oldTownHouse(u0+i*71,71,160,heights[n],55+(n%3)*10,palette[n],kinds[n],n));
     }
     const [x,y]=P(-540,210),k=PF(210);
     add(205,`<g class="tap map-control" data-id="old-fountain" role="button" tabindex="0" aria-label="Фонтан старого города" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
@@ -1555,21 +1581,21 @@
       <path d="M-28,-5 Q0,-18 28,-5" fill="none" stroke="#fff5f0" stroke-width="3"/>
     </g>`);
     add(220,bench(-1020,220));add(220,bench(-420,220));add(220,lamp(-1125,220));add(220,lamp(-392,220));
-    add(246,placeSign(-970,246,'Старый город','#79566b'));
+    add(220,placeSign(-970,220,'Старый город','#79566b'));
   }
 
   function postOffice() {
     const [u,v] = POST.door;
-    add(v,quad(u-70,v,u+77,251,'#ded4e6','#807aa4'));
-    const building = shop(u-86,126,u+86,v,80,'#f1d8ba','#8c76bd','Почта',{id:'post-office'});
+    const building = shop(u-80,80,u+86,v,80,'#f1d8ba','#8c76bd','Почта',{id:'post-office'});
     add(126,building.replace('class="tap house"', 'class="tap house map-control" role="button" tabindex="0" aria-label="Почта — отправить фургон"'));
   }
 
   function schoolHouse() {
     const [u,v] = SCHOOL.door;
     const [x,y] = P(u,v), k = PF(v);
-    add(1320,quad(2093,1320,2427,1527,'#e1ecef','#6778a1'));
-    add(1440,quad(u-37,v,u+37,1532,'#d7cbd1','#72729b'));
+    add(1338,quad(2040+BLOCK_EDGE,1260+BLOCK_EDGE,2480-BLOCK_EDGE,1580-BLOCK_EDGE,'#e1ecef','#6778a1'));
+    add(1440,quad(u-37,v,u+37,1580-BLOCK_EDGE,'#d7cbd1','#72729b')+
+      parkingBay(PARKING_BAYS.find(bay=>bay.street===SCHOOL.stop[1])));
     const wings = box(2128,1350,2384,v,96,'#efbf9f','#659ba3',{id:'school',rh:28});
     const building = wings.replace('class="tap house"', 'class="tap house school-house map-control" role="button" tabindex="0" aria-label="Школа — отправить школьный автобус"');
     const entrance = `<g pointer-events="none" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
@@ -1585,9 +1611,9 @@
       <path d="M-29,-3h58m-63,5h68" stroke="#a49ba8" stroke-width="4" stroke-linecap="round"/>
     </g>`;
     add(1350,building.replace(/<\/g>$/,entrance+'</g>'));
-    add(1500,fir(2119,1500,.76));
-    add(1502,bench(2350,1502));
-    add(1505,fence(2089,2180,1505,'#a5c9ca')+fence(2334,2416,1505,'#a5c9ca'));
+    add(1487,fir(2134,1487,.76));
+    add(1492,bench(2350,1492));
+    add(1498,fence(2120,2180,1498,'#a5c9ca')+fence(2334,2398,1498,'#a5c9ca'));
   }
   function schoolStop(u,v,label) {
     const [x,y] = P(u,v), k = PF(v);
@@ -1600,10 +1626,11 @@
   }
 
   function extraDistricts() {
-    const blocks=[[-1148,-812],[-708,-372],[1652,1988],[2092,2428],[2532,2868]];
+    const blocks=[[-1200,-760],[-760,-320],[1600,2040],[2040,2480],[2480,2920]]
+      .map(([left,right])=>[left+BLOCK_EDGE,right-BLOCK_EDGE]);
     const colors=[['#ffccaf','#bc84b4'],['#bde7dd','#579ba9'],['#d5c8f6','#8c8ed1'],['#f5c2d4','#ab759c'],['#f9dfa6','#6c9ebd']];
     for (let row=0;row<5;row++) for (let col=0;col<blocks.length;col++) {
-      const [u0,u1]=blocks[col], v0=352+row*320, v1=v0+216;
+      const [u0,u1]=blocks[col], street=300+row*320, v0=street+BLOCK_EDGE, v1=street+320-BLOCK_EDGE;
       if (row===0 && (col===1 || col===2)) continue;
       if (row===3 && col===3) continue; // school
       if (row===1 && col===0) continue; // police station and its own parking court
@@ -1612,7 +1639,7 @@
         add(v0,quad(u0+8,v0+8,u1-8,v1-8,'#d7e9de','#637da1'));
         add(v0+15,pond((u0+u1)/2,v0+110,74,40));
         for (let i=0;i<5;i++) {
-          const [u,v] = row===1 && col===1 && i===1 ? [-402,836] : [u0+35+i*62,v0+40+(i%2)*120];
+          const [u,v] = row===1 && col===1 && i===1 ? [-402,836] : [lerp(u0+30,u1-30,i/4),v0+30+(i%2)*(v1-v0-60)];
           add(v,i%2 ? fir(u,v,.85) : roundTree(u,v,.9));
         }
         add(v1-25,bench(u0+80,v1-25)); add(v1-20,lamp(u1-38,v1-20));
@@ -1620,10 +1647,10 @@
         continue;
       }
       for (let i=0;i<2;i++) {
-        const u=u0+18+i*160,w=122,[wall,roof]=colors[(row+col+i)%colors.length], h=76+((col+row+i)%3)*23;
+        const w=112, u=i===0?u0+12:u1-12-w,[wall,roof]=colors[(row+col+i)%colors.length], h=76+((col+row+i)%3)*23;
         if (row===2 && col>=3 && i===0) {
           // Keep the sidewalk and the curb visible in front of both bus stops.
-          add(1116,box(u,1116,u+w,1206,54,wall,roof,{door:true,rh:18}));
+          add(1116,box(u,1116,u+w,1260-BLOCK_EDGE,54,wall,roof,{door:true,rh:18}));
         } else if ((row+col+i)%4===0) add(v0+35,town(u,v0+35,u+w,v1-32,h+25,wall,roof));
         else if ((row+col+i)%4===1) add(v0+45,gableV(u,v0+45,u+w,v1-36,h,44,wall,roof,{style:'round'}));
         else if ((row+col+i)%4===2) add(v0+50,box(u,v0+50,u+w,v1-32,h,wall,roof,{door:true}));
@@ -1632,19 +1659,19 @@
       add(v1-15,roundTree(u1-16,v1-15,.65));
     }
     schoolHouse();
-    add(1525,schoolStop(2289,1525,'Школьная остановка'));
+    add(1580-WALK_LINE,schoolStop(2289,1580-WALK_LINE,'Школьная остановка'));
     for (const stop of SCHOOL_STOPS) {
       const [u,v] = stop.point;
-      add(v+53,quad(u-70,v+53,u+68,v+119,'#e1e9ed','#67799d'));
-      add(v+54,schoolStop(u+52,v+54,'Школьная остановка: '+stop.name));
+      add(v+BLOCK_EDGE,quad(u-70,v+BLOCK_EDGE,u+68,v+126,'#e1e9ed','#67799d'));
+      add(v+WALK_LINE,schoolStop(u+52,v+WALK_LINE,'Школьная остановка: '+stop.name));
     }
     // Два общественных квартала: стоянки выходят на улицу 620.
     add(360,hospital());
-    add(360,supermarket()); add(512,parking(-700,512,3));
-    add(568,quad(-680,568,-412,620,'#becce3','#5b659b'));
+    add(360,supermarket()); add(MARKET_PARK.v,parking(MARKET_PARK.u,MARKET_PARK.v,MARKET_PARK.count,false,MARKET_PARK.depth));
+    add(542,quad(-670,542,-410,620-ROAD_HALF,'#becce3','#5b659b'));
     add(445,box(2995,445,3127,526,56,'#eac6a9','#9b86be',{door:true}));
-    add(360,towWorkshop()); add(515,parking(-1570,515,3,true));
-    add(568,quad(-1570,568,-1284,620,'#becce3','#5b659b'));
+    add(360,towWorkshop()); add(TOW_PARK.v,parking(TOW_PARK.u,TOW_PARK.v,TOW_PARK.count,true,TOW_PARK.depth,TOW_PARK.width));
+    add(542,quad(TOW_PARK.u,542,TOW_PARK.u+TOW_PARK.width,620-ROAD_HALF,'#becce3','#5b659b'));
     add(BROKEN_CAR[1],recoveryCar()); add(REPAIR_BAY[1],recoveryCar(true));
     accidentSite();
     add(680,serviceStation('police'));
@@ -1652,7 +1679,7 @@
     airportBuildings();
     add(RACE.bounds[1],raceTrack());
     for (const call of FIRE_CALLS) add(call.point[1],rescueSite(call));
-    for (const u of [-1200,-760,-320,1600,2040,2480,2920]) for (const v of [300,940,1260,1580]) add(v-60,tlight(u+56,v-56,u+','+v));
+    for (const u of [-1200,-760,-320,1600,2040,2480,2920]) for (const v of [300,940,1260,1580]) add(v-WALK_LINE,tlight(u+WALK_LINE,v-WALK_LINE,u+','+v));
   }
   // спрайты постоянного размера масштабируются по глубине вокруг точки опоры
   const sk = fn => (u, v, ...rest) => { const [x, y] = P(u, v), k = PF(v); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${fn(u, v, ...rest)}</g>`; };
@@ -1669,32 +1696,33 @@
       if ((u > -1210 && u < -340) || (u > 200 && u < 360) || (u > 700 && u < 960) || (u > 1080 && u < 1320) || VSTREETS.some(x => Math.abs(x - u) < 70)) continue;
       add(v, r() > .3 ? fir(u, v, .9 + r() * .5) : roundTree(u, v, .9));
     }
-    add(150, gableV(220, 150, 340, 236, 66, 52, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff8db9', doorColor: '#ff6b7d', trim: '#ffffff', id: 'ginger' }));
-    add(244, fence(210, 350, 244, '#ffb3c6'));
-    add(150, tower(770, 196, 44, 104, '#d9c8ff', '#7d6fd8', { flag: '#ffd27a' }));
-    add(160, gableV(850, 160, 940, 236, 84, 48, '#cfe4ff', '#e97896', { style: 'arch' }));
-    add(160, town(1100, 160, 1190, 236, 150, '#ffcc9e', '#6f83cf', { timber: '#c98b65' }));
-    add(160, town(1210, 160, 1300, 236, 128, '#a4efde', '#ee9b76'));
+    add(136, gableV(220, 136, 340, 210, 66, 52, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff8db9', doorColor: '#ff6b7d', trim: '#ffffff', id: 'ginger' }));
+    add(220, fence(210, 350, 220, '#ffb3c6'));
+    add(140, tower(785, 174, 42, 104, '#d9c8ff', '#7d6fd8', { flag: '#ffd27a' }));
+    add(145, gableV(850, 145, 920, 220, 84, 48, '#cfe4ff', '#e97896', { style: 'arch' }));
+    add(145, town(1100, 145, 1190, 220, 150, '#ffcc9e', '#6f83cf', { timber: '#c98b65' }));
+    add(145, town(1210, 145, 1300, 220, 128, '#a4efde', '#ee9b76'));
 
     // ряд 1
     add(400, box(-210, 400, 20, 536, 74, '#eec9b2', '#7d86d0', { door: 'wide', id: 'garage', doorColor: '#ffe9a8' }));
-    add(560, fence(-210, 20, 560, '#fffaf2'));
-    add(420, town(190, 420, 290, 500, 160, '#ffb0bc', '#5b6ac0'));
-    add(400, gableV(310, 410, 440, 500, 90, 56, '#d9b9ff', '#419fae', { style: 'rect' }));
+    add(540, fence(-210, 20, 540, '#fffaf2'));
+    add(440, town(200, 440, 290, 520, 160, '#ffb0bc', '#5b6ac0'));
+    add(430, gableV(314, 435, 440, 520, 90, 56, '#d9b9ff', '#419fae', { style: 'rect' }));
     add(400, shop(680, 410, 840, 500, 84, '#fff0c2', '#ff6b7d', 'Пекарня'));
-    add(430, tower(900, 470, 38, 120, '#ffe0bd', '#419fae', { flag: '#8fd0ff' }));
-    add(374, fence(1060, 1285, 374, '#ffb35c'));
+    add(430, tower(884, 470, 38, 120, '#ffe0bd', '#419fae', { flag: '#8fd0ff' }));
+    add(378, fence(1078, 1285, 378, '#ffb35c'));
     add(415, constructionSite());
 
     // ряд 2
     add(700, box(-200, 700, 40, 850, 80, '#a4efde', '#ff8db9', { door: true, id: 'kita', chimney: false }));
-    add(860, slide(-150, 870)); add(870, fence(-210, 50, 880, '#ffd27a'));
+    add(856, slide(-150, 856)); add(858, fence(-210, 40, 858, '#ffd27a'));
     add(640, pond(330, 780, 110, 62));
-    add(700, fir(220, 700, 1.1)); add(680, roundTree(300, 680, .9)); add(880, roundTree(470, 880, .9)); add(880, fir(200, 880, .9)); add(760, roundTree(190, 780, .8));
-    add(870, bench(380, 870)); add(860, snowman(270, 860));
+    add(710, fir(220, 710, 1.1)); add(706, roundTree(300, 706, .9)); add(856, roundTree(470, 856, .9)); add(856, fir(220, 856, .9)); add(760, roundTree(200, 780, .8));
+    add(856, bench(380, 856)); add(850, snowman(270, 850));
     add(680, serviceStation('fire'));
     add(720, box(1080, 720, 1300, 800, 20, '#e9edff', '#e9edff', { flat: true, id: 'station' }));
-    add(PUMP[1], pump(...PUMP, true)); add(860, pump(1220, 860));
+    add(800,quad(1000+ROAD_HALF,802,1285,940-ROAD_HALF,'#d0d8e8','#747da4'));
+    add(PUMP[1], pump(...PUMP, true)); add(846, pump(1220, 846));
     add(700, shop(1310, 720, 1440, 860, 70, '#e3f1ff', '#419fae', 'Тёплый бак', { id: 'station' }));
 
     // южные кварталы — разные дома
@@ -1710,19 +1738,22 @@
           const kind = kinds[k % kinds.length], [wall, roof] = walls[(k * 5) % walls.length];
           const w = kind === 'town' || kind === 'town2' ? 96 : kind === 'tower' ? 90 : 130 + (k % 3) * 14;
           if (u + w > ub - 10) break;
-          const bv1 = v1 - 46, bv0 = bv1 - 84 - (k % 3) * 8;
+          const bv1 = v1 - 46, bv0 = Math.max(v0===992?1080:v0+30,bv1 - 84 - (k % 3) * 8);
+          const inset = BLOCK_EDGE-52;
+          const fit = x => ua+inset+(x-ua)*(ub-ua-2*inset)/(ub-ua);
+          const left = fit(u), right = fit(u+w);
           // Открытая площадка у подъезда к эвакуатору.
           if (v0===992 && ua===-268 && kind==='town') {
-            add(bv0,quad(u,bv0,u+w,bv1,'#e6e9f4','#9295bf'));
-          } else if (kind === 'gable') add(bv0, gableV(u, bv0, u + w, bv1, 78 + (k % 2) * 16, 50, wall, roof));
-          else if (kind === 'town') add(bv0, town(u, bv0, u + w, bv1, 150, wall, roof, { timber: k % 2 ? '#c98b65' : null }));
-          else if (kind === 'town2') add(bv0, town(u, bv0, u + w, bv1, 124, wall, roof, { style: 'rect' }));
-          else if (kind === 'shop') add(bv0, shop(u, bv0 + 10, u + w, bv1, 80, wall, roof, labels[k % labels.length]));
-          else if (kind === 'ginger') add(bv0, gableV(u, bv0 + 10, u + w, bv1, 64, 50, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff8db9', doorColor: '#ff6b7d', id: 'ginger' }));
-          else if (kind === 'tower') add(bv0, tower(u + 45, (bv0 + bv1) / 2, 38, 112, wall, roof));
-          else add(bv0, box(u, bv0 + 10, u + w, bv1, 74, wall, roof, { door: true, chimney: true }));
-          if (k % 3 === 1) add(bv1 + 20, roundTree(u + w + 16, bv1 + 20, .8));
-          if (k % 4 === 0) add(bv1 + 26, fence(u, u + w, bv1 + 26));
+            add(bv0,quad(left,bv0,right,bv1,'#e6e9f4','#9295bf'));
+          } else if (kind === 'gable') add(bv0, gableV(left, bv0, right, bv1, 78 + (k % 2) * 16, 50, wall, roof));
+          else if (kind === 'town') add(bv0, town(left, bv0, right, bv1, 150, wall, roof, { timber: k % 2 ? '#c98b65' : null }));
+          else if (kind === 'town2') add(bv0, town(left, bv0, right, bv1, 124, wall, roof, { style: 'rect' }));
+          else if (kind === 'shop') add(bv0, shop(left, bv0 + 10, right, bv1, 80, wall, roof, labels[k % labels.length]));
+          else if (kind === 'ginger') add(bv0, gableV(left, bv0 + 10, right, bv1, 64, 50, '#c98b65', '#fff3f6', { icing: true, candy: true, frame: '#ff8db9', doorColor: '#ff6b7d', id: 'ginger' }));
+          else if (kind === 'tower') add(bv0, tower((left+right)/2, (bv0 + bv1) / 2, 34, 112, wall, roof));
+          else add(bv0, box(left, bv0 + 10, right, bv1, 74, wall, roof, { door: true, chimney: true }));
+          if (k % 3 === 1) add(bv1 + 12, roundTree(Math.min(right+12,ub-inset-8), bv1 + 12, .8));
+          if (k % 4 === 0) add(bv1 + 16, fence(left, right, bv1 + 16));
           u += w + 34 + (k % 2) * 16; k++;
         }
       }
@@ -1736,12 +1767,13 @@
         v===street && bays.some(([bay])=>Math.abs(u-bay)<width/2+8));
       const coversDriveway = v === 620 && ((u > -720 && u < -380)
         || [ACCIDENT.policeBay,ACCIDENT.ambulanceBay].some(([bay])=>Math.abs(u-bay)<38));
-      if (!coversGarage && !coversDriveway && !VSTREETS.some(x => Math.abs(x - u) < 80) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170) add(v - 56, lamp(u, v - 56));
+      const coversParking = PARKING_BAYS.some(bay=>bay.street===v && bay.side<0 && u>=bay.u0 && u<=bay.u1);
+      if (!coversGarage && !coversDriveway && !coversParking && !VSTREETS.some(x => Math.abs(x - u) < BLOCK_EDGE+12) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170) add(v - WALK_LINE, lamp(u, v - WALK_LINE));
     }
     // светофоры
     const lights = [[120, 300], [1000, 300], [120, 940], [560, 940], [1000, 940], [120, 620], [1000, 620]];
-    for (const [u, v] of lights) add(v - 60, tlight(u + 56, v - 56, u + ',' + v));
-    add(244, semyonSprite(616, 244));
+    for (const [u, v] of lights) add(v - WALK_LINE, tlight(u + WALK_LINE, v - WALK_LINE, u + ',' + v));
+    add(300-WALK_LINE, semyonSprite(560+WALK_LINE,300-WALK_LINE));
     // стоящие герои
     add(SNOWBANK[1], roadSnow());
     add(530, sprite('kovshik', 1100, 530, .43, { face: 'happy' }, true));
@@ -1787,23 +1819,22 @@
       speed:117,scale:.32,start:SCHOOL.stop,face:'happy',traffic:true,go:false},
     ...GARAGES.ambulance.bays.map(([u,id],i)=>({id,label:'Скорая номер '+(i+1),garage:'ambulance',
       home:[u,GARAGES.ambulance.front-63],exitY:620,speed:140,scale:.34,at:0,face:'happy'})),
-    { id: 'towTruck', label: 'Эвакуатор', service: 'tow', home: [-1540,552], exitY:620, speed:110, scale:TOW_SCALE, at:0, face:'happy' },
+    { id: 'towTruck', label: 'Эвакуатор', service: 'tow', home: [-1540,516], exitY:620, speed:110, scale:TOW_SCALE, at:0, face:'happy' },
     ...GARAGES.police.bays.map(([u,id,kind],i)=>({
       id,kind,label:kind==='minibus'?'Полицейский микроавтобус':'Полицейская машина '+(i+1),
       service:'police',garage:'police',home:[u,GARAGES.police.front-63],exitY:922,speed:138,scale:.34,at:0,face:'happy',
     })),
     ...GARAGES.fire.bays.map(([u,id],i)=>({id,label:i===2?'Пожарная Динь-Дон':'Пожарная машина '+(i+1),
       service:'fire',garage:'fire',home:[u,GARAGES.fire.front-63],exitY:922,speed:145,scale:.34,at:0,face:'happy'})),
-    ...[[3076,'monsterA','#e6a155','Рыжий Гром'],[3166,'monsterB','#75bca8','Мятный Прыгун'],[3256,'monsterC','#a58bcd','Фиолетовый Вихрь']].map(([u,id,color,name])=>({id,label:'Монстр-трак «'+name+'»',service:'monster',home:[u,730],exitY:762,speed:155,scale:.32,at:0,face:'happy',color})),
-    { id: 'bip', speed: 84, scale: .42, at: 88, face: 'happy' },
+    ...[[3076,'monsterA','#e6a155','Рыжий Гром'],[3166,'monsterB','#75bca8','Мятный Прыгун'],[3256,'monsterC','#a58bcd','Фиолетовый Вихрь']].map(([u,id,color,name])=>({id,label:'Монстр-трак «'+name+'»',service:'monster',home:[u,737],exitY:762,speed:155,scale:.32,at:0,face:'happy',color})),
+    { id: 'bip', speed: 84, scale: .42, at: 548, face: 'happy' },
     { id: 'ryzhik', speed: 55, scale: .36, at: 0, face: 'happy', ring: true },
-    { id: 'papa', speed: 66, scale: .36, at: 1754, face: 'happy' },
+    { id: 'papa', speed: 66, scale: .36, at: 1725, face: 'happy' },
     { id: 'fara', speed: 74, scale: .36, at: 2160, face: 'calm' },
-    { id: 'quarryDump', speed: 46, scale: .40, at: 1652, face: 'happy', label: 'Карьерный самосвал' },
-    { id: 'quarryTractor', speed: 34, scale: .38, at: 2020, face: 'happy', label: 'Карьерный трактор' },
+    { id: 'quarryDump', speed: 46, scale: .40, at: 1585, face: 'happy', label: 'Карьерный самосвал' },
+    { id: 'quarryTractor', speed: 34, scale: .38, at: 2030, face: 'happy', label: 'Карьерный трактор' },
   ];
 
-  const LANE = 32;
   function laneOffset(segment) {
     if (segment.dv === 0) {
       const v = HSTREETS.find(v=>Math.abs(segment.v-v)<=22);
@@ -2356,6 +2387,7 @@
       <rect x="-2210" y="140" width="7510" height="3200" fill="${NIGHT}" class="groundnight"/>
       ${streets()}
       ${lawns()}
+      ${PARKING_BAYS.filter(bay=>bay.street!==SCHOOL.stop[1]).map(parkingBay).join('')}
       ${plaza()}
       ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
       <g pointer-events="none"><rect x="-2210" y="-1000" width="7510" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/></g>
@@ -2423,11 +2455,15 @@
     nav.innerHTML = `<svg class="city-minimap" viewBox="0 0 ${MAP.w} ${MAP.h}" role="group" aria-label="Мини-карта города сверху. Нажми на район, чтобы перейти к нему">
       <rect width="${MAP.w}" height="${MAP.h}" rx="9" fill="#eee9df"/>
       ${parkArt}
-      <path d="${miniRoads}" fill="none" stroke="#fff9ed" stroke-width="7.5"/>
-      <path d="${miniRoads}" fill="none" stroke="#c2bed0" stroke-width="4.6"/>
-      ${Object.values(GARAGES).map(({front,street,width,bays})=>bays.map(([u])=>mapRect(u-width/2,front,u+width/2,street-35,'#c7ccd6','rx="1"')).join('')).join('')}
-      ${mapRect(-700,512,-414,578,'#c7ccd6','rx="2"')}${mapRect(2985,678,3635,894,'#cdbb9e','rx="3"')}
-      ${mapRect(-1570,515,-1284,581,'#c7ccd6','rx="2"')}
+      <path d="${miniRoads}" fill="none" stroke="#fff9ed" stroke-width="${f(2*BLOCK_EDGE*MAP.scale)}"/>
+      <path d="${miniRoads}" fill="none" stroke="#c2bed0" stroke-width="${f(2*ROAD_HALF*MAP.scale)}"/>
+      ${Object.values(GARAGES).map(({front,street,width,bays})=>bays.map(([u])=>mapRect(u-width/2,front,u+width/2,street-ROAD_HALF,'#c7ccd6','rx="1"')).join('')).join('')}
+      ${[MARKET_PARK,TOW_PARK].map(p=>mapRect(p.u,p.v,p.u+(p.width??p.count*90+16),p.v+p.depth,'#c7ccd6','rx="2"')).join('')}
+      ${PARKING_BAYS.map(({street,side,u0,u1,depth})=>{
+        const curb=street+side*BLOCK_EDGE,end=curb+side*depth;
+        return mapRect(u0,Math.min(curb,end),u1,Math.max(curb,end),'#c7ccd6','rx="1"');
+      }).join('')}
+      ${mapRect(2998,620+BLOCK_EDGE,3635,940-BLOCK_EDGE,'#cdbb9e','rx="3"')}
       ${mapRect(...AIRPORT.apron,'#ccd7e0','rx="1"')}${mapRect(...AIRPORT.runway,'#928fac','rx="1"')}
       <polygon points="${pts(Array.from({length:36},(_,i)=>mapPoint(racePoint(i/36))))}" fill="#dbe6db"
         stroke="#8c7c9a" stroke-width="3" pointer-events="none"/>
@@ -2563,7 +2599,9 @@
       g.innerHTML = `${c.service === 'monster' ? '<rect x="-135" y="-225" width="270" height="254" fill="transparent"/><ellipse class="monster-shadow" cy="6" rx="149" ry="14" fill="#4c5aa6" opacity=".26"/>' : ''}<g class="vehicle-art"><g class="sideview">${side}</g>${c.traffic?districtArt(c,'front'):carFB(c.id, 'front', c.face)}${c.traffic?districtArt(c,'back'):carFB(c.id, 'back', c.face)}
         ${c.id === 'ryzhik' ? '<g class="bread-load" pointer-events="none"><path d="M-25 -166 Q-26 -197 4 -203 Q27 -209 25 -189 Q21 -171 -25 -166Z" fill="#ffdb9a" stroke="#ae705d" stroke-width="4"/><path d="M-14 -187 l9 11 M-2 -193 l9 11 M11 -198 l7 10" stroke="#ae705d" stroke-width="3" stroke-linecap="round"/></g>' : ''}</g>`;
       if (c.service) g.dataset.service = c.service;
-      const loop = c.route ? districtRoads[c.route] : c.home ? makePath([c.home, [c.home[0],c.exitY ?? 620]], true) : c.ring ? circleRoad : road;
+      const loop = c.route ? districtRoads[c.route] : c.home
+        ? makePath([c.home,c.service==='tow'?[c.home[0]+90,c.home[1]]:[c.home[0],c.exitY ?? 620]], true)
+        : c.ring ? circleRoad : road;
       const d = c.start ? distanceAt(loop,c.start) : c.at;
       const pos = posAt(loop,d);
       const bay = c.garage ? svg.querySelector(`[data-garage-bay="${c.id}"]`) : null;
@@ -2610,9 +2648,16 @@
     const holiday = mountHoliday(svg,roadLayers,sparkle,reduce);
 
     function parkingOffset(car,p) {
-      if (car.ring || car.home || car.traffic) return 0;
-      if (p.path===road && p.v===922 && p.du<0) return -(1038-p.v-p.laneV);
-      return 53;
+      if (car.ring || car.home || !p.du || p.dv) return 0;
+      if (car.traffic && !['postVan','schoolBus'].includes(car.id)) return 0;
+      if (car.id==='postVan' && Math.abs(p.u-POST.stop[0])>1) return 0;
+      if (car.id==='schoolBus' && Math.abs(p.u-SCHOOL.stop[0])>1) return 0;
+      const length = isQuarry(car.id) ? 70 : car.id==='papa' ? 63 : vehicleLength(car);
+      const bay = PARKING_BAYS.find(bay=>Math.abs(p.v-bay.street)<=22
+        && p.u-length >= bay.u0 && p.u+length <= bay.u1);
+      if (!bay) return 0;
+      const target = bay.street+bay.side*(BLOCK_EDGE+bay.depth/2);
+      return (target-p.v-p.laneV)/p.du;
     }
     function groundPose(car,p=car.pos,curb=car.curb) {
       return { ...p,u:p.u+p.laneU-p.dv*curb,v:p.v+p.laneV+p.du*curb };
@@ -2623,9 +2668,10 @@
       const ahead = aheadOf(p, point);
       return ahead > near && ahead < far && acrossFrom(p, point) < 43;
     }
-    const zebra = [CROSSING.u, CROSSING.v], zebraClearance = 64;
-    function onZebra(p) {
-      return Math.abs(p.u - CROSSING.u) <= zebraClearance && Math.abs(p.v - CROSSING.v) < 40;
+    const zebra = [CROSSING.u, CROSSING.v];
+    const zebraClearance = car => 23+vehicleLength(car);
+    function onZebra(car,p) {
+      return Math.abs(p.u - CROSSING.u) <= zebraClearance(car) && Math.abs(p.v - CROSSING.v) < ROAD_HALF;
     }
     function roadSpeed(car, p, priorityJunction, speed) {
       if (p.path === circleRoad) return speed;
@@ -2636,14 +2682,17 @@
         }
       };
       for(const {key,point} of trafficJunctions) { const owner=junctionOwners.get(key); if(owner&&owner!==car.id)brakeFor(point,72,138); }
-      if (crossing !== 'idle') brakeFor(zebra, zebraClearance, 88);
+      if (crossing !== 'idle') brakeFor(zebra,zebraClearance(car),zebraClearance(car)+14);
       if (cutSnow < chunks.length && p.dv > .7) brakeFor(SNOWBANK, 20, 76);
       if (!isEmergency(car)) {
         for (const { point, key } of lightPts) {
           // A vehicle that already owns the junction must clear it before yielding.
           // Stopping that owner for the siren would also block the emergency vehicle.
           const yielding = point === priorityJunction && junctionOwners.get(key) !== car.id;
-          if (lightState[key] !== 'green' || yielding) brakeFor(point, 36, 80);
+          if (lightState[key] !== 'green' || yielding) {
+            const clearance = ROAD_HALF+vehicleLength(car);
+            brakeFor(point,clearance,clearance+8);
+          }
         }
       }
       return speed;
@@ -2833,7 +2882,12 @@
       const right = p.du + K * p.dv >= 0;
       const view = Math.abs(p.du) >= Math.abs(p.dv) ? 'side' : p.dv > 0 ? 'front' : 'back';
       if (view !== c.view) { c.g.dataset.view = view; c.view = view; }
-      const scl = c.scale * PF(v), sx = view === 'side' && !right ? -scl : scl;
+      const scl = c.scale * PF(v);
+      // Wide quarry vehicles and the tow truck use a slightly foreshortened
+      // end view so their visible tires fit the same marked lane.
+      const endWidth = isQuarry(c.id) ? 118 : c.service==='tow' ? 89 : 0;
+      const endScale = endWidth ? Math.min(1,(ROAD_HALF-LANE-3)/(endWidth*c.scale)) : 1;
+      const sx = view === 'side' ? (right?scl:-scl) : scl*endScale;
       const transform=`translate(${f(x)},${f(y)}) scale(${f(sx * 1000) / 1000},${f(scl * 1000) / 1000})`;
       if (c.drawnTransform !== transform) { c.g.setAttribute('transform',transform); c.drawnTransform=transform; }
       if (c.inGarage) {
@@ -2906,7 +2960,7 @@
           showDriving(c,movingBack);
           continue;
         }
-        const clearing = crossing === 'waiting' && onZebra(entry.pose);
+        const clearing = crossing === 'waiting' && onZebra(c,entry.pose);
         const active = step || c.go || c.yieldTo || clearing;
         const targetCurb = active ? 0 : parkingOffset(c,p);
         const curb = reduce || Math.abs(c.curb-targetCurb)<.01 ? targetCurb
@@ -2914,6 +2968,7 @@
         if (curb!==c.curb && (reduce || hasClearance(c,p,curb,traffic))) c.curb=curb;
         const streetLimit = active ? c.service === 'monster' ? step?.speed ?? c.speed : roadSpeed(c, p, priorityJunction, step?.speed ?? c.speed) : 0;
         let limit = followingSpeed(c,traffic,streetLimit);
+        if (active && Math.abs(c.curb)>1) limit = 0;
         if (streetLimit > 0 && !limit) c.queueDelay = .24;
         if (limit > 0 && c.queueDelay > 0) {
           c.queueDelay = Math.max(0, c.queueDelay - dt);
@@ -3269,7 +3324,7 @@
     function updateCrossing(dt) {
       if (crossing === 'waiting') {
         crossingWait += dt;
-        if (crossingWait < .45 || (!reduce && cars.some(c=>onZebra(groundPose(c))))) return;
+        if (crossingWait < .45 || (!reduce && cars.some(c=>onZebra(c,groundPose(c))))) return;
         walking = 0;
         setCrossing('walking');
         sayAt(zebra, 'Пончик, иди!');
@@ -3312,7 +3367,7 @@
       const distance = car => Math.hypot(car.pos.u - PUMP[0], car.pos.v - PUMP[1]);
       const car = available.sort((a, b) => distance(a) - distance(b))[0];
       if (!car) return;
-      const bay = [1135,879];
+      const bay = [1155,848];
       const roundabout = [672, 620], rejoin = car.ring ? roundabout : [958, 922];
       const approach = [982, 806];
       const onSouth = car.pos.v === 922 && car.pos.u >= 685;
@@ -3323,8 +3378,7 @@
       } else if (onSouth) {
         const from = groundPose(car);
         car.curb = 0;
-        steps.push(drive([[from.u,from.v],[Math.min(from.u+45,960),Math.min(1018,from.v+12)],
-          [967,1002],[1011,928],bay],125));
+        steps.push(drive([[from.u,from.v],[from.u,940+LANE],[982,940+LANE],[1011,928],bay],125));
       } else {
         steps.push(loopTo(car, approach, 155), drive([approach, [1017, 842], bay], 112));
       }
@@ -3340,7 +3394,7 @@
         fuelHose = null;
         sayAt(PUMP, 'Бак полон!');
       }));
-      const depart = [bay,[1175,894],[1260,894],[1268,908]];
+      const depart = [bay,[1175,860],[1260,860],[1268,908]];
       const exit = car.ring ? [...depart,[1060,908],[1032,867],[1032,651],[982,620],[947,620],rejoin]
         : [...depart,[rejoin[0],940-LANE]];
       steps.push(drive(exit, 122));
@@ -3451,9 +3505,9 @@
       const car = cars.find(c => c.id === 'towTruck');
       if (car.job) { sayAt(WORKSHOP, 'Эвакуатор уже помогает машинке'); return; }
       const home = car.home, stop = TOW_PICKUP;
-      const outward = [home,[home[0],620],[-1182,620],[-1182,958],[-302,958],[-302,1018],stop];
-      const returnRoute = [stop,[118,1018],[118,958],[560,958],[560,1260],[-1182,1260],[-1182,620],[-1640,620],[-1640,552],TOW_DROPOFF];
-      const parkRoute = [TOW_DROPOFF,[-1305,552],[-1305,602],[home[0],602],home];
+      const outward = [home,[home[0],620],[-1182,620],[-1182,958],[-302,958],[-302,stop[1]],stop];
+      const returnRoute = [stop,[118,stop[1]],[118,958],[560,958],[560,1260],[-1182,1260],[-1182,620],[-1640,620],[-1640,TOW_DROPOFF[1]],TOW_DROPOFF];
+      const parkRoute = [TOW_DROPOFF,[-1305,TOW_DROPOFF[1]],[-1305,620],[-1610,620],[-1610,home[1]],home];
       const cargo = car.g.querySelector('.sideview .tow-cargo');
       function slideCargo(progress) {
         const x = lerp(TOW_RAMP[0],TOW_BED[0],progress), rampTop = -172;
@@ -3583,7 +3637,7 @@
           dwell(.15,()=>{ car.jump=car.stuntAngle=0; delete car.g.dataset.stunt; })];
       }
       const { start, crest, height, run } = ARENA_RAMP;
-      const arenaLane = 814;
+      const arenaLane = 818;
       const climb = drive([[start,run],[crest,run]],110);
       climb.tick = progress => {
         car.jump = height * progress;
