@@ -89,12 +89,21 @@
   const TOW_PARK = {u:-1620,v:490,count:3,depth:52,width:344};
   const WORLD = { x: -2210, y: -220, w: 7360, h: 2760 };
   const HOSPITAL = [1820, 470], MARKET = [-550, 470], OLDTOWN = [-760, 205];
+  const OLDTOWN_BLOCKS = [-1200+BLOCK_EDGE,-760+BLOCK_EDGE];
+  const OLDTOWN_HOUSE_WIDTH = 71, OLDTOWN_FRONT = 160;
+  const oldTownDoor = house => [
+    OLDTOWN_BLOCKS[Math.floor((house-1)/4)]+((house-1)%4+.5)*OLDTOWN_HOUSE_WIDTH,
+    OLDTOWN_FRONT,
+  ];
   const POST = { door:[-162,164], stop:[-162,300] };
   const POST_STOPS = [
-    { door:[-512,182], house:7, toy:'Медвежонок!', kind:'bear' },
-    { door:[-584,188], house:6, toy:'Паровозик!', kind:'train' },
-    { door:[-872,182], house:4, toy:'Уточка!', kind:'duck' },
-  ];
+    { house:7, toy:'Медвежонок!', kind:'bear' },
+    { house:6, toy:'Паровозик!', kind:'train' },
+    { house:4, toy:'Уточка!', kind:'duck' },
+  ].map(stop=>{
+    const [u,v] = oldTownDoor(stop.house);
+    return {...stop,door:[u,v+23]};
+  });
   const RACE = {center:[-1485,1505], overview:[-1535,1550], bounds:[-1701,1175,-1279,1839], laps:2, grid:-65, samples:144};
   const RACE_CARS = [
     {name:'Алый',color:'#db6982',lane:-36},
@@ -115,19 +124,20 @@
   ].map(kid=>({...kid,kind:'schoolkid'}));
   const POLICE_ROOF = { left:-1122, back:698, right:-838, front:804, height:104 };
   const GARAGES = {
-    fire:{ front:804, street:940, width:78, bays:[[710,'fireA'],[795,'fireB'],[880,'mayak']] },
-    police:{ front:POLICE_ROOF.front, street:940, width:82, bays:[[-1078,'policeA'],[-988,'policeB','minibus'],[-898,'policeC']] },
-    ambulance:{ front:492, street:620, width:82, bays:[[1770,'ambulanceA'],[1860,'ambulanceB']] },
+    fire:{ back:698, front:804, street:940, width:78, bays:[[710,'fireA'],[795,'fireB'],[880,'mayak']] },
+    police:{ back:POLICE_ROOF.back, front:POLICE_ROOF.front, street:940, width:82, bays:[[-1078,'policeA'],[-988,'policeB','minibus'],[-898,'policeC']] },
+    ambulance:{ back:365, front:492, street:620, width:82, bays:[[1770,'ambulanceA'],[1860,'ambulanceB']] },
   };
   const CRANE = {
-    tower:1074, v:435, target:1264, height:179, ground:6,
+    tower:1090, v:435, target:1264, height:179, ground:6,
     blocks:[
       { u:1121, h:17, color:'#e8b47d' },
       { u:1168, h:28, color:'#f1bcc6', door:true },
       { u:1215, h:23, color:'#83b8b6', roof:true },
     ],
   };
-  const HELIPAD = [-911,743,POLICE_ROOF.height];
+  const HELIPAD = [-911,(POLICE_ROOF.back+POLICE_ROOF.front)/2,POLICE_ROOF.height];
+  const HELIPAD_RADIUS = (POLICE_ROOF.front-POLICE_ROOF.back)/2-5;
   const ACCIDENT = { point:[1430,427], policeBay:[1330,510], ambulanceBay:[1510,510] };
   const AIRPORT = {
     center: [3336,125], runway: [2998,150,3680,222], apron: [2998,26,3643,145],
@@ -154,10 +164,18 @@
   const ARENA_RAMP = { start:3290, crest:3370, height:35, north:832, south:862, run:842 };
   const NOZZLE = { side:[27,-150], end:[0,-171] };
   const FIRE_CALLS = [
-    { id: 'bakery-fire', kind: 'fire', point: [2204,1196], stop: [2150,1292], via: [[982,922],[982,638],[2008,638],[2008,1257],[2025,1280],[2058,1292]], returnVia: [[2435,1292],[2462,1260],[2462,638],[982,638],[982,922]], label: 'Потушим огонь у дома!' },
-    { id: 'tree-cat', kind: 'cat', point: [-628,810], stop: [-650,846], via: [[578,922],[138,922],[-302,922],[-543,922],[-607,846]], returnVia: [[-691,846],[-760,890],[-760,1260],[-320,1260],[-320,940]], label: 'Снимем котика с дерева!' },
-    { id: 'workshop-fire', kind: 'fire', point: [3036,554], stop: [3085,582], via: [[982,922],[982,638],[1618,638],[2498,638],[2975,638],[3023,582]], label: 'Поможем соседям потушить огонь!' },
+    { id: 'bakery-fire', kind: 'fire', point: [2204,1260-BLOCK_EDGE+4], stop: [2260,1260-LANE],
+      via: [[982,922],[982,638],[2462,638],[2462,1260-LANE],[2435,1260-LANE]],
+      returnVia: [[2040,1260-LANE],[2040,620],[1000,620],[1000,940]], label: 'Потушим огонь у дома!' },
+    { id: 'tree-cat', kind: 'cat', point: [-628,810], stop: [-633,850],
+      via: [[578,922],[138,922],[-302,922],[-543,922],[-575,850]],
+      returnVia: [[-691,850],[-760,890],[-760,1260],[-320,1260],[-320,940]], label: 'Снимем котика с дерева!' },
+    { id: 'workshop-fire', kind: 'fire', point: [3036,534], stop: [3090,620-LANE],
+      via: [[982,922],[982,638],[1618,638],[2498,638],[2975,638],[3023,620-LANE]], label: 'Поможем соседям потушить огонь!' },
   ];
+  const BREAD_STOPS = {
+    bakery:[762,528], fire:[705,842], kindergarten:[-216,828],
+  };
   const PLAZA = [560, 620];
   const CROSSING = { u: 375, v: 940, north: 940-WALK_LINE, south: 940+WALK_LINE };
   const SNOWBANK = [1006, 530], PUMP = [1090, 820];
@@ -632,7 +650,7 @@
   }
   function hospital() {
     const garage = GARAGES.ambulance;
-    let s = box(1680,365,1960,garage.front,108,'#fff5e3','#72b7c8',{flat:true,id:'hospital'});
+    let s = box(1680,garage.back,1960,garage.front,108,'#fff5e3','#72b7c8',{flat:true,id:'hospital'});
     s = s.replace('class="tap house" data-id="hospital"', 'class="tap house map-control" data-id="hospital" tabindex="0" role="button" aria-label="Больница — вызвать скорую"');
     const [x,y]=P(1820,garage.front,132);
     s += `<g pointer-events="none" transform="translate(${f(x)},${f(y)})"><rect x="-28" y="-29" width="56" height="52" rx="10" fill="#e6f4f1"/><path d="M-7,-20 H7 V-7 H20 V7 H7 V20 H-7 V7 H-20 V-7 H-7Z" fill="#389c9e"/></g>`;
@@ -669,7 +687,7 @@
     const fire = kind === 'fire';
     const garage = GARAGES[kind];
     const {left:u0,back,right:u1,front,height} = fire
-      ? { left:664, back:698, right:924, front:garage.front, height:104 } : POLICE_ROOF;
+      ? { left:664, back:garage.back, right:924, front:garage.front, height:104 } : POLICE_ROOF;
     const id = fire ? 'firestation' : 'police-station';
     const label = fire ? 'Пожарная часть' : 'Полиция';
     const color = fire ? '#b95162' : '#446caa';
@@ -713,10 +731,10 @@
     const [u,v,z] = HELIPAD;
     const marking = path => pts(path.map(([du,dv])=>P(u+du,v+dv,z+1)));
     return `<g class="police-helipad" pointer-events="none">
-      ${circle(u,v,55,'#54688e','#f9e3ad',z+1)}
+      ${circle(u,v,HELIPAD_RADIUS,'#54688e','#f9e3ad',z+1)}
       <path d="M${marking([[-14,-24],[-14,24]])} M${marking([[14,-24],[14,24]])} M${marking([[-14,0],[14,0]])}"
         fill="none" stroke="#fff1cd" stroke-width="3.2" stroke-linecap="round"/>
-      ${[-47,47].flatMap(du=>[-25,25].map(dv=>circle(u+du,v+dv,3,'#ffdea2','#a78966',z+2))).join('')}
+      ${[-39,39].flatMap(du=>[-20,20].map(dv=>circle(u+du,v+dv,3,'#ffdea2','#a78966',z+2))).join('')}
     </g>`;
   }
   function mountPoliceHelicopter(svg, sayAt, reduce) {
@@ -1319,12 +1337,12 @@
   // Пустые места у дорожек. Второе число у каждой площадки задаёт,
   // с какой стороны от подарка поместится Дед Мороз.
   const HOLIDAY_SPOTS = [
-    { point:[334,554], santa:-68 },
-    { point:[247,727], santa:-62 },
-    { point:[853,548], santa:69 },
-    { point:[-531,837], santa:-66 },
+    { point:[334,538], santa:-68 },
+    { point:[340,712], santa:-62 },
+    { point:[780,538], santa:69 },
+    { point:[-531,748], santa:-66 },
     { point:[3510,417], santa:67 },
-    { point:[3100,982], santa:66 },
+    { point:[3140,1040], santa:66 },
   ];
   function holidayGnome(coat,hat) {
     return `<ellipse cy="1" rx="22" ry="5" fill="#554571" opacity=".22"/>
@@ -1563,14 +1581,14 @@
     const kinds=['gothic','stepped','pinnacle','curved','curved','gothic','stepped','pinnacle'];
     const heights=[146,165,155,148,158,142,170,152];
     let n=0;
-    for(const u0 of [-1200+BLOCK_EDGE,-760+BLOCK_EDGE]) {
-      const end = u0+4*71;
-      let ground=quad(u0,164,end,300-BLOCK_EDGE,'#ddd3cd','#8581a4');
+    for(const u0 of OLDTOWN_BLOCKS) {
+      const end = u0+4*OLDTOWN_HOUSE_WIDTH;
+      let ground=quad(u0,OLDTOWN_FRONT+4,end,300-BLOCK_EDGE,'#ddd3cd','#8581a4');
       // Камни мостовой в проекции, со сдвигом рядов.
       for(let v=172;v+10<=300-BLOCK_EDGE;v+=13)for(let u=u0+((v-172)/13%2)*14;u+24<=end;u+=28)
         ground+=`<polygon points="${pts([P(u,v),P(u+24,v),P(u+24,v+10),P(u,v+10)])}" ${paint((u-u0)%3?'#ece2d7':'#d7c9bd','#8c88aa')} stroke="#b6a8ad" stroke-width=".4"/>`;
       add(25,ground);
-      for(let i=0;i<4;i++,n++) add(46,oldTownHouse(u0+i*71,71,160,heights[n],55+(n%3)*10,palette[n],kinds[n],n));
+      for(let i=0;i<4;i++,n++) add(46,oldTownHouse(u0+i*OLDTOWN_HOUSE_WIDTH,OLDTOWN_HOUSE_WIDTH,OLDTOWN_FRONT,heights[n],55+(n%3)*10,palette[n],kinds[n],n));
     }
     const [x,y]=P(-540,210),k=PF(210);
     add(205,`<g class="tap map-control" data-id="old-fountain" role="button" tabindex="0" aria-label="Фонтан старого города" transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})">
@@ -1709,13 +1727,15 @@
     add(440, town(200, 440, 290, 520, 160, '#ffb0bc', '#5b6ac0'));
     add(430, gableV(314, 435, 440, 520, 90, 56, '#d9b9ff', '#419fae', { style: 'rect' }));
     add(400, shop(680, 410, 840, 500, 84, '#fff0c2', '#ff6b7d', 'Пекарня'));
+    add(500,quad(684,500,836,620-ROAD_HALF,'#d0d8e8','#747da4'));
     add(430, tower(884, 470, 38, 120, '#ffe0bd', '#419fae', { flag: '#8fd0ff' }));
     add(378, fence(1078, 1285, 378, '#ffb35c'));
     add(415, constructionSite());
 
     // ряд 2
-    add(700, box(-200, 700, 40, 850, 80, '#a4efde', '#ff8db9', { door: true, id: 'kita', chimney: false }));
-    add(856, slide(-150, 856)); add(858, fence(-210, 40, 858, '#ffd27a'));
+    add(700, box(-188, 700, 40, 850, 80, '#a4efde', '#ff8db9', { door: true, id: 'kita', chimney: false }));
+    add(780,quad(-242,780,-190,940-ROAD_HALF,'#d0d8e8','#747da4'));
+    add(856, slide(-150, 856)); add(858, fence(-185, 40, 858, '#ffd27a'));
     add(640, pond(330, 780, 110, 62));
     add(710, fir(220, 710, 1.1)); add(706, roundTree(300, 706, .9)); add(856, roundTree(470, 856, .9)); add(856, fir(220, 856, .9)); add(760, roundTree(200, 780, .8));
     add(856, bench(380, 856)); add(850, snowman(270, 850));
@@ -2101,7 +2121,7 @@
       const {pos:p} = car, ahead = (u-p.u)*p.du+(v-p.v)*p.dv;
       if (ahead < 30) return false;
       return cars.some(other=>{
-        if (other===car) return false;
+        if (other===car || (other.inGarage && !other.job)) return false;
         const q = other.pos;
         if (p.du*q.du+p.dv*q.dv<.72) return false;
         const dx = q.u+q.laneU-p.u-p.laneU, dy = q.v+q.laneV-p.v-p.laneV;
@@ -2700,7 +2720,7 @@
     function followingSpeed(car,traffic,speed) {
       const p = groundPose(car);
       for (const {other,pose} of traffic) {
-        if (other===car) continue;
+        if (other===car || (other.inGarage && !other.job)) continue;
         const ahead = aheadOf(p,[pose.u,pose.v]);
         if (ahead<=0 || ahead>=150 || acrossFrom(p,[pose.u,pose.v])>=27) continue;
         if (p.du*pose.du+p.dv*pose.dv<.72) continue;
@@ -2859,10 +2879,11 @@
     function place(c) {
       if (c.beams !== night) { c.body.classList.toggle('beams',night); c.beams=night; }
       if (c.garage) {
-        const { front,width } = GARAGES[c.garage];
+        const { back,front,width } = GARAGES[c.garage];
         const {u,v} = groundPose(c);
-        const inGarage = v < front;
-        const open = !!c.job && v<front+90 && Math.abs(u-c.home[0])<width/2;
+        const withinBay = Math.abs(u-c.home[0])<width/2 && v>=back;
+        const inGarage = withinBay && v<front;
+        const open = !!c.job && withinBay && v<front+90;
         if (open !== c.gateOpen) {
           c.gateOpen = open;
           c.bay.classList.toggle('gate-open',open);
@@ -3287,6 +3308,9 @@
             steps.push(driveTo(stop.point,'collecting'),transfer(stop.kids,stop.wait,true,'boarding','Садитесь! Едем в школу.'));
           }
           steps.push(driveTo(SCHOOL.stop,'to-school'),
+            dwell(.85,()=>{bus.g.dataset.state='parking';},progress=>{
+              bus.curb=parkingOffset(bus,bus.pos)*(reduce?1:progress);
+            }),
             transfer(kids,gate,false,'arriving','Приехали в школу!',true),
             dwell(2,()=>{
               Scene.sound.ping();
@@ -3405,23 +3429,23 @@
 
     function startDelivery() {
       const car = deliveryVan, roundaboutEast = [672, 620], roundaboutSouth = [560, 732];
-      const bakery = [762,566], firePorch = [632,865], kindergarten = [68,894];
+      const {bakery,fire:firePorch,kindergarten} = BREAD_STOPS;
       deliveryRequested = false;
       beginTrip(car, 'bread', [
         loopTo(car, roundaboutEast, 112),
-        drive([roundaboutEast, [715, 617], bakery], 110),
+        drive([roundaboutEast, [715,620], [715,bakery[1]], bakery], 110),
         dwell(.85, () => {
           car.g.classList.add('carrying-bread');
           sayAt(bakery, 'Хлеб готов!');
         }),
-        drive([bakery, [808, 615], [982, 615], [982,922],[655,922],firePorch], 148),
+        drive([bakery,[812,bakery[1]],[812,620],[982,620],[982,922],[775,922],[760,firePorch[1]],firePorch], 148),
         dwell(.9, () => sayAt(firePorch, 'Хлеб для пожарных!')),
-        drive([firePorch,[585,866],[490,922],[175,922],[123,890],kindergarten], 152),
+        drive([firePorch,[650,firePorch[1]],[650,922],[kindergarten[0],922],kindergarten], 152),
         dwell(.9, () => {
           car.g.classList.remove('carrying-bread');
           sayAt(kindergarten, 'Хлеб для детского сада!');
         }),
-        drive([kindergarten, [152, 949], [525, 949], [557, 916], roundaboutSouth], 142),
+        drive([kindergarten,[kindergarten[0],940+LANE],[525,940+LANE],[557,916],roundaboutSouth], 142),
       ], roundaboutSouth);
     }
 
