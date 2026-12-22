@@ -25,3 +25,5 @@
 Короткая сирена `siren.wav` записана из двух синтезированных тонов, которые уже использовались для Динь-Дона.
 
 `electric-car.wav` — короткий фрагмент записи разгона Tesla Model S Plaid [Acceleration of an electric car](https://freesound.org/people/justVova/sounds/761685/) автора justVova, лицензия [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Фрагмент отфильтрован и дополнен мягким синтезированным нарастающим тоном.
+
+`birthday.m4a` — первая и последняя фразы мелодии «Happy Birthday to You» без слов, синтезированы для этого города. Чужая запись не использована; [сама мелодия — общественное достояние](https://en.wikipedia.org/wiki/Happy_Birthday_to_You).

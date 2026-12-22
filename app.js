@@ -709,7 +709,7 @@
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=69', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=70', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }

@@ -16,6 +16,7 @@
     sneeze: 'sounds/animal-sneeze.wav', owl: 'sounds/animal-owl.wav', hop: 'sounds/animal-hop.wav',
     rustle: 'sounds/animal-rustle.wav', splash: 'sounds/animal-splash.wav', pageForward: 'sounds/page-forward.mp3', pageBack: 'sounds/page-back.mp3',
     siren: 'sounds/siren.wav', click: 'sounds/click.mp3', whoosh: 'sounds/whoosh.mp3', paper: 'sounds/paper.mp3',
+    birthday: 'sounds/birthday.m4a',
   };
   const sampleBuffers = new Map(), sampleFetches = new Map(), sampleDecodes = new Map();
   let objectMedia, objectSource;
@@ -319,6 +320,12 @@
       if (!ready('gift', .28)) return;
       if (playSample('paper', { level: .12, rate: 1.18 })) playSample('star', { level: .17, rate: 1.08, delay: .16 });
       else this.chime([392, 523, 659, 784], .095, .10);
+    },
+    // Песенка у торта в городе: звучит поверх гудков и касаний, а не вместо них.
+    birthday() {
+      if (!ready('birthday', 1)) return;
+      const options = { level: .42, delay: .3 };
+      if (!playSample('birthday', options)) decodeSample('birthday').then(buffer => { if (buffer) playSample('birthday', options); });
     },
     goodnight() {
       if (!ready('goodnight', .5)) return;

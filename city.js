@@ -1626,10 +1626,13 @@
       const lit = cake, [u,v] = BIRTHDAY.cake, [x,y] = P(u,v,72);
       lit.classList.add('out');
       Scene.sound.object('cake');
+      Scene.sound.birthday();
       say([u,v,40],'С днём рождения!');
       later(()=>sparkle(x,y,16,'#ffe0a8',95),250);
-      ['bip','fara','papa'].forEach((id,i)=>later(()=>Scene.sound.object(id),550+i*520));
-      later(()=>lit.classList.remove('out'),4200);
+      // песенка длится около пяти секунд; на последней ноте ещё искры, потом гудят машины
+      later(()=>sparkle(x,y,16,'#ffc4d8',120),4350);
+      ['bip','fara','papa'].forEach((id,i)=>later(()=>Scene.sound.object(id),5300+i*480));
+      later(()=>lit.classList.remove('out'),6800);
     }
     function release(balloon) {
       const node = balloon.querySelector('.floaty');
