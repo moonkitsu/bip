@@ -154,7 +154,7 @@
   // ---------- день рождения ----------
   function simDate() {
     const t = testMode ? get('date', null) : null;
-    return t ? new Date(YEAR, 11, t) : new Date();
+    return t ? new Date(YEAR, 11, t, 12) : new Date();
   }
   function isBirthday() {
     const p = profile();
@@ -162,13 +162,16 @@
     const [, m, d] = p.bday.split('-').map(Number), now = simDate();
     return now.getMonth() + 1 === m && now.getDate() === d;
   }
-  function maybeBirthday() {
-    if (!isBirthday()) return;
-    const key = 'bdayShown:' + simDate().toDateString();
-    if (get(key, false)) return;
-    set(key, true);
-    openChapter('bday');
+  // Город празднует с утра и до полуночи; ночью перед праздником он ещё обычный.
+  const PARTY_FROM = 5;
+  const partyPreview = testMode && new URLSearchParams(location.search).has('party');
+  // сколько свечей на торте в городе; 0 — праздника сейчас нет
+  function cityBirthday() {
+    if (partyPreview) return (nextBday() || {}).age || window.BIP_NUM;
+    const now = simDate();
+    return isBirthday() && now.getHours() >= PARTY_FROM ? ageOn(profile(), now) : 0;
   }
+  function syncBirthday() { city?.setBirthday(cityBirthday()); }
   function nextBday() {
     const p = profile();
     if (!p || !p.bday) return null;
@@ -211,6 +214,7 @@
     syncActivity();
   }
   city = City.mount($('citybox'), {
+    birthday: cityBirthday(),
     onTree: () => show('calendar'),
     onNight: night => {
       $('city-light').textContent = night ? 'Включить день' : 'Включить ночь';
@@ -240,7 +244,7 @@
     const allOpen = $('pall').checked;
     try { localStorage.setItem(PROFILE, JSON.stringify({ name, age, bday, allOpen })); } catch { /* приватный режим */ }
     $('profile').classList.remove('show');
-    if (age !== window.BIP_NUM) location.reload(); else { render(); maybeBirthday(); }
+    if (age !== window.BIP_NUM) location.reload(); else { render(); syncBirthday(); }
   });
   $('pskip').addEventListener('click', () => {
     if (!profile()) try { localStorage.setItem(PROFILE, JSON.stringify({ name: '', age: 4 })); } catch { /* */ }
@@ -252,7 +256,6 @@
     ageField.value = ageOn({ bday: $('pbday').value }, new Date());
   });
   if (!prof) openProfile(true);
-  else setTimeout(maybeBirthday, 600);
   $('home').addEventListener('click', () => show('city'));
 
   // ---------- книга ----------
@@ -618,8 +621,8 @@
 
   // ---------- тестовый режим ----------
   if (testMode) {
-    $('day').addEventListener('input', e => { set('date', +e.target.value); render(); });
-    $('real').addEventListener('click', () => { set('date', undefined); render(); });
+    $('day').addEventListener('input', e => { set('date', +e.target.value); render(); syncBirthday(); });
+    $('real').addEventListener('click', () => { set('date', undefined); render(); syncBirthday(); });
     $('reset').addEventListener('click', () => { for (let n = 1; n <= 24; n++) set('read:' + n, undefined); render(); });
   }
 
@@ -685,7 +688,13 @@
     if (document.hidden || pageHidden) return;
     if (!finishBedtime && !$('calendar').classList.contains('hidden')) render();
     const now = new Date();
-    midnight = setTimeout(refresh, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 1000);
+    window.BIP_NUM = ageOn(profile(), now);
+    syncBirthday();
+    // Проснуться в полночь и ещё раз утром, когда может начаться праздник.
+    const next = now.getHours() < PARTY_FROM
+      ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), PARTY_FROM)
+      : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    midnight = setTimeout(refresh, next - now + 1000);
   }
   document.addEventListener('visibilitychange', syncActivity);
   addEventListener('pagehide', () => { pageHidden = true; finishBedtime?.(); syncActivity(); });
@@ -700,7 +709,7 @@
       sessionStorage.setItem(reloadKey, '1');
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js?v=68', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=69', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(() => {});
   }

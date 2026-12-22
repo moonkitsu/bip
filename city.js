@@ -1521,6 +1521,133 @@
     return {tick,collect};
   }
 
+  // ---------- день рождения ----------
+  // Гирлянды — точки [u, v, высота]; рисуются в слое переднего края, поэтому машины проезжают перед ними.
+  const BIRTHDAY = {
+    cake: [PLAZA[0]-8, PLAZA[1]+50],
+    poles: [[PLAZA[0]-74, PLAZA[1]+14], [PLAZA[0]+74, PLAZA[1]+14]],
+    garlands: [
+      [[PLAZA[0]-74, PLAZA[1]+14, 112], [PLAZA[0], PLAZA[1]+14, 150], [PLAZA[0]+74, PLAZA[1]+14, 112]],
+      ...OLDTOWN_BLOCKS.map(u0=>Array.from({length:5},(_,i)=>[u0+i*OLDTOWN_HOUSE_WIDTH, OLDTOWN_FRONT+2, 62])),
+      [[POST.door[0]-84, POST.door[1]+17, 61], [POST.door[0], POST.door[1]+17, 61], [POST.door[0]+90, POST.door[1]+17, 61]],
+      [[2128, SCHOOL.door[1]+2, 97], [2210, SCHOOL.door[1]+2, 97]],
+      [[2302, SCHOOL.door[1]+2, 97], [2384, SCHOOL.door[1]+2, 97]],
+      [[664, 806, 128], [748, 806, 128]], [[840, 806, 128], [924, 806, 128]],
+    ],
+    balloons: [
+      [PLAZA[0]-74, PLAZA[1]+15, 62], [PLAZA[0]+74, PLAZA[1]+15, 62],
+      [-850, 215, 6], [-392, 221, 30], [-50, 182, 6], [2402, 1470, 6], [621, 808, 6],
+    ],
+    cars: [['bip','#ff8fa8',-268],['papa','#ffd27a',-322],['fara','#8fd0ff',-268],['ryzhik','#a8f0c8',-268]],
+  };
+  const PARTY_COLORS = ['#ff8fa8','#ffd27a','#8fd0ff','#b9a8ff','#a8f0c8'];
+  function bunting(anchors) {
+    let line = '', flags = '', bulbs = '', n = 0;
+    for (let i=1; i<anchors.length; i++) {
+      const [a,b] = [anchors[i-1],anchors[i]], k = PF(a[1]);
+      const [ax,ay] = P(...a), [bx,by] = P(...b), sag = Math.hypot(bx-ax,by-ay)*.1;
+      const at = t => [lerp(ax,bx,t), lerp(ay,by,t)+sag*4*t*(1-t)];
+      const count = Math.max(3,Math.round(Math.hypot(bx-ax,by-ay)/(15*k)));
+      line += 'M'+Array.from({length:9},(_,j)=>at(j/8).map(f).join(',')).join('L');
+      for (let j=0; j<count; j++) {
+        const p = at((j+.12)/count), q = at((j+.88)/count), color = PARTY_COLORS[n++%PARTY_COLORS.length];
+        flags += `<polygon ${paint(color,mix(color,NIGHT,.2))} points="${pts([p,q,[(p[0]+q[0])/2,(p[1]+q[1])/2+13*k]])}"/>`;
+        const [x,y] = at(j/count);
+        bulbs += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(8*k)}" fill="#ffdf94" opacity=".3"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(2.7*k)}" fill="#fff0b8"/>`;
+      }
+    }
+    return `<path d="${line}" fill="none" stroke="#fffaf2" stroke-width="2"/>${flags}<g class="party-bulbs">${bulbs}</g>`;
+  }
+  // Верёвочка не ловит касания, а у самого шара область чуть больше рисунка — для маленького пальца.
+  const partyBalloon = (x,y,color,i) => Scene.balloon(x,y,color,i)
+    .replace('<path ','<path pointer-events="none" ')
+    .replace(/(<g class="floaty"[^>]*>)/,'$1<circle r="47" fill="transparent"/>');
+  function mountBirthday(svg, layers, cars, sparkle, say, watch, reduce) {
+    let nodes = [], cake = null, age = 0;
+    const timers = new Set(), flying = new WeakSet();
+    const later = (action,ms) => {
+      const timer = setTimeout(()=>{timers.delete(timer);action();},ms);
+      timers.add(timer);
+    };
+    function put(parent, className, html, transform) {
+      const g = document.createElementNS(svg.namespaceURI,'g');
+      g.setAttribute('class',className);
+      if (transform) g.setAttribute('transform',transform);
+      g.innerHTML = html;
+      parent.insertBefore(g,parent.firstChild);   // под машинами своей полосы
+      nodes.push(g);
+      return g;
+    }
+    const grounded = (u,v,z,scale) => {
+      const [x,y] = P(u,v,z), k = PF(v)*scale;
+      return `translate(${f(x)},${f(y)}) scale(${k.toFixed(3)})`;
+    };
+    // 0 — обычный день, иначе число свечей.
+    function set(next) {
+      if (next === age) return;
+      for (const timer of timers) clearTimeout(timer);
+      timers.clear();
+      for (const node of nodes) node.remove();
+      nodes = []; cake = null; age = next;
+      svg.classList.toggle('birthday',!!age);
+      if (!age) return;
+      BIRTHDAY.balloons.forEach(([u,v,z],n) => {
+        // три верёвочки сходятся в одном узле
+        const art = [[0,1.24],[-13,.98],[13,1.04]].map(([turn,size],i) =>
+          `<g transform="rotate(${turn}) scale(${size})">${partyBalloon(0,-178,PARTY_COLORS[(n*2+i)%PARTY_COLORS.length],n+i)}</g>`).join('');
+        const bunch = put(layers.get(bucketOf(v)),'city-birthday',art,grounded(u,v,z,.46));
+        bunch.querySelectorAll('.balloon').forEach(balloon => {
+          balloon.classList.add('map-control');
+          balloon.setAttribute('role','button');
+          balloon.setAttribute('tabindex','0');
+          balloon.setAttribute('aria-label','Воздушный шарик');
+        });
+        watch(bunch);
+      });
+      for (const anchors of BIRTHDAY.garlands) put(layers.get(bucketOf(anchors[0][1])),'city-birthday party-garland',bunting(anchors));
+      for (const [u,v] of BIRTHDAY.poles) put(layers.get(bucketOf(v)),'city-birthday party-garland',
+        `<rect x="-2.5" y="-114" width="5" height="114" rx="2.5" ${paint('#fffaf2','#9a93cf')}/><circle cy="-116" r="5" fill="#ffd27a"/>`,grounded(u,v,0,1));
+      const [u,v] = BIRTHDAY.cake;
+      const table = put(layers.get(bucketOf(v)),'city-birthday',
+        `<circle class="party-glow" cy="-110" r="165" fill="url(#gWarm)" pointer-events="none"/>${Scene.cake(0,0,age)}`,grounded(u,v,5,.52));
+      cake = table.querySelector('.cake');
+      cake.classList.add('map-control');
+      cake.setAttribute('role','button');
+      cake.setAttribute('tabindex','0');
+      cake.setAttribute('aria-label','Праздничный торт — задуть свечи');
+      watch(table);
+      for (const [id,color,height] of BIRTHDAY.cars) {
+        const car = cars.find(c=>c.id===id);
+        if (car) put(car.g,'city-birthday car-balloon',partyBalloon(0,height,color,nodes.length));
+      }
+    }
+    function blow() {
+      if (!cake || cake.classList.contains('out')) return;
+      const lit = cake, [u,v] = BIRTHDAY.cake, [x,y] = P(u,v,72);
+      lit.classList.add('out');
+      Scene.sound.object('cake');
+      say([u,v,40],'С днём рождения!');
+      later(()=>sparkle(x,y,16,'#ffe0a8',95),250);
+      ['bip','fara','papa'].forEach((id,i)=>later(()=>Scene.sound.object(id),550+i*520));
+      later(()=>lit.classList.remove('out'),4200);
+    }
+    function release(balloon) {
+      const node = balloon.querySelector('.floaty');
+      if (!node || flying.has(node)) return;
+      flying.add(node);
+      Scene.sound.object('balloon');
+      const pose = (x,y,turn,size) => `translate(${x}px,${y}px) rotate(${turn}deg) scale(${size})`;
+      const frames = reduce
+        ? [{opacity:1},{opacity:0,offset:.1},{opacity:0,offset:.9},{opacity:1}]
+        : [{transform:pose(0,0,0,1),opacity:1},{transform:pose(34,-210,7,1),opacity:1,offset:.2},
+          {transform:pose(-16,-520,-6,1),opacity:0,offset:.42},{transform:pose(0,0,0,0),opacity:0,offset:.43},
+          {transform:pose(0,0,0,0),opacity:1,offset:.8},{transform:pose(0,0,0,1),opacity:1}];
+      const flight = node.animate(frames,{duration:reduce?2200:4600,easing:'ease-in-out'});
+      flight.onfinish = flight.oncancel = () => flying.delete(node);
+    }
+    return {set,blow,release};
+  }
+
   // Altstadt: тесный ряд оштукатуренных домов, разные готические и барочные фронтоны.
   // Деревянная резьба принадлежит ставням, дверям и балконам.
   function oldTownHouse(u0, width, v1, h, rh, wall, kind, n) {
@@ -2924,6 +3051,7 @@
     }
     cars.forEach(place);
     Scene.prepareTapMotion(svg);
+    let watchVisual = () => {};
 
     // Observe stable visual groups rather than every bulb. No geometry reads are
     // needed in the driving loop; all routes keep running outside the camera.
@@ -2941,6 +3069,7 @@
         for (const entry of entries) entry.target.classList.toggle('outside-camera',!entry.isIntersecting);
       },{root:el,rootMargin:'96px',threshold:0});
       for (const visual of visuals) observer.observe(visual);
+      watchVisual = node => observer.observe(node);
     }
 
     let raf = 0, last = 0, running = false;
@@ -3751,6 +3880,8 @@
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
       if (id==='holiday-gift') { holiday.collect(); return; }
+      if (id==='cake') { birthday.blow(); return; }
+      if (id==='balloon') { birthday.release(t); return; }
       if (id.startsWith('pedestrian-')) { pedestrians.greet(id); return; }
       if (id==='airport' || id.startsWith('airport-plane-')) { airport.dispatch(id); return; }
       if (id==='race-track') { race.start(); return; }
@@ -3835,7 +3966,9 @@
       const r = button.getBoundingClientRect();
       button.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
     });
-    return { start, stop, toggleNight: () => setNight(!night), svg };
+    const birthday = mountBirthday(svg,roadLayers,cars,sparkle,sayAt,watchVisual,reduce);
+    birthday.set(hooks.birthday || 0);
+    return { start, stop, toggleNight: () => setNight(!night), setBirthday: birthday.set, svg };
   }
 
   window.City = { mount };

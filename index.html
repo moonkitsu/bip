@@ -88,6 +88,13 @@ button { font: inherit; color: inherit; }
 .holiday-gnome, .holiday-santa, .holiday-gift[aria-disabled="true"] { pointer-events: none; }
 .holiday-gift[tabindex] { cursor: pointer; }
 .city .flowing .fountain-water { opacity: 1; }
+/* день рождения в городе */
+.party-garland, .car-balloon { pointer-events: none; }
+.party-bulbs, .party-glow { opacity: 0; transition: opacity 1.2s; }
+.city.night .party-bulbs, .city.night .party-glow { opacity: 1; }
+.city-birthday .balloon .floaty { transform-box: fill-box; transform-origin: 50% 100%; animation-name: party-sway; }
+@keyframes party-sway { from, to { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .city-birthday :is(.floaty, .flame, .wisp) { animation: none !important; } }
 @media (max-width: 600px) {
   #citybox .city-mapnav { top: auto; bottom: calc(env(safe-area-inset-bottom) + 88px); right: 10px; width: 160px; padding: 7px; }
   #citybox .city-minimap { height: 62px; }
@@ -615,7 +622,7 @@ button { font: inherit; color: inherit; }
     <h2 id="ptitle">Для кого эта сказка?</h2>
     <label class="plabel" for="pname">Имя ребёнка — оно прозвучит в вечернем пожелании</label>
     <input id="pname" type="text" autocomplete="off" autocapitalize="words" maxlength="30" placeholder="Саша">
-    <label class="plabel" for="pbday">День рождения — в этот день откроется праздничная страничка, а цифра на двери у Бипа сама станет на один больше</label>
+    <label class="plabel" for="pbday">День рождения — в этот день с утра город украсится, у звёздочек откроется праздничная страничка, а цифра на двери у Бипа сама станет на один больше</label>
     <input id="pbday" type="date">
     <label class="plabel" for="p-age">Сколько лет сейчас? Эта цифра будет на двери у Бипа</label>
     <input id="p-age" type="text" inputmode="numeric" pattern="[1-9]" maxlength="1" autocomplete="off" title="Одна цифра от 1 до 9">
@@ -672,9 +679,9 @@ button { font: inherit; color: inherit; }
 
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
-<script src="scene.js?v=54"></script>
-<script src="city.js?v=68"></script>
+<script src="scene.js?v=55"></script>
+<script src="city.js?v=69"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=68"></script>
+<script src="app.js?v=69"></script>
 </body>
 </html>
