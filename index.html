@@ -456,6 +456,10 @@ button { font: inherit; color: inherit; }
 @keyframes puff { from { opacity: .8; transform: translateX(0); } to { opacity: 0; transform: translateX(-30px); } }
 .spin { transform-box: fill-box; transform-origin: center; }
 .char.driving .spin { animation: spin .35s linear infinite; }
+.mapcar[data-gear="2"] .char.driving .spin { animation-duration: .16s; }
+.mapcar[data-gear="3"] .char.driving .spin { animation-duration: .8s; }
+.speed-lines { opacity: 0; transition: opacity .25s; }
+.mapcar[data-gear="2"] .char.driving .speed-lines { opacity: .85; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .char .body, .char .arm, .char .pup { transform-box: fill-box; transform-origin: 50% 100%; }
 .char .arm { transform-origin: 0% 100%; }
@@ -680,8 +684,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=56"></script>
-<script src="city.js?v=70"></script>
+<script src="city.js?v=71"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=70"></script>
+<script src="app.js?v=71"></script>
 </body>
 </html>

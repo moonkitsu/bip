@@ -1945,6 +1945,8 @@
     eastPark: [[2058,638],[2462,638],[2462,1242],[2058,1242]],
     school: [[2040,940],[2920,940],[2920,1580],[2040,1580]],
     eastHomes: [[2498,958],[2902,958],[2902,1562],[2498,1562]],
+    // Против движения южного круга: здесь никто не едет впереди, и такси есть где разогнаться.
+    raceTaxi: [[1618,1242],[102,1242],[102,1598],[1618,1598]],
   };
   const DISTRICT_CARS = [
     {id:'limousine',kind:'limousine',label:'Лимузин — остановить или поехать',route:'center',speed:76,scale:.38,at:205,sound:'fara'},
@@ -1961,10 +1963,18 @@
     {id:'parkCar',kind:'fara',label:'Сиреневая машинка у парка',route:'eastPark',speed:60,scale:.33,at:650,color:'#b3a5d6'},
     {id:'treeTruck',kind:'truck',label:'Грузовик с ёлками',route:'eastHomes',speed:49,scale:.29,at:600},
   ];
+  // Каждое нажатие — следующая передача, после последней машина останавливается.
+  const TAXI_GEARS = [
+    {speed:92,say:'Поехали!',sound:'hrum'},
+    {speed:215,say:'Быстрее!',sound:'flake'},
+    {speed:46,say:'Медленнее…',sound:'bip'},
+  ];
   const CARS = [
     ...DISTRICT_CARS.map(c=>({...c,face:'happy',traffic:true,go:true})),
     {id:'postVan',kind:'ryzhik',label:'Почтовый фургон — развезти посылки',route:'post',
       speed:116,scale:.39,start:POST.stop,color:'#9b87c8',face:'happy',traffic:true,go:false},
+    {id:'raceTaxi',kind:'racetaxi',label:'Гоночное такси — поехать, быстрее, медленнее, стоп',route:'raceTaxi',
+      speed:TAXI_GEARS[0].speed,gears:TAXI_GEARS,gear:0,scale:.38,start:[700,1242],face:'happy',traffic:true,go:false},
     {id:'schoolBus',kind:'bus',label:'Школьный автобус — начать рейс',route:'school',
       speed:117,scale:.32,start:SCHOOL.stop,face:'happy',traffic:true,go:false},
     ...GARAGES.ambulance.bays.map(([u,id],i)=>({id,label:'Скорая номер '+(i+1),garage:'ambulance',
@@ -2158,10 +2168,71 @@
     </g>`;
   }
 
+  // Гоночное такси: низкий клин, шашечки по борту и антикрыло сзади.
+  function raceTaxiArt(view) {
+    const body = '#ffc62e', shade = '#e2932f', light = '#ffe894', dark = '#3b3550', glass = '#4a4a6c', shine = '#c9e6f4';
+    const checks = (x,y,n,size) => `<rect x="${x}" y="${y}" width="${n*size}" height="${size*2}" fill="#fff8df"/><path d="${
+      Array.from({length:n},(_,i)=>`M${x+i*size},${y+(i%2)*size}h${size}v${size}h${-size}Z`).join('')}" fill="${dark}"/>`;
+    if (view === 'side') {
+      return `<g class="char racetaxi"><g class="mover">
+        <rect x="-150" y="-145" width="300" height="170" fill="transparent"/>
+        <g class="speed-lines" stroke="#fffdf2" stroke-width="6" stroke-linecap="round"><path d="M-138,-84h-58"/><path d="M-130,-56h-92"/><path d="M-136,-28h-50"/></g>
+        <g class="body">
+        <ellipse cy="4" rx="122" ry="10" fill="#4c5aa6" opacity=".28"/>
+        <path d="M-92,-60L-98,-98M-70,-62L-78,-98" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M-124,-108L-56,-101Q-51,-100 -52,-95L-53,-92L-124,-96Q-128,-97 -128,-102T-124,-108Z" fill="${body}" stroke="${shade}" stroke-width="2"/>
+        <rect x="-131" y="-117" width="13" height="32" rx="4" fill="${dark}"/>
+        <path d="M-116,-24V-52Q-116,-62 -104,-63L-62,-67Q-36,-93 -8,-95Q18,-95 44,-68L92,-52Q116,-43 120,-28Q121,-17 110,-17H-108Q-116,-17 -116,-24Z" fill="${body}"/>
+        <path d="M-52,-68Q-30,-88 -6,-89Q14,-89 33,-69Z" fill="${glass}"/>
+        <path d="M-42,-70Q-25,-83 -9,-84L-11,-70ZM-3,-84Q11,-84 23,-71L-4,-70Z" fill="${shine}" opacity=".75"/>
+        <path d="M-114,-27H119Q119,-17 110,-17H-108Q-114,-17 -114,-27Z" fill="${dark}"/>
+        <path d="M48,-63L90,-49" stroke="${light}" stroke-width="5" stroke-linecap="round"/>
+        ${checks(-36,-55,9,8)}
+        <path d="M-116,-50h11" stroke="#ff7d8c" stroke-width="8" stroke-linecap="round"/>
+        <path d="M94,-45l17,8 2,6-20,-4Z" fill="#fff9dc"/>
+        <circle class="hlg" cx="108" cy="-38" r="31" fill="url(#gWarm)"/>
+        <rect x="-26" y="-111" width="40" height="17" rx="5" fill="#fff0c1" stroke="${shade}" stroke-width="1.5"/>
+        <path d="M-20,-108h7v6h-7Zm14,0h7v6h-7Zm-7,6h7v6h-7Zm14,0h7v6h-7Z" fill="${dark}"/>
+        ${[[-72,25],[74,23]].map(([x,r])=>`<g transform="translate(${x},${3-r})">
+          <circle r="${r}" fill="#2c2d48"/><circle r="${r-9}" fill="#f4dd9b"/>
+          <path class="spin" d="M-11,0H11M0,-11V11M-8,-8L8,8M8,-8L-8,8" stroke="#7c5b45" stroke-width="3" stroke-linecap="round"/>
+          <circle r="4.5" fill="#ef6f6a"/>
+        </g>`).join('')}
+      </g></g></g>`;
+    }
+
+    const front = view === 'front';
+    const wing = `<path d="M-42,-60V-104M42,-60V-104" stroke="${dark}" stroke-width="8" stroke-linecap="round"/>
+      <rect x="-80" y="-114" width="160" height="14" rx="5" fill="${body}" stroke="${shade}" stroke-width="2"/>
+      <rect x="-86" y="-121" width="10" height="33" rx="4" fill="${dark}"/><rect x="76" y="-121" width="10" height="33" rx="4" fill="${dark}"/>`;
+    const sign = `<rect x="-22" y="-111" width="44" height="17" rx="5" fill="#fff0c1" stroke="${shade}" stroke-width="1.5"/>
+      <path d="M-14,-108h7v6h-7Zm14,0h7v6h-7Zm-7,6h7v6h-7Zm14,0h7v6h-7Z" fill="${dark}"/>`;
+    return `<g class="fb ${view}">
+      <rect x="-105" y="-145" width="210" height="170" fill="transparent"/>
+      <ellipse cy="4" rx="86" ry="11" fill="#4c5aa6" opacity=".28"/>
+      ${front ? wing : ''}
+      <path d="M-68,-26V-8M68,-26V-8" stroke="#2c2d48" stroke-width="25" stroke-linecap="round"/>
+      <path d="M-82,-26Q-84,-50 -58,-59L-38,-85Q-33,-94 -18,-95H18Q33,-94 38,-85L58,-59Q84,-50 82,-26Q81,-16 68,-16H-68Q-81,-16 -82,-26Z" fill="${body}"/>
+      <path d="M-46,-62L-32,-83Q-28,-89 -16,-89H16Q28,-89 32,-83L46,-62Z" fill="${glass}"/>
+      ${sign}
+      ${front ? `${Scene.face('happy',0,-74,0,-46,.6)}
+        <path d="M-72,-46q17,1 27,11l-24,-2ZM72,-46q-17,1 -27,11l24,-2Z" fill="#fff9dc"/>
+        <path d="M-70,-27H70L62,-17H-62Z" fill="${dark}"/>
+        <circle class="hlg" cx="-59" cy="-41" r="29" fill="url(#gWarm)"/><circle class="hlg" cx="59" cy="-41" r="29" fill="url(#gWarm)"/>`
+      : `<path d="M-38,-65L-28,-80Q-25,-84 -15,-84H15Q25,-84 28,-80L38,-65Z" fill="${shine}" opacity=".7"/>
+        ${checks(-32,-51,8,8)}
+        <path d="M-70,-46h20m100,0h20" stroke="#ff7d8c" stroke-width="9" stroke-linecap="round"/>
+        <path d="M-70,-27H70L62,-17H-62Z" fill="${dark}"/>
+        <circle cx="-22" cy="-22" r="5.5" fill="#c3c5d8"/><circle cx="22" cy="-22" r="5.5" fill="#c3c5d8"/>
+        ${wing}`}
+    </g>`;
+  }
+
   function districtArt(car, view='side') {
     if (car.id==='schoolBus') return schoolBusArt(view);
     if (car.kind==='limousine') return limousineArt(view);
     if (car.kind==='tesla') return teslaArt(car.color,view);
+    if (car.kind==='racetaxi') return raceTaxiArt(view);
     let art=view==='side'
       ? Scene.CHARS[car.kind]({x:0,y:0,face:'happy',hideNumber:true})
       : car.kind==='bus'||car.kind==='truck' ? trafficLargeFB(car.kind,view) : carFB(car.kind,view,'happy');
@@ -3823,6 +3894,16 @@
       });
     }
 
+    function shiftGear(car) {
+      car.gear = (car.gear+1)%(car.gears.length+1);
+      const gear = car.gears[car.gear-1];
+      car.go = !!gear;
+      car.speed = (gear || car.gears[0]).speed;
+      car.g.dataset.gear = car.gear;
+      Scene.sound.object(gear ? gear.sound : 'light');
+      return gear ? gear.say : 'Стоп!';
+    }
+
     // ---------- касания ----------
     function toSvg(evt) { const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function sayAt(point, text) {
@@ -3896,6 +3977,7 @@
       if (id==='postVan') { const van = cars.find(c=>c.id===id); postRoute.start([van.pos.u,van.pos.v]); return; }
       if (id.startsWith('post-parcel-')) { postRoute.open(id); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
+      if(districtCar?.gears){bubble(p.x,p.y-30,shiftGear(districtCar));return;}
       if(districtCar){Scene.sound.object(districtCar.sound ?? districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
       if (id === 'old-fountain') { t.classList.toggle('flowing'); Scene.sound.object('fish'); bubble(p.x,p.y-40,t.classList.contains('flowing')?'Фонтан журчит!':'Тихий фонтан'); return; }
