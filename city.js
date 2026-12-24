@@ -262,6 +262,27 @@
     const [x, y] = P(u, v);
     return `<g class="maplamp"><circle class="glow" cx="${f(x)}" cy="${f(y - 58)}" r="44" fill="url(#gWarm)"/><rect x="${f(x - 2.5)}" y="${f(y - 58)}" width="5" height="58" rx="2.5" ${paint('#4e6685', '#283066')}/><circle cx="${f(x)}" cy="${f(y - 60)}" r="7" class="p" style="--d:#d5dcf5;--n:#ffdfa2"/><ellipse cx="${f(x)}" cy="${f(y - 66)}" rx="9" ry="4" fill="#f4f6ff"/></g>`;
   }
+  // ---------- рождественские огоньки ----------
+  const FAIRY_COLORS = ['#ff8a9b','#ffd76f','#86dcb4','#8fccff','#cdb0ff'];
+  // Лампочки одного цвета — один контур из точек: сотни огоньков не утяжеляют карту.
+  function fairyLights(points, size) {
+    const dots = list => list.map(([x,y])=>`M${f(x)},${f(y)}h.01`).join('');
+    const group = phase => `<g class="fairy fairy-${phase}">${FAIRY_COLORS.map((color,c)=>{
+      const mine = points.filter((_,i)=>i%2===phase && i%FAIRY_COLORS.length===c);
+      return mine.length ? `<path class="fairy-glow" d="${dots(mine)}" stroke="${color}" stroke-width="${f(size*2.7)}"/><path d="${dots(mine)}" stroke="${color}" stroke-width="${f(size)}"/>` : '';
+    }).join('')}</g>`;
+    return `<g fill="none" stroke-linecap="round" pointer-events="none">${group(0)}${group(1)}</g>`;
+  }
+  // Гирлянда висит между двумя соседними фонарями на одном тротуаре.
+  function lampGarland(u0, u1, v) {
+    const [ax,ay] = P(u0,v,0), [bx,by] = P(u1,v,0), top = 55, sag = 17;
+    const at = t => [lerp(ax,bx,t), lerp(ay,by,t)-top+sag*4*t*(1-t)];
+    const wire = Array.from({length:13},(_,i)=>at(i/12).map(f).join(',')).join('L');
+    const count = Math.round((bx-ax)/17);
+    return `<g class="lamp-garland" pointer-events="none"><path d="M${wire}" fill="none" class="wire" stroke-width="1.6"/>${
+      fairyLights(Array.from({length:count-1},(_,i)=>{ const [x,y]=at((i+1)/count); return [x,y+4]; }),8.5)}</g>`;
+  }
+
   function tlight(u, v, key) {
     const [x, y] = P(u, v);
     return `<g class="tap tlight" data-id="light" data-k="${key}" data-light="green">
@@ -1382,6 +1403,73 @@
       <circle cx="33" cy="-133" r="7" fill="#fff6eb"/>`;
   }
 
+  // Сани Деда Мороза из сказки пролетают там, куда сейчас смотрит карта. Нажмёшь — сыплются подарки.
+  function mountSleigh(svg, camera, sparkle, bubble, reduce) {
+    const layer = svg.querySelector('.christmas-air');
+    const trail = [[212,-50,22],[262,-104,14],[304,-36,25],[366,-88,17],[420,-40,19],[482,-78,12]].map(([x,y,r],i)=>
+      `<g transform="translate(${x},${y})"><g class="twinkle" style="animation-duration:${(1.1+i*.23).toFixed(2)}s">${Scene.starPath(r,r*.48,'#ffd05e')}</g></g>`).join('');
+    layer.innerHTML = `<g class="city-sleigh" hidden><g pointer-events="none">${trail}</g>
+      ${Scene.CHARS.santa({x:0,y:0}).replace(/<g pointer-events="none"><ellipse[\s\S]*?<\/g>/g,'').replace('<g class="mover">','<g class="mover"><rect x="-430" y="-240" width="610" height="260" fill="transparent"/>')}</g>`;
+    const sleigh = layer.firstElementChild, santa = sleigh.querySelector('[data-id="santa"]');
+    santa.classList.add('map-control');
+    santa.setAttribute('role','button');
+    santa.setAttribute('aria-label','Сани Деда Мороза — попросить подарки');
+    const FLIGHT = 15, PAUSE = 32;
+    let wait = 5, flight = null, route = null, treat = 0;
+    function place() {
+      const t = flight/FLIGHT, {left,width,height,size} = route;
+      const x = reduce ? left+width/2 : left+width+330*size-(width+860*size)*t;
+      const y = height+(reduce ? 0 : 20*size*Math.sin(flight*1.7));
+      const tilt = reduce ? 0 : 2.5*Math.cos(flight*1.7);
+      sleigh.setAttribute('transform',`translate(${f(x)},${f(y)}) rotate(${f(tilt)}) scale(${size.toFixed(3)})`);
+      Object.assign(route,{x,y});
+    }
+    function tick(dt) {
+      treat = Math.max(0,treat-dt);
+      if (flight === null) {
+        wait -= dt;
+        if (wait>0) return;
+        const size = .5*Math.max(.6,Math.min(1.5,camera.w/1500));
+        route = {left:camera.x-camera.w/2,width:camera.w,height:camera.y-camera.h*.17,size};
+        flight = 0;
+        place();
+        sleigh.removeAttribute('hidden');
+        santa.setAttribute('tabindex','0');
+        return;
+      }
+      flight += dt;
+      if (flight>=FLIGHT) {
+        flight = null; wait = PAUSE;
+        sleigh.setAttribute('hidden','');
+        santa.removeAttribute('tabindex');
+        return;
+      }
+      place();
+    }
+    function greet() {
+      if (flight===null || treat>0) return;
+      treat = 1.2;
+      const {x,y,size} = route;
+      Scene.sound.gift();
+      bubble(x,y-215*size,'Хо-хо-хо! С Рождеством!');
+      [['#e8738f','#ffe5a0'],['#6fc3b4','#fff0d4'],['#9b87d8','#ffd27a']].forEach(([color,ribbon],i)=>{
+        const drop = document.createElementNS(svg.namespaceURI,'g');
+        drop.setAttribute('pointer-events','none');
+        drop.innerHTML = Scene.gift(0,0,color,ribbon,1,i).replace('class="tap gift" data-id="gift"','');
+        layer.appendChild(drop);
+        const fromX = x+(20+i*40)*size, fromY = y-40*size, toX = fromX+(i-1)*90*size, toY = fromY+(330+i*45)*size;
+        const pose = (px,py,turn) => `translate(${f(px)}px,${f(py)}px) rotate(${turn}deg) scale(${(size*1.25).toFixed(3)})`;
+        const land = () => { if (!drop.isConnected) return; drop.remove(); sparkle(toX,toY,12,['#ffe9a8','#ffc4d8','#c9f0e2'][i],62*size*1.6); Scene.sound.ping(); };
+        drop.style.transform = pose(reduce?toX:fromX,reduce?toY:fromY,0);
+        if (!reduce && drop.animate) drop.animate(
+          [{transform:pose(fromX,fromY,0)},{transform:pose((fromX+toX)/2,lerp(fromY,toY,.42),i%2?-24:24),offset:.5},{transform:pose(toX,toY,0)}],
+          {duration:1250+i*230,delay:i*140,easing:'ease-in',fill:'both'});
+        setTimeout(land,reduce ? 900 : 1250+i*370);
+      });
+    }
+    return {tick,greet};
+  }
+
   function mountHoliday(svg, layers, sparkle, reduce) {
     const group = document.createElementNS(svg.namespaceURI,'g');
     group.setAttribute('class','city-holiday');
@@ -1912,13 +2000,18 @@
     oldTown();
     postOffice();
     // фонари вдоль улиц
+    const strung = new Set();
     for (const v of HSTREETS) for (let u = v>=1260?-1080:-1300; u < 3100; u += 220) {
       const coversGarage = Object.values(GARAGES).some(({street,width,bays})=>
         v===street && bays.some(([bay])=>Math.abs(u-bay)<width/2+8));
       const coversDriveway = v === 620 && ((u > -720 && u < -380)
         || [ACCIDENT.policeBay,ACCIDENT.ambulanceBay].some(([bay])=>Math.abs(u-bay)<38));
       const coversParking = PARKING_BAYS.some(bay=>bay.street===v && bay.side<0 && u>=bay.u0 && u<=bay.u1);
-      if (!coversGarage && !coversDriveway && !coversParking && !VSTREETS.some(x => Math.abs(x - u) < BLOCK_EDGE+12) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170) add(v - WALK_LINE, lamp(u, v - WALK_LINE));
+      if (!coversGarage && !coversDriveway && !coversParking && !VSTREETS.some(x => Math.abs(x - u) < BLOCK_EDGE+12) && Math.hypot(u - PLAZA[0], v - PLAZA[1]) > 170) {
+        add(v - WALK_LINE, lamp(u, v - WALK_LINE));
+        strung.add(u+','+v);
+        if (strung.has((u-220)+','+v) && !VSTREETS.some(x => x > u-220 && x < u)) add(v - WALK_LINE, lampGarland(u-220, u, v - WALK_LINE));
+      }
     }
     // светофоры
     const lights = [[120, 300], [1000, 300], [120, 940], [560, 940], [1000, 940], [120, 620], [1000, 620]];
@@ -1953,6 +2046,7 @@
     {id:'teslaPink',kind:'tesla',label:'Розовая Tesla',route:'center',speed:82,scale:.38,at:430,color:'#e369a5'},
     {id:'teslaPurple',kind:'tesla',label:'Фиолетовая Tesla',route:'westPark',speed:80,scale:.38,at:1010,color:'#9560d2'},
     {id:'teslaBlue',kind:'tesla',label:'Синяя Tesla',route:'center',speed:74,scale:.38,at:1900,color:'#4b80d9'},
+    {id:'camper',kind:'camper',label:'Машина-дом — остановить или поехать',route:'center',speed:70,scale:.38,at:2060,sound:'ryzhik'},
     {id:'oldBus',kind:'bus',label:'Автобус старого города',route:'oldtown',speed:58,scale:.29,at:80},
     {id:'westMint',kind:'fara',label:'Мятная машинка у парка',route:'westPark',speed:64,scale:.34,at:350,color:'#75bfa9'},
     {id:'westTaxi',kind:'bip',label:'Жёлтое такси',route:'westPark',speed:82,scale:.32,at:1750,color:'#e6bc62',taxi:true},
@@ -2228,11 +2322,73 @@
     </g>`;
   }
 
+  // Машина-дом: занавески, веночек на двери и ёлка на крыше. На стоянке над дверью раскрывается навес.
+  function camperArt(view) {
+    const wall = '#fff3dd', edge = '#e6c9b8', mint = '#6cc2b2', deep = '#479788', coral = '#ee7e87', tire = '#342f4b', wood = '#c98d62';
+    const wreath = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#4d9c74" stroke-width="${r*.6}"/><path d="M${x-r},${y}h.01M${x+r},${y}h.01M${x},${y-r}h.01" stroke="#ffd76f" stroke-width="3" stroke-linecap="round"/><path d="M${x},${y+r}l-6,-4v8ZM${x},${y+r}l6,-4v8Z" fill="${coral}"/>`;
+    const window = (x,y,w,h) => `<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="8" fill="${edge}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#gWin)"/>
+      <path d="M${x},${y}h${w*.36}q-2,${h*.6} ${-w*.36},${h*.8}ZM${x+w},${y}h${-w*.36}q2,${h*.6} ${w*.36},${h*.8}Z" fill="${coral}" opacity=".85"/>`;
+    if (view === 'side') {
+      const roofline = Array.from({length:13},(_,i)=>[-112+i*17,-127+(i%2?5:0)]);
+      return `<g class="char camper"><g class="mover">
+        <rect x="-140" y="-175" width="280" height="200" fill="transparent"/>
+        <g class="body">
+        <ellipse cy="4" rx="130" ry="11" fill="#4c5aa6" opacity=".28"/>
+        <g class="camper-tree"><path d="M-104,-142h16" stroke="#8a5f55" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-90,-158Q-70,-150 -62,-156L-60,-154Q-42,-147 -34,-152L-32,-150Q-14,-144 4,-141Q-14,-137 -32,-134H-90Z" fill="#4a9c86"/>
+          <path d="M-84,-152Q-70,-146 -58,-149M-52,-148Q-40,-144 -28,-146" stroke="#e9f7f4" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M-70,-157V-133M-28,-151V-133" stroke="${coral}" stroke-width="4"/></g>
+        <path d="M-124,-28V-118Q-124,-134 -108,-134H88Q107,-134 106,-116L102,-91H64V-24H-120Q-124,-24 -124,-28Z" fill="${wall}"/>
+        <path d="M60,-91H86Q96,-91 102,-80L112,-59Q127,-55 127,-40V-28Q127,-18 116,-18H60Z" fill="${mint}"/>
+        <path d="M72,-85H85Q92,-85 96,-77L104,-60H72Z" fill="url(#gWin)"/>
+        <path d="M-124,-62H60v10H-124Z" fill="${coral}"/><path d="M-124,-50H60v5H-124Z" fill="${mint}"/>
+        <path d="M-124,-30H60V-18H-114Q-124,-18 -124,-28Z" fill="${deep}"/>
+        ${window(-110,-110,44,34)}${window(12,-110,38,34)}${window(72,-122,22,17)}
+        <rect x="-49" y="-114" width="42" height="92" rx="7" fill="${wood}"/><rect x="-45" y="-110" width="34" height="84" rx="5" fill="#dfa777"/>
+        ${wreath(-28,-86,10)}<circle cx="-16" cy="-62" r="3" fill="#fff0c1"/>
+        <rect x="-50" y="-20" width="44" height="7" rx="3" fill="#b9bdd6"/>
+        <g class="camper-awning"><path d="M-62,-118H6L16,-96H-72Z" fill="#fff8ec"/><path d="M-62,-118h14l-6,22h-18ZM-34,-118h13l0,22h-17ZM-7,-118h13l10,22h-17Z" fill="${coral}"/>
+          <path d="M-72,-96q5,9 11,0q6,9 11,0q6,9 11,0q6,9 11,0q6,9 11,0q6,9 11,0q6,9 11,0q6,9 11,0" fill="#fff8ec"/></g>
+        ${fairyLights(roofline,7)}
+        <path d="M118,-50h7" stroke="#fff1be" stroke-width="9" stroke-linecap="round"/><path d="M-121,-40v7" stroke="#ff7d8c" stroke-width="7" stroke-linecap="round"/>
+        <circle class="hlg" cx="122" cy="-49" r="31" fill="url(#gWarm)"/>
+        ${[-78,88].map(x=>`<g transform="translate(${x},-18)">
+          <circle r="22" fill="${tire}"/><circle r="12" fill="#f3e3c8"/>
+          <path class="spin" d="M-9,0H9M0,-9V9" stroke="#a4867d" stroke-width="3" stroke-linecap="round"/><circle r="4" fill="${coral}"/>
+        </g>`).join('')}
+      </g></g></g>`;
+    }
+    const front = view === 'front';
+    const roofline = Array.from({length:8},(_,i)=>[-56+i*16,-131+(i%2?5:0)]);
+    return `<g class="fb ${view}">
+      <rect x="-95" y="-175" width="190" height="200" fill="transparent"/>
+      <ellipse cy="4" rx="82" ry="12" fill="#4c5aa6" opacity=".28"/>
+      <path d="M-56,-26V-7M56,-26V-7" stroke="${tire}" stroke-width="21" stroke-linecap="round"/>
+      <path d="M-26,-138Q-30,-160 0,-163Q30,-160 26,-138Z" fill="#4a9c86"/><path d="M-17,-151Q0,-158 17,-151" stroke="#e9f7f4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0,-162V-138" stroke="${coral}" stroke-width="4"/>
+      <path d="M-70,-28V-122Q-70,-138 -54,-138H54Q70,-138 70,-122V-28Q70,-17 60,-17H-60Q-70,-17 -70,-28Z" fill="${wall}"/>
+      ${front ? `${window(-22,-122,44,20)}
+        <path d="M-66,-30V-62L-50,-93H50L66,-62V-30Q66,-17 56,-17H-56Q-66,-17 -66,-30Z" fill="${mint}"/>
+        <path d="M-52,-63L-41,-87H41L52,-63Z" fill="url(#gWin)"/>
+        ${Scene.face('happy',0,-75,0,-47,.62)}
+        <path d="M-50,-45h12m76,0h12" stroke="#fff1be" stroke-width="12" stroke-linecap="round"/>
+        <path d="M-58,-25H58" stroke="${deep}" stroke-width="7" stroke-linecap="round"/>
+        <circle class="hlg" cx="-45" cy="-45" r="31" fill="url(#gWarm)"/><circle class="hlg" cx="45" cy="-45" r="31" fill="url(#gWarm)"/>`
+      : `${window(-34,-116,68,32)}
+        <path d="M-70,-68H70v10H-70Z" fill="${coral}"/><path d="M-70,-56H70v5H-70Z" fill="${mint}"/>
+        ${wreath(0,-52,13)}
+        <path d="M-56,-38h10m92,0h10" stroke="#ff7d8c" stroke-width="10" stroke-linecap="round"/>
+        <path d="M-66,-24H66" stroke="${deep}" stroke-width="9" stroke-linecap="round"/>
+        <rect x="-15" y="-31" width="30" height="11" rx="3" fill="#fffaf0"/>`}
+      ${fairyLights(roofline,7)}
+    </g>`;
+  }
+
   function districtArt(car, view='side') {
     if (car.id==='schoolBus') return schoolBusArt(view);
     if (car.kind==='limousine') return limousineArt(view);
     if (car.kind==='tesla') return teslaArt(car.color,view);
     if (car.kind==='racetaxi') return raceTaxiArt(view);
+    if (car.kind==='camper') return camperArt(view);
     let art=view==='side'
       ? Scene.CHARS[car.kind]({x:0,y:0,face:'happy',hideNumber:true})
       : car.kind==='bus'||car.kind==='truck' ? trafficLargeFB(car.kind,view) : carFB(car.kind,view,'happy');
@@ -2613,7 +2769,7 @@
       ${(() => { let o = ''; for (let b = BMIN; b <= BMAX; b++) { o += `<g>${layers.L[b] || ''}${b === bucketOf(PLAZA[1]) ? (() => { const [x, y] = P(PLAZA[0], PLAZA[1]), k = PF(PLAZA[1]); return `<g transform="translate(${f(x)},${f(y)}) scale(${k.toFixed(3)}) translate(${f(-x)},${f(-y)})">${bigTree()}</g>`; })() : ''}</g><g class="C" data-b="${b}"></g>`; } return o; })()}
       <g pointer-events="none"><rect x="-2210" y="-1000" width="7510" height="2500" fill="url(#cityArt-storybookTexture)" opacity=".14"/></g>
       <g class="city-snow" pointer-events="none"><rect x="-100" y="-760" width="1760" height="1700" fill="transparent"/>${flakes}</g>
-      <g class="race-traffic"></g><g class="police-air"></g>
+      <g class="race-traffic"></g><g class="police-air"></g><g class="christmas-air"></g>
       <g class="fx" pointer-events="none"></g>
     </svg>`;
     const svg = el.querySelector('svg');
@@ -2867,6 +3023,7 @@
     const crane = mountCrane(svg,sayAt,sparkle,reduce);
     const race = mountRace(svg,sayAt,reduce);
     const holiday = mountHoliday(svg,roadLayers,sparkle,reduce);
+    const sleigh = mountSleigh(svg,camera,sparkle,bubble,reduce);
 
     function parkingOffset(car,p) {
       if (car.ring || car.home || !p.du || p.dv) return 0;
@@ -2947,6 +3104,7 @@
     }
     function vehicleLength(car) {
       if (car.kind==='limousine') return 69;
+      if (car.kind==='camper') return 50;
       if (car.service==='tow') return 57;
       if (car.kind==='minibus') return 50;
       if (car.service==='monster' || isQuarry(car.id) || car.kind==='bus' || car.kind==='truck') return 49;
@@ -3156,6 +3314,7 @@
       crane.tick(dt);
       race.tick(dt);
       holiday.tick(dt);
+      sleigh.tick(dt);
       postRoute.tick(dt);
       updateAccident(dt);
       updateCrossing(dt);
@@ -3964,6 +4123,7 @@
       if (!t) return;
       const id = t.dataset.id, p = toSvg(evt);
       if (id==='holiday-gift') { holiday.collect(); return; }
+      if (id==='santa') { sleigh.greet(); return; }
       if (id==='cake') { birthday.blow(); return; }
       if (id==='balloon') { birthday.release(t); return; }
       if (id.startsWith('pedestrian-')) { pedestrians.greet(id); return; }
@@ -3978,7 +4138,7 @@
       if (id.startsWith('post-parcel-')) { postRoute.open(id); return; }
       const districtCar=cars.find(c=>c.traffic&&c.id===id);
       if(districtCar?.gears){bubble(p.x,p.y-30,shiftGear(districtCar));return;}
-      if(districtCar){Scene.sound.object(districtCar.sound ?? districtCar.kind);districtCar.go=!districtCar.go;bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
+      if(districtCar){Scene.sound.object(districtCar.sound ?? districtCar.kind);districtCar.go=!districtCar.go;districtCar.g.classList.toggle('resting',!districtCar.go);bubble(p.x,p.y-30,districtCar.go?'Поехали!':'Стоп!');return;}
       if (id === 'old-house') { t.querySelectorAll('.win').forEach(w => w.classList.toggle('on')); Scene.sound.object('house'); return; }
       if (id === 'old-fountain') { t.classList.toggle('flowing'); Scene.sound.object('fish'); bubble(p.x,p.y-40,t.classList.contains('flowing')?'Фонтан журчит!':'Тихий фонтан'); return; }
       if (id === 'hospital' || isAmbulance(id)) { dispatchAmbulance(cars.find(c => c.id === id)); return; }

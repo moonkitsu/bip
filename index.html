@@ -458,6 +458,18 @@ button { font: inherit; color: inherit; }
 .char.driving .spin { animation: spin .35s linear infinite; }
 .mapcar[data-gear="2"] .char.driving .spin { animation-duration: .16s; }
 .mapcar[data-gear="3"] .char.driving .spin { animation-duration: .8s; }
+.fairy { animation: fairy 2.6s ease-in-out infinite; }
+.fairy-1 { animation-delay: -1.3s; }
+@keyframes fairy { 50% { opacity: .55; } }
+.fairy-glow { opacity: .16; transition: opacity 1.2s; }
+.city.night .fairy-glow { opacity: .36; }
+.lamp-garland .wire { stroke: #6b7bab; }
+.city.night .lamp-garland .wire { stroke: #39407c; }
+.city-sleigh[hidden] { display: none; }
+.city-sleigh .map-control, .city-sleigh .map-control:focus-visible { outline: none; }
+.city-sleigh .map-control:focus-visible .mover { filter: drop-shadow(0 0 7px #fff3bb); }
+.camper-awning { opacity: 0; transform: scaleY(.1); transform-box: fill-box; transform-origin: 50% 0; transition: opacity .3s, transform .5s ease-out; }
+.resting .camper-awning { opacity: 1; transform: none; }
 .speed-lines { opacity: 0; transition: opacity .25s; }
 .mapcar[data-gear="2"] .char.driving .speed-lines { opacity: .85; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -566,7 +578,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   #calendar.bedtime .stardoor:not(#birthday-star) .star-icon { visibility: visible; }
 }
-@media (prefers-reduced-motion: reduce) { .flake, .twinkle, .bob, .bulbs, .tl, .breathe-ring, .char .body { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fairy, .flake, .twinkle, .bob, .bulbs, .tl, .breathe-ring, .char .body { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -684,8 +696,8 @@ button { font: inherit; color: inherit; }
 <script src="story.js?v=33"></script>
 <script src="art.js?v=33"></script>
 <script src="scene.js?v=56"></script>
-<script src="city.js?v=71"></script>
+<script src="city.js?v=72"></script>
 <script src="tasks.js?v=25"></script>
-<script src="app.js?v=71"></script>
+<script src="app.js?v=72"></script>
 </body>
 </html>
